@@ -28,7 +28,10 @@
     <string name="whatsapp_web_open">Copiar foto de perfil</string>
     <string name="whatsapp_web_title">WhatsApp Web</string>
     <string name="whatsapp_web_pair_help">Conectar sem QR</string>
-    <string name="whatsapp_web_pair_steps">1. No WhatsApp Web, toque em “Conectar com número de telefone”, informe seu número e veja o código de oito caracteres.\n\n2. Alterne para o WhatsApp no celular. Toque na notificação para inserir o código ou vá a “Dispositivos conectados” → “Conectar dispositivo” → “Conectar com número de telefone”.\n\n3. Digite o código e volte ao Instatheft pelos apps recentes. Para copiar, abra a foto de perfil do contato, pressione a imagem e escolha “Copiar foto”.</string>
+    <string name="whatsapp_web_pair_steps">1. No WhatsApp Web, escolha “Conectar com número de telefone”. Informe seu número e deixe o código de oito caracteres na tela.\n\n2. No WhatsApp, vá a “Dispositivos conectados” → “Conectar dispositivo” → “Conectar com número de telefone”. Digite o código exibido no Instatheft.</string>
+    <string name="whatsapp_web_pair_split_hint">Use o botão abaixo para abrir o WhatsApp ao lado do Instatheft se o Android oferecer tela dividida.</string>
+    <string name="whatsapp_web_open_companion">Abrir %1$s</string>
+    <string name="whatsapp_web_open_companion_error">Não foi possível abrir o WhatsApp.</string>
     <string name="whatsapp_web_photo_hint">Abra a foto de perfil do contato e pressione a imagem para copiá-la.</string>
     <string name="whatsapp_web_photo">Foto do WhatsApp</string>
     <string name="whatsapp_web_copy_photo">Copiar foto</string>
@@ -188,6 +191,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_3_3">
+        <item>Abra o WhatsApp em tela dividida pelo guia Conectar sem QR, em aparelhos compatíveis.</item>
+        <item>O formulário e o código do WhatsApp Web cabem em uma tela mais estreita.</item>
+    </string-array>
 
     <string-array name="changelog_1_3_2">
         <item>Corrigida a tela escura do WhatsApp Web quando a página carregava com altura zero.</item>

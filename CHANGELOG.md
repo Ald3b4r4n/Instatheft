@@ -3,6 +3,12 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.3] - 2026-12-03
+
+### Alterado
+- O guia **Conectar sem QR** abre o WhatsApp ou WhatsApp Business ao lado do Instatheft quando o Android permite tela dividida. A tela web conserva a página aberta ao mudar de tamanho.
+- O WhatsApp Web se ajusta à largura da tela para deixar o código e o formulário de vinculação visíveis em telas estreitas.
+
 ## [1.3.2] - 2026-12-03
 
 ### Corrigido
@@ -109,6 +115,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.3.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.3
 [1.3.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.2
 [1.3.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.0

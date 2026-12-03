@@ -121,6 +121,12 @@ internal class WhatsAppBrowserView(
                     const root = document.documentElement;
                     const app = document.getElementById('app');
                     let wrapper = app?.querySelector('.app-wrapper-web');
+                    const viewport = document.querySelector('meta[name="viewport"]');
+                    if (wrapper && viewport && window.innerWidth < 800 &&
+                        viewport.content !== 'width=800, user-scalable=yes') {
+                        viewport.content = 'width=800, user-scalable=yes';
+                        return false;
+                    }
                     if (wrapper && window.innerHeight > 0 && wrapper.getBoundingClientRect().height < 1 &&
                         !root.hasAttribute('data-instatheft-viewport-repair')) {
                         // On affected WebViews, WhatsApp's layout collapses despite a nonzero window viewport.

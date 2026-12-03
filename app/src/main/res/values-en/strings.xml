@@ -26,7 +26,10 @@
     <string name="whatsapp_web_open">Copy profile photo</string>
     <string name="whatsapp_web_title">WhatsApp Web</string>
     <string name="whatsapp_web_pair_help">Link without QR</string>
-    <string name="whatsapp_web_pair_steps">1. In WhatsApp Web, tap “Link with phone number”, enter your number and view the eight-character code.\n\n2. Switch to WhatsApp on your phone. Tap the notification to enter the code or go to “Linked devices” → “Link a device” → “Link with phone number”.\n\n3. Enter the code and use recent apps to return to Instatheft. To copy, open the contact’s profile photo, press and hold the image, and choose “Copy photo”.</string>
+    <string name="whatsapp_web_pair_steps">1. In WhatsApp Web, choose “Link with phone number”. Enter your number and leave the eight-character code on screen.\n\n2. In WhatsApp, go to “Linked devices” → “Link a device” → “Link with phone number”. Enter the code shown in Instatheft.</string>
+    <string name="whatsapp_web_pair_split_hint">Use the button below to open WhatsApp beside Instatheft if Android offers split-screen mode.</string>
+    <string name="whatsapp_web_open_companion">Open %1$s</string>
+    <string name="whatsapp_web_open_companion_error">Could not open WhatsApp.</string>
     <string name="whatsapp_web_photo_hint">Open the contact’s profile photo and press and hold the image to copy it.</string>
     <string name="whatsapp_web_photo">WhatsApp photo</string>
     <string name="whatsapp_web_copy_photo">Copy photo</string>
@@ -178,6 +181,11 @@
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_3_3">
+        <item>Open WhatsApp in split-screen from Link without QR on compatible devices.</item>
+        <item>The WhatsApp Web form and linking code fit narrower screens.</item>
+    </string-array>
 
     <string-array name="changelog_1_3_2">
         <item>Fixed a blank WhatsApp Web screen when the page initialized with no height.</item>

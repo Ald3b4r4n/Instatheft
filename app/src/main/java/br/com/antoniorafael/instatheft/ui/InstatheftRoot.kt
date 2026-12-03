@@ -1,5 +1,6 @@
 package br.com.antoniorafael.instatheft.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -38,10 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,12 +50,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.antoniorafael.instatheft.ui.screens.StatusScreen
 import br.com.antoniorafael.instatheft.R
+import br.com.antoniorafael.instatheft.WhatsAppWebActivity
 import br.com.antoniorafael.instatheft.ui.screens.AboutScreen
 import br.com.antoniorafael.instatheft.ui.screens.HistoryScreen
 import br.com.antoniorafael.instatheft.ui.screens.HomeScreen
 import br.com.antoniorafael.instatheft.ui.screens.ImportSessionDialog
 import br.com.antoniorafael.instatheft.ui.screens.LoginDialog
-import br.com.antoniorafael.instatheft.ui.screens.WhatsAppWebDialog
 import br.com.antoniorafael.instatheft.ui.theme.BrandMark
 
 private data class TabSpec(val tab: AppTab, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)
@@ -76,11 +74,6 @@ fun InstatheftRoot(viewModel: MainViewModel) {
     val update by viewModel.update.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
-    var showWhatsAppWeb by rememberSaveable { mutableStateOf(false) }
-
-    if (showWhatsAppWeb) {
-        WhatsAppWebDialog(onClose = { showWhatsAppWeb = false })
-    }
 
     val statusViewModel: StatusViewModel = viewModel()
     LaunchedEffect(Unit) {
@@ -176,7 +169,10 @@ fun InstatheftRoot(viewModel: MainViewModel) {
                     ) { current ->
                         when (current) {
                             AppTab.HOME -> HomeScreen(viewModel)
-                            AppTab.STATUS -> StatusScreen(statusViewModel, onOpenWhatsAppWeb = { showWhatsAppWeb = true })
+                            AppTab.STATUS -> StatusScreen(
+                                statusViewModel,
+                                onOpenWhatsAppWeb = { context.startActivity(Intent(context, WhatsAppWebActivity::class.java)) },
+                            )
                             AppTab.HISTORY -> HistoryScreen(viewModel)
                             AppTab.ABOUT -> AboutScreen(viewModel)
                         }
