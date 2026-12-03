@@ -36,10 +36,13 @@
     <string name="whatsapp_link_channel">WhatsApp Web linking</string>
     <string name="whatsapp_link_title">WhatsApp Web waiting for the code</string>
     <string name="whatsapp_link_text">Enter the code in WhatsApp and come back to Instatheft.</string>
-    <string name="whatsapp_web_photo_hint">Open the contact’s profile photo and press and hold the image to copy it.</string>
+    <string name="whatsapp_web_photo_hint">Open the contact’s profile photo and press and hold the image to save or copy it.</string>
     <string name="whatsapp_web_photo">WhatsApp photo</string>
-    <string name="whatsapp_web_copy_photo">Copy photo</string>
-    <string name="whatsapp_web_photo_copied">Photo copied to clipboard.</string>
+    <string name="whatsapp_web_copy_photo">Copy</string>
+    <string name="whatsapp_web_save_photo">Save</string>
+    <string name="whatsapp_web_photo_choice">Save to the gallery (Pictures/Instatheft/WhatsApp) or copy it to paste into a chat.</string>
+    <string name="whatsapp_web_photo_saved">Photo saved to Pictures/Instatheft/WhatsApp.</string>
+    <string name="whatsapp_web_photo_copied">Photo copied. Paste it into a chat or image app.</string>
     <string name="whatsapp_web_photo_error">Could not copy this image.</string>
     <string name="whatsapp_web_load_error">Could not load WhatsApp Web.</string>
     <string name="whatsapp_web_loading">Loading WhatsApp Web…</string>
@@ -187,6 +190,10 @@
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_3_6">
+        <item>WhatsApp Web photo: new Save button that stores it in Pictures/Instatheft/WhatsApp. Copy and Save now always show a confirmation or an error.</item>
+    </string-array>
 
     <string-array name="changelog_1_3_5">
         <item>WhatsApp Web linking by code: Instatheft stays active for 3 minutes, with a notification, while you switch to WhatsApp. Before, Android froze the app and the phone showed “Couldn’t link device”.</item>

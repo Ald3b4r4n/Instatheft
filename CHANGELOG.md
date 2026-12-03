@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.6] - 2026-12-03
+
+### Adicionado
+- Botão **Salvar** na foto do WhatsApp Web. Ele grava a imagem em `Imagens/Instatheft/WhatsApp`.
+
+### Corrigido
+- "Copiar foto" não dava retorno no Android 13+ quando a interface do fabricante não mostrava a prévia da área de transferência. Agora Copiar e Salvar sempre mostram uma confirmação ou um erro, e o diagnóstico registra o resultado.
+
 ## [1.3.5] - 2026-12-03
 
 ### Corrigido
@@ -128,6 +136,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.3.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.6
 [1.3.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.5
 [1.3.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.4
 [1.3.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.3

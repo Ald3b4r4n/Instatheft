@@ -2,8 +2,13 @@ package br.com.antoniorafael.instatheft.data
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.Base64
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
@@ -45,12 +50,53 @@ internal class WhatsAppWebPhotos(private val context: Context, httpClient: OkHtt
         .callTimeout(15, TimeUnit.SECONDS)
         .build()
 
-    suspend fun copyToClipboard(source: String, userAgent: String): Unit = withContext(Dispatchers.IO) {
+    private class Photo(val bytes: ByteArray, val mime: String, val suffix: String)
+
+    private fun load(source: String, userAgent: String): Photo {
         val bytes = if (source.startsWith("data:")) decodeDataUrl(source) else download(source, userAgent)
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
         val mime = options.outMimeType ?: throw IOException("Invalid image")
         val suffix = MimeTypeMap.getSingleton().getExtensionFromMimeType(mime) ?: throw IOException("Unknown image type")
+        return Photo(bytes, mime, suffix)
+    }
+
+    /** Salva em Imagens/Instatheft/WhatsApp. */
+    suspend fun saveToGallery(source: String, userAgent: String): Unit = withContext(Dispatchers.IO) {
+        val photo = load(source, userAgent)
+        ensureActive()
+        val name = "whatsapp_foto_${System.currentTimeMillis()}.${photo.suffix}"
+        if (Build.VERSION.SDK_INT >= 29) {
+            val resolver = context.contentResolver
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, photo.mime)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/${MediaDownloader.FOLDER}/$GALLERY_SUBFOLDER")
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            val target = resolver.insert(collection, values) ?: throw IOException("MediaStore insert")
+            try {
+                (resolver.openOutputStream(target) ?: throw IOException("openOutputStream")).use { it.write(photo.bytes) }
+                resolver.update(target, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            } catch (e: Exception) {
+                resolver.delete(target, null, null)
+                throw e
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            val base = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+            val dir = File(base, "${MediaDownloader.FOLDER}/$GALLERY_SUBFOLDER").apply { mkdirs() }
+            val file = File(dir, name)
+            file.writeBytes(photo.bytes)
+            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf(photo.mime), null)
+        }
+    }
+
+    suspend fun copyToClipboard(source: String, userAgent: String): Unit = withContext(Dispatchers.IO) {
+        val photo = load(source, userAgent)
+        val bytes = photo.bytes
+        val suffix = photo.suffix
 
         ensureActive()
         val dir = File(context.cacheDir, "whatsapp-clipboard")
@@ -69,6 +115,10 @@ internal class WhatsAppWebPhotos(private val context: Context, httpClient: OkHtt
 
         // Keep the previous photo available if preparing its replacement fails.
         dir.listFiles()?.filter { it != file }?.forEach { it.delete() }
+    }
+
+    companion object {
+        const val GALLERY_SUBFOLDER = "WhatsApp"
     }
 
     private fun download(url: String, userAgent: String): ByteArray {

@@ -328,32 +328,46 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
             onClose = { showDiagnostics = false },
         )
     }
+    fun photoAction(url: String, save: Boolean) {
+        photoUrl = null
+        val view = webView ?: return
+        val userAgent = view.settings.userAgentString
+        val action = if (save) "save" else "copy"
+        copying = true
+        diagnostics.record("photo $action started (${if (isWhatsAppBrowserPhoto(url)) "page image" else "CDN image"})")
+        scope.launch {
+            val message = try {
+                val source = if (isWhatsAppBrowserPhoto(url)) view.readBrowserPhoto(url) else url
+                if (save) photoClipboard.saveToGallery(source, userAgent) else photoClipboard.copyToClipboard(source, userAgent)
+                diagnostics.record("photo $action done")
+                if (save) R.string.whatsapp_web_photo_saved else R.string.whatsapp_web_photo_copied
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                diagnostics.record("photo $action failed ${e.javaClass.simpleName}")
+                R.string.whatsapp_web_photo_error
+            } finally {
+                copying = false
+            }
+            snackbar.showSnackbar(context.getString(message))
+        }
+    }
+
     photoUrl?.let { url ->
         AlertDialog(
             onDismissRequest = { photoUrl = null },
             title = { Text(stringResource(R.string.whatsapp_web_photo)) },
+            text = { Text(stringResource(R.string.whatsapp_web_photo_choice)) },
             dismissButton = { TextButton(onClick = { photoUrl = null }) { Text(stringResource(R.string.action_close)) } },
             confirmButton = {
-                TextButton(onClick = {
-                    photoUrl = null
-                    val view = webView ?: return@TextButton
-                    val userAgent = view.settings.userAgentString
-                    copying = true
-                    scope.launch {
-                        val message = try {
-                            val source = if (isWhatsAppBrowserPhoto(url)) view.readBrowserPhoto(url) else url
-                            photoClipboard.copyToClipboard(source, userAgent)
-                            R.string.whatsapp_web_photo_copied.takeIf { Build.VERSION.SDK_INT < 33 }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            R.string.whatsapp_web_photo_error
-                        } finally {
-                            copying = false
-                        }
-                        message?.let { snackbar.showSnackbar(context.getString(it)) }
+                Row {
+                    TextButton(onClick = { photoAction(url, save = false) }) {
+                        Text(stringResource(R.string.whatsapp_web_copy_photo))
                     }
-                }) { Text(stringResource(R.string.whatsapp_web_copy_photo)) }
+                    TextButton(onClick = { photoAction(url, save = true) }) {
+                        Text(stringResource(R.string.whatsapp_web_save_photo))
+                    }
+                }
             },
         )
     }
