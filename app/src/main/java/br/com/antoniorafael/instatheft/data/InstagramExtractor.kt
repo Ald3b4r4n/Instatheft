@@ -41,11 +41,19 @@ class InstagramExtractor(private val client: OkHttpClient) {
     }
 
     private fun fromEmbed(shortcode: String): InstagramPost? {
+        // A incorporação só devolve a mídia quando a requisição se parece com o carregamento de um
+        // <iframe> num site de terceiros; sem os cabeçalhos Sec-Fetch-* o Instagram responde 200
+        // com uma página de erro ("httpErrorPage").
         val request = Request.Builder()
             .url("https://www.instagram.com/p/$shortcode/embed/captioned/")
             .header("User-Agent", DESKTOP_UA)
-            .header("Accept", "text/html,application/xhtml+xml")
+            .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
             .header("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8")
+            .header("Sec-Fetch-Dest", "iframe")
+            .header("Sec-Fetch-Mode", "navigate")
+            .header("Sec-Fetch-Site", "cross-site")
+            .header("Upgrade-Insecure-Requests", "1")
+            .header("Referer", "https://www.google.com/")
             .build()
         return client.newCall(request).execute().use { res ->
             checkStatus(res)

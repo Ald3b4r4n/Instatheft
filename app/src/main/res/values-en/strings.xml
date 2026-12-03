@@ -106,6 +106,10 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download public content for personal use and respect the copyright and privacy of whoever posted it. Do not repost other people\'s content without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_0_1">
+        <item>Fixed: public Reels and videos showed up as \"Content unavailable\".</item>
+    </string-array>
+
     <string-array name="changelog_1_0_0">
         <item>First public release of Instatheft.</item>
         <item>Download photos, videos, Reels, IGTV and carousels from public profiles.</item>

@@ -115,6 +115,10 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas conteúdo público para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Não republique conteúdo de terceiros sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_0_1">
+        <item>Corrigido: Reels e vídeos públicos apareciam como \"Conteúdo indisponível\".</item>
+    </string-array>
+
     <string-array name="changelog_1_0_0">
         <item>Primeira versão pública do Instatheft.</item>
         <item>Download de fotos, vídeos, Reels, IGTV e carrosséis de perfis públicos.</item>
