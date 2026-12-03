@@ -1,6 +1,5 @@
 package br.com.antoniorafael.instatheft.ui.screens
 
-import br.com.antoniorafael.instatheft.data.InstagramSession
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -16,6 +15,7 @@ class LoginNavigationTest {
         assertEquals(LoginNavigation.Block, LoginNavigation.resolve("https://example.com/"))
         assertEquals(LoginNavigation.Block, LoginNavigation.resolve("https://evilinstagram.com/login"))
         assertEquals(LoginNavigation.Block, LoginNavigation.resolve("https://instagram.com.evil.net/"))
+        assertEquals(LoginNavigation.Block, LoginNavigation.resolve("https://play.google.com/store/apps/details?id=com.instagram.android"))
     }
 
     @Test fun `intent com reserva do instagram vira navegacao web`() {
@@ -28,15 +28,28 @@ class LoginNavigationTest {
         )
     }
 
-    @Test fun `intent com reserva para a loja volta ao formulario`() {
+    @Test fun `intent com reserva para a loja fica na pagina`() {
         val url = "intent://applink.instagram.com/?ig_mid=1#Intent;scheme=https;" +
             "S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.instagram.android;end"
-        assertEquals(LoginNavigation.Redirect(InstagramSession.LOGIN_URL), LoginNavigation.resolve(url))
+        assertEquals(LoginNavigation.Block, LoginNavigation.resolve(url))
     }
 
-    @Test fun `esquemas de app voltam ao formulario`() {
-        assertEquals(LoginNavigation.Redirect(InstagramSession.LOGIN_URL), LoginNavigation.resolve("instagram://user?username=x"))
-        assertEquals(LoginNavigation.Redirect(InstagramSession.LOGIN_URL), LoginNavigation.resolve("intent://applink.instagram.com/?a=1"))
+    @Test fun `esquemas de app ficam na pagina sem recarregar o formulario`() {
+        assertEquals(LoginNavigation.Block, LoginNavigation.resolve("instagram://user?username=x"))
+        assertEquals(LoginNavigation.Block, LoginNavigation.resolve("intent://applink.instagram.com/?a=1"))
+    }
+
+    @Test fun `verificacao da meta e recaptcha passam`() {
+        assertEquals(LoginNavigation.Allow, LoginNavigation.resolve("https://www.google.com/recaptcha/enterprise/anchor?k=x"))
+        assertEquals(LoginNavigation.Allow, LoginNavigation.resolve("https://auth.meta.com/challenge/"))
+        assertEquals(LoginNavigation.Allow, LoginNavigation.resolve("https://www.instagram.com/auth_platform/recaptcha/?apc=x"))
+    }
+
+    @Test fun `quadros internos e esquemas do navegador nao sao filtrados`() {
+        assertEquals(LoginNavigation.Allow, LoginNavigation.resolve("https://example.com/frame", isMainFrame = false))
+        assertEquals(LoginNavigation.Allow, LoginNavigation.resolve("about:blank"))
+        assertEquals(LoginNavigation.Allow, LoginNavigation.resolve("blob:https://www.instagram.com/abc"))
+        assertEquals(LoginNavigation.Block, LoginNavigation.resolve("intent://x#Intent;S.browser_fallback_url=https%3A%2F%2Fwww.instagram.com%2F;end", isMainFrame = false))
     }
 
     @Test fun `diagnostico mostra host e caminho sem query`() {

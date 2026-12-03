@@ -70,6 +70,7 @@ fun LoginDialog(
     var progress by remember { mutableStateOf(0f) }
     var webView by remember { mutableStateOf<WebView?>(null) }
     var currentPage by remember { mutableStateOf("") }
+    var lastBlocked by remember { mutableStateOf("") }
     var flags by remember { mutableStateOf(cookieFlags()) }
     fun pageEvent(url: String?) {
         if (url != null) currentPage = LoginNavigation.describe(url)
@@ -135,6 +136,9 @@ fun LoginDialog(
                             stringResource(R.string.login_diag, currentPage.ifEmpty { "…" }, flags.entries.joinToString("  ") { (name, ok) -> "$name ${if (ok) "✓" else "✗"}" }),
                             style = MonoStyle,
                         )
+                        if (lastBlocked.isNotEmpty()) {
+                            Text(stringResource(R.string.login_diag_blocked, lastBlocked), style = MonoStyle)
+                        }
                     }
                 }
                 if (progress in 0f..0.99f) {
@@ -169,10 +173,14 @@ fun LoginDialog(
                                     // Links "Abrir Instagram" (intent://, instagram://) tentariam abrir o app oficial:
                                     // aproveitamos o endereço web de reserva, quando há, ou voltamos ao formulário.
                                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                                        val target = LoginNavigation.resolve(request.url.toString())
+                                        val url = request.url.toString()
+                                        val target = LoginNavigation.resolve(url, request.isForMainFrame)
                                         return when (target) {
                                             LoginNavigation.Allow -> false
-                                            LoginNavigation.Block -> true
+                                            LoginNavigation.Block -> {
+                                                lastBlocked = LoginNavigation.describe(url)
+                                                true
+                                            }
                                             is LoginNavigation.Redirect -> {
                                                 view.loadUrl(target.url)
                                                 true

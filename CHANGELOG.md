@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.5] - 2026-12-03
+
+### Corrigido
+- Login em ciclo: entrar → "Não sou um robô" (`auth_platform/recaptcha`) → entrar de novo. O filtro de navegação da WebView valia também para quadros internos (reCAPTCHA do Google) e, ao ver links de app (`intent://`, `instagram://`), recarregava `/accounts/login/`, o que podia interromper a verificação. Agora só a página principal é filtrada, os domínios da Meta e do reCAPTCHA são permitidos e links de app são apenas ignorados.
+
+### Adicionado
+- Diagnóstico do login mostra o último link bloqueado (host e caminho).
+
 ## [1.1.4] - 2026-12-03
 
 ### Corrigido
@@ -57,6 +65,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.1.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.5
 [1.1.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.4
 [1.1.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.3
 [1.1.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.2
