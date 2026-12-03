@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DonutLarge
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.DonutLarge
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
@@ -44,6 +46,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import br.com.antoniorafael.instatheft.ui.screens.StatusScreen
 import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.ui.screens.AboutScreen
 import br.com.antoniorafael.instatheft.ui.screens.HistoryScreen
@@ -56,6 +60,7 @@ private data class TabSpec(val tab: AppTab, val label: Int, val icon: ImageVecto
 
 private val tabs = listOf(
     TabSpec(AppTab.HOME, R.string.tab_download, Icons.Outlined.Download, Icons.Rounded.Download),
+    TabSpec(AppTab.STATUS, R.string.tab_status, Icons.Outlined.DonutLarge, Icons.Rounded.DonutLarge),
     TabSpec(AppTab.HISTORY, R.string.tab_history, Icons.Outlined.History, Icons.Rounded.History),
     TabSpec(AppTab.ABOUT, R.string.tab_about, Icons.Outlined.Info, Icons.Rounded.Info),
 )
@@ -68,6 +73,13 @@ fun InstatheftRoot(viewModel: MainViewModel) {
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
 
+    val statusViewModel: StatusViewModel = viewModel()
+    LaunchedEffect(Unit) {
+        statusViewModel.messages.collect { msg ->
+            val text = if (msg.arg != null) context.getString(msg.text, msg.arg) else context.getString(msg.text)
+            snackbar.showSnackbar(text)
+        }
+    }
     LaunchedEffect(Unit) {
         viewModel.messages.collect { msg ->
             val text = if (msg.arg != null) context.getString(msg.text, msg.arg) else context.getString(msg.text)
@@ -155,6 +167,7 @@ fun InstatheftRoot(viewModel: MainViewModel) {
                     ) { current ->
                         when (current) {
                             AppTab.HOME -> HomeScreen(viewModel)
+                            AppTab.STATUS -> StatusScreen(statusViewModel)
                             AppTab.HISTORY -> HistoryScreen(viewModel)
                             AppTab.ABOUT -> AboutScreen(viewModel)
                         }

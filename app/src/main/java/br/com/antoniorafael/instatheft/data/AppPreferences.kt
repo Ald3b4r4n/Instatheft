@@ -22,6 +22,7 @@ data class HistoryEntry(
     val itemCount: Int = 1,
     val hasVideo: Boolean = false,
     val savedAt: Long,
+    val isProfile: Boolean = false,
 )
 
 /** Histórico de buscas e preferências, persistidos localmente (nada sai do aparelho). */
@@ -56,6 +57,7 @@ class AppPreferences(private val context: Context) {
             itemCount = post.items.size,
             hasVideo = post.items.any { it.isVideo },
             savedAt = System.currentTimeMillis(),
+            isProfile = post.isProfile,
         )
         context.dataStore.edit { prefs ->
             val current = prefs[historyKey]?.let { runCatching { json.decodeFromString<List<HistoryEntry>>(it) }.getOrNull() }.orEmpty()

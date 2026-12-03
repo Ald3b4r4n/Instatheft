@@ -28,8 +28,16 @@ data class InstagramPost(
     val caption: String? = null,
     val takenAt: Long? = null,
     val items: List<MediaItem>,
+    /** Foto de perfil (shortcode = "profile:usuario"), não um post. */
+    val isProfile: Boolean = false,
 ) {
-    val permalink: String get() = "https://www.instagram.com/p/$shortcode/"
+    val permalink: String
+        get() = if (isProfile && ownerUsername != null) InstagramUrl.profileUrl(ownerUsername)
+        else "https://www.instagram.com/p/$shortcode/"
+
+    companion object {
+        const val PROFILE_PREFIX = "profile:"
+    }
 
     /** Falso quando algum vídeo veio sem URL (ex.: página de incorporação). */
     val isComplete: Boolean get() = items.isNotEmpty() && items.all { it.url.isNotEmpty() }

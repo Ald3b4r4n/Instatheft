@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Collections
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
@@ -133,7 +134,7 @@ private fun HistoryRow(entry: HistoryEntry, onOpen: () -> Unit, onDelete: () -> 
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    if (entry.hasVideo) Icons.Rounded.Videocam else Icons.Rounded.Image,
+                    when { entry.isProfile -> Icons.Rounded.AccountCircle; entry.hasVideo -> Icons.Rounded.Videocam; else -> Icons.Rounded.Image },
                     contentDescription = null,
                     tint = Color.White,
                 )

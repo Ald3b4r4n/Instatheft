@@ -28,6 +28,8 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft
 ### ✨ Recursos
 
 - 📸 Fotos, 🎬 vídeos, 🎞️ Reels, 📺 IGTV e 🗂️ carrosséis (todos os itens de uma vez ou um por um)
+- 👤 **Foto de perfil** em alta resolução: cole o link do perfil ou o `@usuario` (funciona até com perfis privados)
+- 🟢 **Status do WhatsApp e WhatsApp Business**: salve na galeria as fotos e vídeos de status que você já viu (aba Status)
 - 🔐 **Perfis privados que você segue**: entre com sua conta do Instagram (opcional) no site oficial, dentro do app; a senha nunca passa pelo Instatheft
 - 📤 Integração com o botão **Compartilhar** do Instagram: *Compartilhar → Instatheft*
 - 📋 Botão **Colar** que já busca o link da área de transferência
@@ -47,6 +49,14 @@ Antes de escrever o app, analisamos com o **REA** (engenharia reversa) como os s
 2. **Consulta GraphQL pública da web**: usada pelo próprio Instagram para visitantes sem login. Só entra quando a incorporação não traz a URL do vídeo.
 
 O parser aceita os dois formatos que o Instagram usa (`shortcode_media` e `items[]` da API v1) e procura o nó de mídia de forma recursiva, o que o torna resistente a mudanças de estrutura. Os downloads usam o `DownloadManager` do Android, então continuam em segundo plano.
+
+#### Foto de perfil
+
+A foto de perfil é pública no Instagram, mesmo em perfis privados. O app tenta, em ordem: a página pública do perfil (150 px), a consulta `web_profile_info` (normalmente 320 px) e, com sessão, `users/{id}/info` (até 1080 px). Fica a maior versão encontrada.
+
+#### Status do WhatsApp
+
+O WhatsApp guarda no aparelho os status que você já viu, na pasta `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. O Android não deixa um app ler a pasta de outro, então na primeira vez o Instatheft abre o seletor de pastas do sistema já nessa pasta: você toca em **Usar esta pasta → Permitir**. O app só lê essa pasta e copia para `Imagens/Instatheft/Status` ou `Filmes/Instatheft/Status` o que você escolher salvar.
 
 #### Perfis privados (login opcional)
 
@@ -153,6 +163,8 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/re
 ### ✨ Features
 
 - 📸 Photos, 🎬 videos, 🎞️ Reels, 📺 IGTV and 🗂️ carousels (all items at once or one by one)
+- 👤 **Profile pictures** in high resolution: paste the profile link or the `@username` (works even with private profiles)
+- 🟢 **WhatsApp and WhatsApp Business statuses**: save photos and videos from statuses you have already viewed to your gallery (Status tab)
 - 🔐 **Private profiles you follow**: sign in with your Instagram account (optional) on the official site, inside the app; your password never goes through Instatheft
 - 📤 Works with Instagram's **Share** button: *Share → Instatheft*
 - 📋 **Paste** button that searches the copied link right away
@@ -172,6 +184,14 @@ Before writing the app, we used **REA** (reverse engineering) to study how popul
 2. **Public web GraphQL query**: used by Instagram itself for logged-out visitors. It only runs when the embed page does not include the video URL.
 
 The parser accepts both formats Instagram uses (`shortcode_media` and API v1 `items[]`) and searches for the media node recursively, so it survives structural changes. Downloads use Android's `DownloadManager`, so they keep going in the background.
+
+#### Profile pictures
+
+Profile pictures are public on Instagram, even for private profiles. The app tries, in order: the public profile page (150 px), the `web_profile_info` query (usually 320 px) and, with a session, `users/{id}/info` (up to 1080 px). The largest version found is used.
+
+#### WhatsApp statuses
+
+WhatsApp keeps the statuses you have viewed on the device, in `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. Android does not let one app read another app's folder, so the first time Instatheft opens the system folder picker already in that folder: tap **Use this folder → Allow**. The app only reads that folder and copies whatever you choose to save to `Pictures/Instatheft/Status` or `Movies/Instatheft/Status`.
 
 #### Private profiles (optional login)
 

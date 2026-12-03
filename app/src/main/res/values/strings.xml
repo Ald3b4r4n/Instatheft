@@ -5,13 +5,33 @@
 
     <!-- Abas -->
     <string name="tab_download">Baixar</string>
+    <string name="tab_status">Status</string>
+    <string name="status_title">Status do WhatsApp</string>
+    <string name="status_subtitle">Salve na galeria fotos e vídeos de status que você já viu.</string>
+    <string name="status_whatsapp">WhatsApp</string>
+    <string name="status_business">WhatsApp Business</string>
+    <string name="status_grant_title">Permitir acesso aos status</string>
+    <string name="status_grant_body">Toque no botão abaixo. Vai abrir a pasta de status do WhatsApp: toque em "Usar esta pasta" e depois em "Permitir". É só uma vez.</string>
+    <string name="status_grant_privacy">O Instatheft só lê essa pasta, nada sai do aparelho. Salve status de outras pessoas só para uso pessoal e respeite a privacidade de quem publicou.</string>
+    <string name="status_grant_button">Permitir acesso</string>
+    <string name="status_not_installed">Este WhatsApp não está instalado neste aparelho.</string>
+    <string name="status_empty">Nenhum status por aqui. Abra o WhatsApp, veja os status dos seus contatos e volte: eles aparecem nesta tela.</string>
+    <string name="status_count">%d status</string>
+    <string name="status_refresh">Atualizar</string>
+    <string name="status_save">Salvar</string>
+    <string name="status_saved">Salvo</string>
+    <string name="status_save_all">Salvar todos</string>
+    <string name="status_saved_count">%d status salvos na galeria</string>
+    <string name="status_note">Salvos em Imagens/Instatheft/Status e Filmes/Instatheft/Status. Toque num status para ver em tela cheia. O WhatsApp apaga os status vistos depois de 24 horas.</string>
+    <string name="status_err_wrong_folder">Essa não é a pasta de status. Toque em "Permitir acesso" e use a pasta que abrir (.Statuses).</string>
+    <string name="status_err_read">Não foi possível ler os status. Tente permitir o acesso de novo.</string>
     <string name="tab_history">Histórico</string>
     <string name="tab_about">Sobre</string>
 
     <!-- Início -->
     <string name="home_tagline">Fotos, vídeos e Reels em alta qualidade</string>
-    <string name="home_input_title">Cole o link do post</string>
-    <string name="home_input_subtitle">Funciona com posts, Reels, IGTV e carrosséis. Perfis privados: entre com sua conta em Sobre.</string>
+    <string name="home_input_title">Cole o link do post ou perfil</string>
+    <string name="home_input_subtitle">Funciona com posts, Reels, IGTV e carrosséis. Para a foto de perfil, cole o link do perfil ou o @usuário.</string>
     <string name="home_input_placeholder">https://www.instagram.com/p/…</string>
     <string name="home_searching">Buscando…</string>
     <string name="chip_photos">Fotos</string>
@@ -27,11 +47,11 @@
 
     <!-- Erros -->
     <string name="err_invalid_title">Link não reconhecido</string>
-    <string name="err_invalid_body">Cole um link de post, Reel ou IGTV, por exemplo instagram.com/p/… ou instagram.com/reel/…</string>
+    <string name="err_invalid_body">Cole um link de post, Reel ou IGTV (instagram.com/p/…, instagram.com/reel/…) ou um perfil (instagram.com/usuario ou @usuario).</string>
     <string name="err_story_title">Stories não são suportados</string>
     <string name="err_story_body">Stories ainda não são suportados. Use links de posts, Reels ou IGTV.</string>
     <string name="err_notfound_title">Post não encontrado</string>
-    <string name="err_notfound_body">O post pode ter sido apagado ou o link está incompleto.</string>
+    <string name="err_notfound_body">O post ou perfil pode ter sido apagado, ou o link está incompleto.</string>
     <string name="err_private_title">Conteúdo indisponível</string>
     <string name="err_private_body">Este post parece ser de um perfil privado. Se você segue esse perfil, entre com sua conta do Instagram para baixar.</string>
     <string name="err_noaccess_title">Sem acesso a este post</string>
@@ -154,6 +174,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_2_0">
+        <item>Novo: baixar foto de perfil do Instagram em alta resolução. Cole o link do perfil ou o @usuário. Funciona também com perfis privados.</item>
+        <item>Novo: aba Status para salvar na galeria fotos e vídeos de status do WhatsApp e do WhatsApp Business que você já viu.</item>
+    </string-array>
 
     <string-array name="changelog_1_1_6">
         <item>Novo: modo Debug na tela de login. Registra cada passo (páginas, redirecionamentos, erros HTTP, nomes dos cookies e o resultado das chamadas de login) e permite copiar ou enviar o registro. Nunca inclui senha, valores de cookies nem parâmetros de endereços.</item>

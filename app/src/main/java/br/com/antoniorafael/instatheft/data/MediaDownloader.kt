@@ -67,6 +67,7 @@ class MediaDownloader(context: Context) {
         internal fun fileName(post: InstagramPost, item: MediaItem, index: Int): String {
             val owner = post.ownerUsername?.replace(Regex("[^A-Za-z0-9._]"), "")?.takeIf { it.isNotEmpty() } ?: "instagram"
             val ext = if (item.isVideo) "mp4" else extensionFor(item.url)
+            if (post.isProfile) return "${owner}_foto_perfil.$ext"
             val suffix = if (post.items.size > 1) "_${index + 1}" else ""
             return "${owner}_${post.shortcode}$suffix.$ext"
         }

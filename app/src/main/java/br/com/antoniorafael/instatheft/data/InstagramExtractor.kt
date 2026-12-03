@@ -86,6 +86,110 @@ class InstagramExtractor(private val client: OkHttpClient) {
         }.getOrNull()
     }
 
+    // ------------------------------------------------------------------ foto de perfil
+
+    /**
+     * Foto de perfil na maior resolução disponível. Funciona também para perfis privados:
+     * a foto de perfil é pública no Instagram.
+     *  1. Página pública do perfil: id, nome e foto de 150 px (sempre como reserva).
+     *  2. `web_profile_info` público: `profile_pic_url_hd` (normalmente 320 px).
+     *  3. Com sessão: `users/{id}/info`, com a versão HD (até 1080 px).
+     */
+    suspend fun fetchProfile(username: String, session: SessionCredentials? = null): InstagramPost = withContext(Dispatchers.IO) {
+        var best: ProfileInfo? = null
+        var lastError: ExtractionException? = null
+        fun consider(info: ProfileInfo?) {
+            if (info == null) return
+            val current = best
+            best = if (current == null) info else current.copy(
+                id = current.id ?: info.id,
+                fullName = current.fullName ?: info.fullName,
+                picUrl = if (info.picSize >= current.picSize) info.picUrl else current.picUrl,
+                picSize = maxOf(info.picSize, current.picSize),
+            )
+        }
+
+        try {
+            consider(profilePage(username))
+        } catch (e: ExtractionException) {
+            lastError = e
+            if (e.reason == Reason.NOT_FOUND) throw e
+        } catch (e: IOException) {
+            lastError = ExtractionException(Reason.NETWORK, e.message, e)
+        }
+        try {
+            consider(webProfileInfo(username, session))
+        } catch (e: ExtractionException) {
+            if (best == null) lastError = e
+        } catch (e: IOException) {
+            if (best == null) lastError = ExtractionException(Reason.NETWORK, e.message, e)
+        }
+        val id = best?.id
+        if (session != null && id != null) {
+            runCatching { hdProfilePic(id, session) }.getOrNull()?.let { (url, size) ->
+                consider(best?.copy(picUrl = url, picSize = size))
+            }
+        }
+
+        val info = best ?: throw (lastError ?: ExtractionException(Reason.PARSE, "perfil sem foto"))
+        InstagramPost(
+            shortcode = InstagramPost.PROFILE_PREFIX + info.username,
+            ownerUsername = info.username,
+            ownerAvatarUrl = info.picUrl,
+            caption = info.fullName,
+            items = listOf(MediaItem(MediaType.IMAGE, info.picUrl, info.picUrl, info.picSize, info.picSize)),
+            isProfile = true,
+        )
+    }
+
+    private fun profilePage(username: String): ProfileInfo? {
+        // Carregamento normal de página (como ao digitar o endereço no navegador).
+        val request = Request.Builder()
+            .url(InstagramUrl.profileUrl(username))
+            .header("User-Agent", DESKTOP_UA)
+            .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+            .header("Accept-Language", "pt-BR,pt;q=0.9,en;q=0.8")
+            .header("Sec-Fetch-Dest", "document")
+            .header("Sec-Fetch-Mode", "navigate")
+            .header("Sec-Fetch-Site", "none")
+            .header("Sec-Fetch-User", "?1")
+            .header("Upgrade-Insecure-Requests", "1")
+            .build()
+        return client.newCall(request).execute().use { res ->
+            checkStatus(res, authenticated = false)
+            ProfileParser.parsePage(res.body?.string().orEmpty(), username)
+        }
+    }
+
+    private fun webProfileInfo(username: String, session: SessionCredentials?): ProfileInfo? {
+        val referer = InstagramUrl.profileUrl(username)
+        val builder = Request.Builder()
+            .url("https://www.instagram.com/api/v1/users/web_profile_info/?username=$username")
+        val request = if (session != null) {
+            authenticated(builder, session, referer).build()
+        } else {
+            builder.header("User-Agent", DESKTOP_UA)
+                .header("X-IG-App-ID", WEB_APP_ID)
+                .header("X-Requested-With", "XMLHttpRequest")
+                .header("Referer", referer)
+                .build()
+        }
+        return client.newCall(request).execute().use { res ->
+            checkStatus(res, authenticated = session != null)
+            ProfileParser.parseWebProfileInfo(res.body?.string().orEmpty(), username)
+        }
+    }
+
+    private fun hdProfilePic(userId: String, session: SessionCredentials): Pair<String, Int>? {
+        val request = authenticated(Request.Builder(), session, "https://www.instagram.com/")
+            .url("https://www.instagram.com/api/v1/users/$userId/info/")
+            .build()
+        return client.newCall(request).execute().use { res ->
+            if (!res.isSuccessful) return@use null
+            ProfileParser.parseHdPic(res.body?.string().orEmpty())
+        }
+    }
+
     // ------------------------------------------------------------------ fontes
 
     private fun fromEmbed(shortcode: String): InstagramPost? {

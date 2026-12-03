@@ -11,6 +11,8 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
+import coil3.video.VideoFrameDecoder
+import br.com.antoniorafael.instatheft.data.WhatsAppStatuses
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -30,10 +32,15 @@ class InstatheftApp : Application(), SingletonImageLoader.Factory {
     val preferences by lazy { AppPreferences(this) }
     val session by lazy { InstagramSession(this) }
     val updateChecker by lazy { UpdateChecker(httpClient, BuildConfig.GITHUB_REPO) }
+    val statuses by lazy { WhatsAppStatuses(this) }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { httpClient })) }
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { httpClient }))
+                // Miniaturas dos vídeos de status do WhatsApp.
+                add(VideoFrameDecoder.Factory())
+            }
             .crossfade(true)
             .build()
 }

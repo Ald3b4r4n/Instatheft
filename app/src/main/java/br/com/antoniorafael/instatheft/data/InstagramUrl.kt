@@ -6,6 +6,7 @@ object InstagramUrl {
     sealed interface Parsed {
         data class Post(val shortcode: String, val kind: String) : Parsed
         data object Story : Parsed
+        data class Profile(val username: String) : Parsed
         data object Invalid : Parsed
     }
 
@@ -15,6 +16,19 @@ object InstagramUrl {
     )
     private val STORY = Regex("""instagram\.com/(?:stories|s)/""", RegexOption.IGNORE_CASE)
     private val ANY_URL = Regex("""https?://\S+""")
+    private val PROFILE_URL = Regex(
+        """(?:https?://)?(?:www\.|m\.)?instagram\.com/([A-Za-z0-9._]{1,30})/?(?=[?#\s]|$)""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val BARE_USERNAME = Regex("""^@?([A-Za-z0-9._]{1,30})$""")
+
+    /** Caminhos do site que não são perfis. */
+    private val RESERVED = setOf(
+        "p", "reel", "reels", "tv", "stories", "s", "explore", "accounts", "direct", "about", "developer",
+        "legal", "web", "api", "graphql", "emails", "challenge", "privacy", "terms", "ajax", "static",
+        "oauth", "session", "nametag", "directory", "topics", "locations", "popular", "lite", "meta",
+        "auth_platform", "help", "press", "jobs", "blog", "download", "contact", "your_activity",
+    )
 
     fun parse(text: String?): Parsed {
         if (text.isNullOrBlank()) return Parsed.Invalid
@@ -22,8 +36,21 @@ object InstagramUrl {
             return Parsed.Post(shortcode = m.groupValues[2], kind = m.groupValues[1].lowercase())
         }
         if (STORY.containsMatchIn(text)) return Parsed.Story
+        PROFILE_URL.find(text)?.let { m ->
+            val user = m.groupValues[1]
+            if (user.lowercase() !in RESERVED) return Parsed.Profile(user.lowercase())
+        }
+        // "@usuario" ou só o nome de usuário
+        BARE_USERNAME.find(text.trim())?.let { m ->
+            val user = m.groupValues[1]
+            if (user.lowercase() !in RESERVED && !user.startsWith('.') && !user.endsWith('.')) {
+                return Parsed.Profile(user.lowercase())
+            }
+        }
         return Parsed.Invalid
     }
+
+    fun profileUrl(username: String) = "https://www.instagram.com/$username/"
 
     /** Devolve o primeiro link do Instagram presente no texto (útil para "Compartilhar"). */
     fun extractLink(text: String?): String? {

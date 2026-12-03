@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-enum class AppTab { HOME, HISTORY, ABOUT }
+enum class AppTab { HOME, STATUS, HISTORY, ABOUT }
 
 data class HomeUiState(
     val input: String = "",
@@ -206,7 +206,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openFromHistory(entry: HistoryEntry) {
         _tab.value = AppTab.HOME
-        _home.update { it.copy(input = "https://www.instagram.com/p/${entry.shortcode}/", error = null) }
+        val link = if (entry.isProfile && entry.ownerUsername != null) InstagramUrl.profileUrl(entry.ownerUsername)
+        else "https://www.instagram.com/p/${entry.shortcode}/"
+        _home.update { it.copy(input = link, error = null) }
         fetch()
     }
 
@@ -219,6 +221,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val parsed = InstagramUrl.parse(_home.value.input)
         val shortcode = when (parsed) {
             is InstagramUrl.Parsed.Post -> parsed.shortcode
+            is InstagramUrl.Parsed.Profile -> null
             InstagramUrl.Parsed.Story -> return fail(ExtractionException.Reason.STORY_UNSUPPORTED)
             InstagramUrl.Parsed.Invalid -> return fail(ExtractionException.Reason.INVALID_LINK)
         }
@@ -226,7 +229,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         fetchJob = viewModelScope.launch {
             _home.update { it.copy(loading = true, error = null, errorDetail = null, post = null) }
             try {
-                val post = app.extractor.fetch(shortcode, app.session.credentials())
+                val credentials = app.session.credentials()
+                val post = if (parsed is InstagramUrl.Parsed.Profile) {
+                    app.extractor.fetchProfile(parsed.username, credentials)
+                } else {
+                    app.extractor.fetch(requireNotNull(shortcode), credentials)
+                }
                 _home.update { it.copy(loading = false, post = post) }
                 app.preferences.addToHistory(post)
             } catch (e: ExtractionException) {

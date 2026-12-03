@@ -34,7 +34,6 @@ class InstagramUrlTest {
     @Test fun `rejeita links invalidos`() {
         assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse("https://example.com/p/abc"))
         assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse(""))
-        assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse("https://www.instagram.com/nasa/"))
     }
 
     @Test fun `converte shortcode em id de midia`() {
@@ -58,5 +57,21 @@ class InstagramUrlTest {
     @Test fun `extrai link de texto compartilhado`() {
         val shared = "Olha esse post do @nasa https://www.instagram.com/p/CxYz123_-ab/?igsh=abc incrível!"
         assertEquals("https://www.instagram.com/p/CxYz123_-ab", InstagramUrl.extractLink(shared))
+    }
+
+    @Test fun `reconhece perfis por link e por arroba`() {
+        val nasa = InstagramUrl.Parsed.Profile("nasa")
+        assertEquals(nasa, InstagramUrl.parse("https://www.instagram.com/nasa/"))
+        assertEquals(nasa, InstagramUrl.parse("https://instagram.com/NASA?igsh=abc123"))
+        assertEquals(nasa, InstagramUrl.parse("Olha esse perfil https://www.instagram.com/nasa veja"))
+        assertEquals(nasa, InstagramUrl.parse("@nasa"))
+        assertEquals(InstagramUrl.Parsed.Profile("joao.silva_1"), InstagramUrl.parse(" joao.silva_1 "))
+    }
+
+    @Test fun `caminhos do site e textos soltos nao sao perfis`() {
+        assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse("https://www.instagram.com/explore/"))
+        assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse("https://www.instagram.com/accounts/login/"))
+        assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse("isso nao e um link"))
+        assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse("@.nasa"))
     }
 }

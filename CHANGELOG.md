@@ -3,6 +3,21 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-03
+
+### Adicionado
+- **Foto de perfil do Instagram**: cole o link do perfil (`instagram.com/usuario`) ou o `@usuario`. O app busca a maior versão disponível:
+  - página pública do perfil (150 px, sempre como reserva);
+  - `web_profile_info` (normalmente 320 px);
+  - com sessão, `users/{id}/info` (até 1080 px).
+
+  Funciona também com perfis privados, porque a foto de perfil é pública. Ela entra no histórico e é salva como `usuario_foto_perfil.jpg`.
+- **Status do WhatsApp** (nova aba Status):
+  - lista as fotos e vídeos de status que o WhatsApp ou o WhatsApp Business já baixou no aparelho;
+  - o acesso é dado uma vez à pasta `.Statuses` pelo seletor de pastas do sistema, e o app só lê essa pasta;
+  - "Salvar" copia para `Imagens/Instatheft/Status` e `Filmes/Instatheft/Status`, e há "Salvar todos";
+  - miniaturas de vídeo com `coil-video`.
+
 ## [1.1.6] - 2026-12-03
 
 ### Adicionado
@@ -76,6 +91,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.2.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.2.0
 [1.1.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.6
 [1.1.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.5
 [1.1.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.4
