@@ -1,0 +1,206 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="Instatheft" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Ald3b4r4n/Instatheft/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Ald3b4r4n/Instatheft?style=for-the-badge&color=EC4899"></a>
+  <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-7C3AED?style=for-the-badge&logo=android&logoColor=white">
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Compose-F59E0B?style=for-the-badge&logo=kotlin&logoColor=white">
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-0F0B1A?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <b>🇧🇷 <a href="#-português">Português</a></b> · <b>🇺🇸 <a href="#-english">English</a></b>
+</p>
+
+---
+
+## 🇧🇷 Português
+
+**Instatheft** é um app Android, livre e de código aberto, para baixar **fotos, vídeos, Reels, IGTV e carrosséis** de perfis públicos do Instagram. Tudo acontece **no seu aparelho**: sem login, sem servidor intermediário, sem anúncios e sem coleta de dados.
+
+### ⬇️ Download
+
+Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft/releases/latest)** e instale (permita "instalar apps desconhecidos" se o Android pedir). Cada release traz o hash **SHA-256** para conferir o arquivo.
+
+> Requer Android 8.0 (API 26) ou superior.
+
+### ✨ Recursos
+
+- 📸 Fotos, 🎬 vídeos, 🎞️ Reels, 📺 IGTV e 🗂️ carrosséis (todos os itens de uma vez ou um por um)
+- 📤 Integração com o botão **Compartilhar** do Instagram: *Compartilhar → Instatheft*
+- 📋 Botão **Colar** que já busca o link da área de transferência
+- 📈 Progresso de cada download e notificação do sistema
+- 🖼️ Arquivos salvos em `Imagens/Instatheft` e `Filmes/Instatheft`, visíveis na galeria
+- 🕘 Histórico local para baixar de novo depois
+- 🌗 Tema claro, escuro ou do sistema
+- 📱 Layout responsivo: barra inferior no celular, trilho lateral e grade ampla em tablets e paisagem
+- 🔔 Aviso de nova versão direto das releases do GitHub
+- 🌎 Interface em português e inglês
+
+### 🧠 Como funciona
+
+Antes de escrever o app, analisamos com o **REA** (engenharia reversa) como os sites populares de download resolvem o problema. Por exemplo, o front-end do snapinsta é só uma interface: ele envia o link para o próprio backend, que repassa a um serviço pago de terceiros. O Instatheft **não depende de servidor de ninguém**: a extração roda no aparelho, em duas etapas.
+
+1. **Página pública de incorporação** (`/p/{código}/embed/captioned/`): a mesma página que sites usam para incorporar posts. O app lê o JSON da mídia que vem nela.
+2. **Consulta GraphQL pública da web**: usada pelo próprio Instagram para visitantes sem login. Só entra quando a incorporação não traz a URL do vídeo.
+
+O parser aceita os dois formatos que o Instagram usa (`shortcode_media` e `items[]` da API v1) e procura o nó de mídia de forma recursiva, o que o torna resistente a mudanças de estrutura. Os downloads usam o `DownloadManager` do Android, então continuam em segundo plano.
+
+> ⚠️ Stories e perfis privados exigem login e **não** são suportados. O Instatheft nunca pede sua senha.
+
+### 🛠️ Compilar pelo terminal
+
+Nada de Android Studio nem emulador: tudo é feito com Gradle.
+
+**Requisitos:** JDK 17+, Android SDK com `platforms;android-37` e `build-tools` (variável `ANDROID_HOME`).
+
+```powershell
+# testes + APK de debug
+./gradlew testDebugUnitTest assembleDebug
+
+# APK de release assinado em dist/ (precisa de keystore.properties)
+./scripts/build-release.ps1
+```
+
+<details>
+<summary><b>Configurar a assinatura de release</b></summary>
+
+Crie uma keystore (fora do Git) e um `keystore.properties` na raiz. Os dois já estão no `.gitignore`:
+
+```powershell
+keytool -genkeypair -keystore .signing/instatheft-release.jks -alias instatheft -keyalg RSA -keysize 4096 -validity 10000
+```
+
+```properties
+storeFile=.signing/instatheft-release.jks
+storePassword=********
+keyAlias=instatheft
+keyPassword=********
+```
+
+Em CI, use as variáveis `INSTATHEFT_STORE_FILE`, `INSTATHEFT_STORE_PASSWORD`, `INSTATHEFT_KEY_ALIAS` e `INSTATHEFT_KEY_PASSWORD`.
+</details>
+
+### 🏷️ Versões
+
+O projeto segue **[SemVer](https://semver.org/lang/pt-BR/)**. A fonte única da versão é o [`version.properties`](version.properties) (`versionCode = MAJOR×10000 + MINOR×100 + PATCH`).
+
+```powershell
+./scripts/bump-version.ps1 minor   # 1.0.0 -> 1.1.0
+# atualize CHANGELOG.md e as notas em ui/Changelog.kt
+./scripts/build-release.ps1
+./scripts/publish-release.ps1      # cria a tag vX.Y.Z e a GitHub Release com o APK
+```
+
+O histórico completo está no [CHANGELOG.md](CHANGELOG.md) e também aparece no app, em **Sobre → Novidades**.
+
+### 🗂️ Estrutura
+
+```
+app/src/main/java/br/com/antoniorafael/instatheft/
+├── data/
+│   ├── InstagramUrl.kt        # reconhece links (post, reel, tv, stories)
+│   ├── InstagramExtractor.kt  # incorporação → GraphQL, no aparelho
+│   ├── MediaParser.kt         # JSON/HTML → InstagramPost (puro, testado)
+│   ├── MediaDownloader.kt     # DownloadManager + progresso
+│   ├── AppPreferences.kt      # histórico e tema (DataStore)
+│   └── UpdateChecker.kt       # última release no GitHub + SemVer
+└── ui/
+    ├── InstatheftRoot.kt      # navegação responsiva (barra/trilho)
+    ├── MainViewModel.kt
+    ├── screens/               # Início, Histórico, Sobre
+    └── theme/                 # cores, tipografia, componentes
+```
+
+**Stack:** Kotlin 2.4 · Jetpack Compose (Material 3) · OkHttp · Coil 3 · kotlinx.serialization · DataStore · AGP 9 / Gradle 9.
+
+### 👨‍💻 Sobre o desenvolvedor
+
+Criado por **Antônio Rafael**, desenvolvedor Full Stack e fundador da **AR Software Development**, uma software house que cria sistemas web, aplicativos, automações e MVPs.
+
+- 🌐 Portfólio: **[antoniorafael.com.br](https://www.antoniorafael.com.br/)**
+- 🏢 Empresa: **[arsoftwaredevelopment.com.br](https://www.arsoftwaredevelopment.com.br/)**
+
+### ⚖️ Uso responsável
+
+O Instatheft é um projeto independente, **sem afiliação ao Instagram ou à Meta**. Baixe apenas conteúdo **público** para **uso pessoal** e respeite os direitos autorais e a privacidade de quem publicou. Não republique conteúdo de terceiros sem autorização. O uso é de responsabilidade de cada usuário.
+
+---
+
+## 🇺🇸 English
+
+**Instatheft** is a free and open-source Android app for downloading **photos, videos, Reels, IGTV and carousels** from public Instagram profiles. Everything runs **on your device**: no login, no middleman server, no ads and no data collection.
+
+### ⬇️ Download
+
+Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/releases/latest)** and install it (allow "install unknown apps" if Android asks). Every release includes a **SHA-256** hash so you can verify the file.
+
+> Requires Android 8.0 (API 26) or newer.
+
+### ✨ Features
+
+- 📸 Photos, 🎬 videos, 🎞️ Reels, 📺 IGTV and 🗂️ carousels (all items at once or one by one)
+- 📤 Works with Instagram's **Share** button: *Share → Instatheft*
+- 📋 **Paste** button that searches the copied link right away
+- 📈 Per-item download progress and system notification
+- 🖼️ Files saved to `Pictures/Instatheft` and `Movies/Instatheft`, visible in your gallery
+- 🕘 Local history so you can download again later
+- 🌗 Light, dark or system theme
+- 📱 Responsive layout: bottom bar on phones, navigation rail and wide grid on tablets and landscape
+- 🔔 New-version notice straight from GitHub releases
+- 🌎 Portuguese and English UI
+
+### 🧠 How it works
+
+Before writing the app, we used **REA** (reverse engineering) to study how popular download sites solve the problem. For example, snapinsta's front end is only a UI: it sends the link to its own backend, which forwards it to a paid third-party service. Instatheft **depends on nobody's server**: extraction runs on the device in two steps.
+
+1. **Public embed page** (`/p/{code}/embed/captioned/`): the same page websites use to embed posts. The app reads the media JSON it contains.
+2. **Public web GraphQL query**: used by Instagram itself for logged-out visitors. It only runs when the embed page does not include the video URL.
+
+The parser accepts both formats Instagram uses (`shortcode_media` and API v1 `items[]`) and searches for the media node recursively, so it survives structural changes. Downloads use Android's `DownloadManager`, so they keep going in the background.
+
+> ⚠️ Stories and private profiles require login and are **not** supported. Instatheft never asks for your password.
+
+### 🛠️ Build from the terminal
+
+No Android Studio and no emulator: everything runs through Gradle.
+
+**Requirements:** JDK 17+, Android SDK with `platforms;android-37` and `build-tools` (`ANDROID_HOME` set).
+
+```powershell
+# tests + debug APK
+./gradlew testDebugUnitTest assembleDebug
+
+# signed release APK in dist/ (needs keystore.properties)
+./scripts/build-release.ps1
+```
+
+See the Portuguese section above for the signing setup. CI can use the `INSTATHEFT_*` environment variables instead of `keystore.properties`.
+
+### 🏷️ Versioning
+
+The project follows **[SemVer](https://semver.org/)**. [`version.properties`](version.properties) is the single source of truth (`versionCode = MAJOR×10000 + MINOR×100 + PATCH`).
+
+```powershell
+./scripts/bump-version.ps1 minor   # 1.0.0 -> 1.1.0
+./scripts/build-release.ps1
+./scripts/publish-release.ps1      # creates tag vX.Y.Z and the GitHub Release with the APK
+```
+
+See [CHANGELOG.md](CHANGELOG.md), also shown in the app under **About → What's new**.
+
+### 👨‍💻 About the developer
+
+Built by **Antônio Rafael**, Full Stack developer and founder of **AR Software Development**, a software house that builds web systems, mobile apps, automations and MVPs.
+
+- 🌐 Portfolio: **[antoniorafael.com.br](https://www.antoniorafael.com.br/)**
+- 🏢 Company: **[arsoftwaredevelopment.com.br](https://www.arsoftwaredevelopment.com.br/)**
+
+### ⚖️ Responsible use
+
+Instatheft is an independent project, **not affiliated with Instagram or Meta**. Only download **public** content for **personal use** and respect the copyright and privacy of whoever posted it. Do not repost other people's content without permission. Each user is responsible for how they use the app.
+
+---
+
+<p align="center">Feito com ♥ no Brasil · Made with ♥ in Brazil<br>MIT © 2026 Antônio Rafael</p>

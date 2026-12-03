@@ -1,0 +1,26 @@
+# Gradle / Android
+.gradle/
+.kotlin/
+build/
+**/build/
+local.properties
+captures/
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+
+# Assinatura (NUNCA versionar)
+keystore.properties
+.signing/
+*.jks
+*.keystore
+
+# Artefatos gerados pelos scripts
+dist/
+
+# Sistema / ferramentas
+.DS_Store
+Thumbs.db
+*.log
+.claude/

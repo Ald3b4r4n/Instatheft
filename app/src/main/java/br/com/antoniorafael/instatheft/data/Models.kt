@@ -1,0 +1,44 @@
+package br.com.antoniorafael.instatheft.data
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class MediaType { IMAGE, VIDEO }
+
+@Serializable
+data class MediaItem(
+    val type: MediaType,
+    val url: String,
+    val thumbnailUrl: String,
+    val width: Int = 0,
+    val height: Int = 0,
+) {
+    val isVideo: Boolean get() = type == MediaType.VIDEO
+
+    /** Proporção largura/altura, limitada para manter a grade agradável. */
+    val aspectRatio: Float
+        get() = if (width > 0 && height > 0) (width.toFloat() / height).coerceIn(0.56f, 1.91f) else 0.8f
+}
+
+@Serializable
+data class InstagramPost(
+    val shortcode: String,
+    val ownerUsername: String? = null,
+    val ownerAvatarUrl: String? = null,
+    val caption: String? = null,
+    val takenAt: Long? = null,
+    val items: List<MediaItem>,
+) {
+    val permalink: String get() = "https://www.instagram.com/p/$shortcode/"
+
+    /** Falso quando algum vídeo veio sem URL (ex.: página de incorporação). */
+    val isComplete: Boolean get() = items.isNotEmpty() && items.all { it.url.isNotEmpty() }
+
+    fun onlyDownloadable(): InstagramPost = copy(items = items.filter { it.url.isNotEmpty() })
+}
+
+/** Falhas de extração tipadas para a UI mostrar mensagens úteis. */
+class ExtractionException(val reason: Reason, message: String? = null, cause: Throwable? = null) :
+    Exception(message ?: reason.name, cause) {
+    enum class Reason { INVALID_LINK, STORY_UNSUPPORTED, NOT_FOUND, PRIVATE, RATE_LIMITED, NETWORK, PARSE }
+}

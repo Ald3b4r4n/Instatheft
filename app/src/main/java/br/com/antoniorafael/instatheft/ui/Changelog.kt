@@ -1,0 +1,16 @@
+package br.com.antoniorafael.instatheft.ui
+
+import androidx.annotation.ArrayRes
+import br.com.antoniorafael.instatheft.R
+
+/**
+ * Histórico de versões exibido em "Sobre". Ao lançar uma versão:
+ *  1. rode scripts/bump-version.ps1;
+ *  2. adicione a entrada aqui (mais nova primeiro) e o string-array em values/ e values-en/;
+ *  3. atualize o CHANGELOG.md.
+ */
+data class ChangelogEntry(val version: String, val date: String, @param:ArrayRes val notes: Int)
+
+val CHANGELOG = listOf(
+    ChangelogEntry("1.0.0", "2026-12-03", R.array.changelog_1_0_0),
+)

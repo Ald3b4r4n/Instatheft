@@ -1,0 +1,65 @@
+package br.com.antoniorafael.instatheft.data
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
+import okhttp3.Request
+
+/** Versão semântica simples (MAJOR.MINOR.PATCH), tolerante a prefixo "v" e sufixos como "-debug". */
+data class SemVer(val major: Int, val minor: Int, val patch: Int) : Comparable<SemVer> {
+    override fun compareTo(other: SemVer) = compareValuesBy(this, other, SemVer::major, SemVer::minor, SemVer::patch)
+    override fun toString() = "$major.$minor.$patch"
+
+    companion object {
+        fun parse(raw: String?): SemVer? {
+            val core = raw?.trim()?.removePrefix("v")?.removePrefix("V")?.substringBefore('-')?.substringBefore('+') ?: return null
+            val parts = core.split('.').map { it.toIntOrNull() ?: return null }
+            if (parts.isEmpty() || parts.size > 3) return null
+            return SemVer(parts[0], parts.getOrElse(1) { 0 }, parts.getOrElse(2) { 0 })
+        }
+    }
+}
+
+data class ReleaseInfo(val version: SemVer, val tag: String, val pageUrl: String, val apkUrl: String?, val notes: String?)
+
+/** Consulta a última release pública no GitHub para avisar sobre novas versões. */
+class UpdateChecker(private val client: OkHttpClient, private val repo: String) {
+
+    @Serializable
+    private data class GhAsset(val name: String, @SerialName("browser_download_url") val url: String)
+
+    @Serializable
+    private data class GhRelease(
+        @SerialName("tag_name") val tag: String,
+        @SerialName("html_url") val htmlUrl: String,
+        val body: String? = null,
+        val draft: Boolean = false,
+        val prerelease: Boolean = false,
+        val assets: List<GhAsset> = emptyList(),
+    )
+
+    private val json = Json { ignoreUnknownKeys = true }
+
+    suspend fun latest(): ReleaseInfo? = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("https://api.github.com/repos/$repo/releases/latest")
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", "Instatheft-Android")
+            .build()
+        client.newCall(request).execute().use { res ->
+            if (!res.isSuccessful) return@withContext null
+            val release = json.decodeFromString<GhRelease>(res.body?.string().orEmpty())
+            val version = SemVer.parse(release.tag) ?: return@withContext null
+            ReleaseInfo(
+                version = version,
+                tag = release.tag,
+                pageUrl = release.htmlUrl,
+                apkUrl = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }?.url,
+                notes = release.body,
+            )
+        }
+    }
+}

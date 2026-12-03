@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Instatheft</string>
+    <string name="share_target_label">Baixar com Instatheft</string>
+
+    <!-- Abas -->
+    <string name="tab_download">Baixar</string>
+    <string name="tab_history">Histórico</string>
+    <string name="tab_about">Sobre</string>
+
+    <!-- Início -->
+    <string name="home_tagline">Fotos, vídeos e Reels em alta qualidade</string>
+    <string name="home_input_title">Cole o link do post</string>
+    <string name="home_input_subtitle">Funciona com posts, Reels, IGTV e carrosséis de perfis públicos.</string>
+    <string name="home_input_placeholder">https://www.instagram.com/p/…</string>
+    <string name="home_searching">Buscando…</string>
+    <string name="chip_photos">Fotos</string>
+    <string name="chip_reels">Reels</string>
+    <string name="chip_videos">Vídeos</string>
+    <string name="chip_carousel">Carrossel</string>
+
+    <string name="howto_title">Como usar</string>
+    <string name="howto_step1">No Instagram, toque em ⋯ ou em Compartilhar e copie o link.</string>
+    <string name="howto_step2">Cole o link aqui e toque em Buscar.</string>
+    <string name="howto_step3">Escolha o que baixar — tudo vai para a sua galeria.</string>
+    <string name="howto_share_tip">Dica: no Instagram, use Compartilhar → Instatheft para ir direto.</string>
+
+    <!-- Erros -->
+    <string name="err_invalid_title">Link não reconhecido</string>
+    <string name="err_invalid_body">Cole um link de post, Reel ou IGTV, por exemplo instagram.com/p/… ou instagram.com/reel/…</string>
+    <string name="err_story_title">Stories não são suportados</string>
+    <string name="err_story_body">Stories só ficam visíveis com login no Instagram, e o Instatheft não pede sua senha. Use links de posts ou Reels.</string>
+    <string name="err_notfound_title">Post não encontrado</string>
+    <string name="err_notfound_body">O post pode ter sido apagado ou o link está incompleto.</string>
+    <string name="err_private_title">Conteúdo indisponível</string>
+    <string name="err_private_body">Este post é de um perfil privado ou o Instagram não liberou as mídias agora. Só conteúdo público pode ser baixado.</string>
+    <string name="err_ratelimit_title">Muitas tentativas</string>
+    <string name="err_ratelimit_body">O Instagram limitou as consultas temporariamente. Aguarde alguns minutos e tente de novo.</string>
+    <string name="err_network_title">Sem conexão</string>
+    <string name="err_network_body">Não foi possível falar com o Instagram. Verifique sua internet e tente novamente.</string>
+    <string name="err_parse_title">Formato inesperado</string>
+    <string name="err_parse_body">O Instagram mudou algo na página. Tente novamente ou procure uma atualização do app em Sobre.</string>
+
+    <!-- Resultado -->
+    <string name="post_unknown_owner">Post do Instagram</string>
+    <string name="post_download_all">Baixar tudo (%d)</string>
+    <string name="post_all_saved">Tudo salvo (%d)</string>
+    <plurals name="count_photos">
+        <item quantity="one">%d foto</item>
+        <item quantity="other">%d fotos</item>
+    </plurals>
+    <plurals name="count_videos">
+        <item quantity="one">%d vídeo</item>
+        <item quantity="other">%d vídeos</item>
+    </plurals>
+    <string name="badge_video">Vídeo</string>
+    <string name="badge_photo">Foto</string>
+    <string name="dl_queued">Na fila</string>
+    <string name="dl_saved">Salvo</string>
+
+    <!-- Ações -->
+    <string name="action_search">Buscar</string>
+    <string name="action_paste">Colar</string>
+    <string name="action_clear">Limpar</string>
+    <string name="action_retry">Tentar de novo</string>
+    <string name="action_download">Baixar</string>
+    <string name="action_open_instagram">Abrir no Instagram</string>
+    <string name="action_copy_caption">Legenda</string>
+    <string name="action_close">Fechar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Remover</string>
+
+    <!-- Mensagens -->
+    <string name="msg_download_failed">Não foi possível iniciar o download.</string>
+    <string name="msg_downloads_started">%d downloads iniciados</string>
+    <string name="msg_saved_to_gallery">Salvo na galeria (pasta Instatheft)</string>
+
+    <!-- Histórico -->
+    <string name="history_title">Histórico</string>
+    <string name="history_subtitle">Seus últimos links, salvos só neste aparelho.</string>
+    <string name="history_clear">Limpar histórico</string>
+    <string name="history_clear_title">Limpar histórico?</string>
+    <string name="history_clear_body">Os links serão removidos da lista. Os arquivos já baixados continuam na galeria.</string>
+    <string name="history_empty_title">Nada por aqui ainda</string>
+    <string name="history_empty_body">Os posts que você buscar aparecem aqui para baixar de novo depois.</string>
+
+    <!-- Sobre -->
+    <string name="about_version">versão %1$s · build %2$d</string>
+    <string name="about_app_description">Baixador de mídias do Instagram, livre e de código aberto. Tudo acontece no seu aparelho: sem login, sem servidor intermediário e sem coleta de dados.</string>
+    <string name="about_source_code">Código-fonte</string>
+    <string name="update_check">Verificar atualizações</string>
+    <string name="update_checking">Verificando…</string>
+    <string name="update_up_to_date">Você está na versão mais recente</string>
+    <string name="update_failed">Falha ao verificar. Tentar de novo</string>
+    <string name="update_available">Versão %s disponível</string>
+    <string name="update_available_body">Baixe o novo APK nas releases do GitHub.</string>
+
+    <string name="about_dev_title">Desenvolvedor</string>
+    <string name="about_dev_role">Desenvolvedor Full Stack</string>
+    <string name="about_dev_bio">Desenvolvedor Full Stack com foco em React, Node, Kotlin e bancos SQL/NoSQL. Fundador da AR Software Development, software house que cria sistemas web, aplicativos, automações e MVPs com acabamento profissional.</string>
+    <string name="about_dev_portfolio">Portfólio</string>
+    <string name="about_dev_company">AR Software Development</string>
+    <string name="about_dev_hire">Quero um app como este</string>
+
+    <string name="about_appearance">Aparência</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+
+    <string name="about_changelog">Novidades</string>
+    <string name="about_current">atual</string>
+    <string name="about_all_releases">Ver todas as versões</string>
+
+    <string name="about_legal_title">Uso responsável</string>
+    <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas conteúdo público para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Não republique conteúdo de terceiros sem autorização.</string>
+    <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_0_0">
+        <item>Primeira versão pública do Instatheft.</item>
+        <item>Download de fotos, vídeos, Reels, IGTV e carrosséis de perfis públicos.</item>
+        <item>Extração direta no aparelho, sem servidor intermediário.</item>
+        <item>Receber links pelo botão Compartilhar do Instagram.</item>
+        <item>Histórico local, tema claro/escuro e layout para celular e tablet.</item>
+        <item>Aviso automático de novas versões pelo GitHub.</item>
+    </string-array>
+</resources>
