@@ -2,6 +2,7 @@ package br.com.antoniorafael.instatheft.data
 
 import android.content.Context
 import android.webkit.CookieManager
+import android.webkit.WebSettings
 import android.webkit.WebStorage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,11 +38,17 @@ class InstagramSession(private val context: Context) {
     private val cookies: CookieManager? by lazy { runCatching { CookieManager.getInstance() }.getOrNull() }
 
     /**
-     * User-Agent de Chrome desktop. Com UA de celular o Instagram mostra uma tela de "Abrir Instagram"
-     * (links intent:// para o app) em vez do formulário; como desktop, abre direto usuário e senha.
+     * User-Agent real da WebView do aparelho. Na 1.1.2 o login fingia ser Chrome desktop, mas a WebView
+     * continua se identificando como Android (client hints): o Instagram via um "tablet" inconsistente,
+     * mostrava "Tenha a experiência completa com o app para tablet" e não abria a sessão.
      * O login e as chamadas autenticadas usam o mesmo UA, para a sessão vir de um único "navegador".
+     * A tela "Abrir Instagram" do UA de celular não atrapalha: o login começa direto em /accounts/login/
+     * e os links intent:// são tratados por LoginNavigation.
      */
-    val userAgent: String = InstagramExtractor.DESKTOP_UA
+    val userAgent: String by lazy {
+        runCatching { WebSettings.getDefaultUserAgent(context) }.getOrNull()
+            ?.takeIf { it.isNotBlank() } ?: InstagramExtractor.DESKTOP_UA
+    }
 
     /** Relê os cookies (no início do app e ao fim do login). */
     fun refresh(knownUsername: String? = null) {

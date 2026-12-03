@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.4] - 2026-12-03
+
+### Corrigido
+- Login parava em "Tenha a experiência completa com o app para tablet", sem criar a sessão (`sessionid` ausente). A WebView fingia ser Chrome desktop pelo User-Agent, mas continuava se identificando como Android nos client hints, uma combinação inconsistente. O login e as chamadas autenticadas agora usam o User-Agent real da WebView do aparelho.
+
+### Alterado
+- Importar sessão virou uma opção avançada e discreta ("Avançado: importar sessão de um computador"), na tela de login e em Sobre. Saiu do cartão de erro.
+
 ## [1.1.3] - 2026-12-03
 
 ### Adicionado
@@ -49,6 +57,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.1.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.4
 [1.1.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.3
 [1.1.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.2
 [1.1.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.1

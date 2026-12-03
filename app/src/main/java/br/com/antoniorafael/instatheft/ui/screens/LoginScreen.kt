@@ -148,9 +148,8 @@ fun LoginDialog(
                                 layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                                 settings.javaScriptEnabled = true
                                 settings.domStorageEnabled = true
+                                // UA real do aparelho (o mesmo das chamadas autenticadas), sem disfarce.
                                 settings.userAgentString = userAgent
-                                settings.useWideViewPort = true
-                                settings.loadWithOverviewMode = true
                                 settings.setSupportMultipleWindows(false)
                                 // Preenchimento automático (Google, Samsung Pass, Bitwarden, 1Password…):
                                 // a WebView informa o domínio instagram.com e os campos de usuário/senha

@@ -86,9 +86,9 @@
     <string name="login_banner">Você está no site oficial do Instagram. O Instatheft não vê nem guarda sua senha, só a sessão.</string>
     <string name="login_autofill_hint">Toque no campo de usuário: o gerenciador de senhas do celular sugere sua conta do Instagram salva.</string>
     <string name="login_autofill_off">Para preencher sozinho, ative um gerenciador de senhas em Configurações → Senhas e contas → Preenchimento automático.</string>
-    <string name="login_import_link">O login não funcionou? Importar sessão do navegador</string>
+    <string name="login_import_link">Avançado: importar sessão de um computador</string>
     <string name="login_diag">Página: %1$s\nCookies: %2$s</string>
-    <string name="account_import">Importar sessão do navegador</string>
+    <string name="account_import">Avançado: importar sessão de um computador</string>
     <string name="import_title">Importar sessão</string>
     <string name="import_intro">Se o login aqui dentro não termina, use a sessão de um navegador onde você já entrou no Instagram.</string>
     <string name="import_step1">No computador, entre em instagram.com pelo Chrome, Edge ou Firefox, com a conta que segue o perfil privado.</string>
@@ -148,6 +148,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_1_4">
+        <item>Corrigido: o login ia para "Tenha a experiência completa com o app para tablet" e não abria a sessão. A tela de login agora usa a identificação real do navegador do celular, em vez de se passar por um computador.</item>
+        <item>A importação de sessão virou uma opção avançada, discreta, já que só dá para fazer com um computador.</item>
+    </string-array>
 
     <string-array name="changelog_1_1_3">
         <item>Novo: "Importar sessão do navegador", alternativa quando o login dentro do app não termina. Você cola o sessionid de um navegador onde já entrou e o app valida antes de salvar.</item>

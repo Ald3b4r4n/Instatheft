@@ -56,7 +56,7 @@ Não existe forma legítima de ver um perfil privado sem acesso a ele. O que o I
 2. Quando o cookie de sessão aparece, a tela fecha. Os cookies ficam no armazenamento privado da WebView do app, e **Sair da conta** apaga tudo.
 3. A sessão só entra em ação quando a busca anônima falha: a mesma consulta GraphQL, agora autenticada, e depois `api/v1/media/{id}/info`.
 
-**O login dentro do app não termina?** O Instagram às vezes barra logins feitos dentro de apps. Use **Importar sessão do navegador**: entre em instagram.com no computador, abra as ferramentas do desenvolvedor (F12) → *Application/Storage* → *Cookies*, copie o valor de `sessionid` e cole no app. O Instatheft confere a sessão no Instagram antes de salvar. Esse código vale como sua senha enquanto a sessão estiver aberta: não compartilhe. A tela de login também mostra uma linha de diagnóstico (página atual e quais cookies existem, nunca os valores).
+**O login dentro do app não termina?** O Instagram às vezes barra logins feitos dentro de apps. Use a opção avançada **Importar sessão de um computador**: entre em instagram.com no computador, abra as ferramentas do desenvolvedor (F12) → *Application/Storage* → *Cookies*, copie o valor de `sessionid` e cole no app. O Instatheft confere a sessão no Instagram antes de salvar. Esse código vale como sua senha enquanto a sessão estiver aberta: não compartilhe. A tela de login também mostra uma linha de diagnóstico (página atual e quais cookies existem, nunca os valores).
 
 > ⚠️ Use com moderação: muitas buscas seguidas podem fazer o Instagram limitar a conta. Stories ainda não são suportados.
 
@@ -181,7 +181,7 @@ There is no legitimate way to see a private profile without access to it. Instat
 2. As soon as the session cookie appears, the screen closes. Cookies stay in the app's private WebView storage, and **Sign out** wipes them.
 3. The session is only used when the anonymous lookup fails: the same GraphQL query, now authenticated, then `api/v1/media/{id}/info`.
 
-**Sign-in inside the app never finishes?** Instagram sometimes blocks logins made inside apps. Use **Import browser session**: sign in at instagram.com on a computer, open the developer tools (F12) → *Application/Storage* → *Cookies*, copy the value of `sessionid` and paste it into the app. Instatheft checks the session with Instagram before saving it. That code works like your password while the session is open: never share it. The sign-in screen also shows a diagnostic line (current page and which cookies exist, never their values).
+**Sign-in inside the app never finishes?** Instagram sometimes blocks logins made inside apps. Use the advanced option **Import a session from a computer**: sign in at instagram.com on a computer, open the developer tools (F12) → *Application/Storage* → *Cookies*, copy the value of `sessionid` and paste it into the app. Instatheft checks the session with Instagram before saving it. That code works like your password while the session is open: never share it. The sign-in screen also shows a diagnostic line (current page and which cookies exist, never their values).
 
 > ⚠️ Use in moderation: many searches in a row can make Instagram limit the account. Stories are not supported yet.
 

@@ -30,7 +30,7 @@ import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Gavel
-import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Person
@@ -234,11 +234,9 @@ private fun AccountCard(session: SessionState, onLogin: () -> Unit, onImport: ()
                     icon = Icons.AutoMirrored.Rounded.Login,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Rounded.Key, contentDescription = null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.account_import))
+                // Opção avançada (precisa de um computador): discreta, abaixo do login normal.
+                TextButton(onClick = onImport) {
+                    Text(stringResource(R.string.account_import), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
