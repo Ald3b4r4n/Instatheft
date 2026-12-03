@@ -57,7 +57,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-private const val WHATSAPP_STARTUP_TIMEOUT_MILLIS = 20_000L
+private const val WHATSAPP_STARTUP_TIMEOUT_MILLIS = 30_000L
 
 @Composable
 internal fun WhatsAppWebDialog(onClose: () -> Unit) {

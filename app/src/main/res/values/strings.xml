@@ -189,6 +189,10 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_3_2">
+        <item>Corrigida a tela escura do WhatsApp Web quando a página carregava com altura zero.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_1">
         <item>O WhatsApp Web tenta recarregar se a página ficar vazia e oferece uma nova tentativa se o erro persistir.</item>
     </string-array>

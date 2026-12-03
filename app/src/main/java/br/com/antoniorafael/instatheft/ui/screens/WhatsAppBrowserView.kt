@@ -118,6 +118,37 @@ internal class WhatsAppBrowserView(
                 """
                 (() => {
                     if (document.readyState === 'loading') return false;
+                    const root = document.documentElement;
+                    const app = document.getElementById('app');
+                    let wrapper = app?.querySelector('.app-wrapper-web');
+                    if (wrapper && window.innerHeight > 0 && wrapper.getBoundingClientRect().height < 1 &&
+                        !root.hasAttribute('data-instatheft-viewport-repair')) {
+                        // On affected WebViews, WhatsApp's layout collapses despite a nonzero window viewport.
+                        root.setAttribute('data-instatheft-viewport-repair', '');
+                        const fitViewport = () => {
+                            if (window.innerHeight < 1) return;
+                            const height = window.innerHeight + 'px';
+                            wrapper = app.querySelector('.app-wrapper-web');
+                            for (const node of [root, document.body, app, wrapper]) {
+                                node?.style.setProperty('height', height, 'important');
+                            }
+                            const scroll = wrapper && Array.from(wrapper.children).find(
+                                node => window.getComputedStyle(node).overflowY === 'auto'
+                            );
+                            if (scroll) {
+                                scroll.style.setProperty('height', height, 'important');
+                                scroll.style.setProperty('min-height', height, 'important');
+                            }
+                        };
+                        fitViewport();
+                        window.addEventListener('resize', fitViewport, {passive: true});
+                        new MutationObserver(changes => {
+                            if (!wrapper?.isConnected || changes.some(change => change.target === wrapper)) {
+                                fitViewport();
+                            }
+                        }).observe(app, {childList: true, subtree: true});
+                    }
+                    if (wrapper && wrapper.getBoundingClientRect().height < 1) return false;
                     const controls = document.querySelectorAll(
                         'button, a[href], input, [role="button"], [contenteditable="true"], canvas'
                     );

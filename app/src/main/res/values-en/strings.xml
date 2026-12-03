@@ -179,6 +179,10 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_3_2">
+        <item>Fixed a blank WhatsApp Web screen when the page initialized with no height.</item>
+    </string-array>
+
     <string-array name="changelog_1_3_1">
         <item>WhatsApp Web retries if the page stays blank and offers a reload button if it still cannot open.</item>
     </string-array>
