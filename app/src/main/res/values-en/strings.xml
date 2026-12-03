@@ -81,6 +81,11 @@
     <string name="login_import_link">Advanced: import a session from a computer</string>
     <string name="login_diag">Page: %1$s\nCookies: %2$s</string>
     <string name="login_diag_blocked">Blocked link: %s</string>
+    <string name="login_debug_on">Debug</string>
+    <string name="login_debug_off">Close debug</string>
+    <string name="login_debug_title">Log (no password or cookie values)</string>
+    <string name="login_debug_copy">Copy</string>
+    <string name="login_debug_share">Send</string>
     <string name="account_import">Advanced: import a session from a computer</string>
     <string name="import_title">Import session</string>
     <string name="import_intro">If signing in here never finishes, use the session from a browser where you are already signed in to Instagram.</string>
@@ -139,6 +144,10 @@
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_1_6">
+        <item>New: Debug mode on the sign-in screen. It logs every step (pages, redirects, HTTP errors, cookie names and the result of sign-in calls) and lets you copy or send the log. It never includes your password, cookie values or URL parameters.</item>
+    </string-array>
 
     <string-array name="changelog_1_1_5">
         <item>Fixed: sign-in could loop sign in → "I\'m not a robot" → sign in. The sign-in screen filtered even the verification\'s inner frames (reCAPTCHA, Meta) and reloaded the form on app links.</item>

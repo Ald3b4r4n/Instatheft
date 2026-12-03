@@ -3,6 +3,17 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.6] - 2026-12-03
+
+### Adicionado
+- Modo **Debug** na tela de login, com botões Copiar e Enviar. O registro traz:
+  - aparelho, versão do Android e da WebView, e User-Agent;
+  - cada navegação (página ou quadro, decisão do filtro, redirect), início e fim de página e mudanças de histórico;
+  - erros HTTP e de rede da página principal e das URLs de login;
+  - nomes dos cookies quando mudam;
+  - com a captura ligada, status e campos de resultado (`authenticated`, `status`, `message`, `error_type`, `checkpoint_url`…) das chamadas de login feitas pela página.
+- Nunca entram senha, valores de cookies, parâmetros de URL nem corpo das requisições.
+
 ## [1.1.5] - 2026-12-03
 
 ### Corrigido
@@ -65,6 +76,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.1.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.6
 [1.1.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.5
 [1.1.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.4
 [1.1.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.3

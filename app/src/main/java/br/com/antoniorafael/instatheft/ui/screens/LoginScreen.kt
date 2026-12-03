@@ -8,7 +8,21 @@ import android.view.autofill.AutofillManager
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.ui.platform.LocalContext
+import android.content.ClipData
+import android.content.Intent
+import android.os.Build
+import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
+import android.webkit.WebResourceError
+import android.webkit.WebResourceResponse
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import br.com.antoniorafael.instatheft.BuildConfig
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -72,10 +86,26 @@ fun LoginDialog(
     var currentPage by remember { mutableStateOf("") }
     var lastBlocked by remember { mutableStateOf("") }
     var flags by remember { mutableStateOf(cookieFlags()) }
+    var cookieNames by remember { mutableStateOf(emptySet<String>()) }
+    val debug = LoginDebugLog
     fun pageEvent(url: String?) {
         if (url != null) currentPage = LoginNavigation.describe(url)
         flags = cookieFlags()
+        // Debug: registra só os NOMES dos cookies quando mudam, nunca os valores.
+        val names = runCatching {
+            InstagramSession.parseCookies(CookieManager.getInstance().getCookie(InstagramSession.BASE_URL)).keys.toSortedSet()
+        }.getOrDefault(sortedSetOf())
+        if (names != cookieNames) {
+            cookieNames = names
+            debug.add("cookies: ${names.joinToString(", ").ifEmpty { "(nenhum)" }}")
+        }
         onPageLoaded()
+    }
+    LaunchedEffect(Unit) {
+        val webViewVersion = runCatching { WebView.getCurrentWebViewPackage()?.versionName }.getOrNull()
+        debug.add("abrir login: app ${BuildConfig.VERSION_NAME}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}, WebView $webViewVersion")
+        debug.add("UA: $userAgent")
+        debug.add("captura de respostas: ${if (debug.captureResponses) "ligada" else "desligada"}")
     }
     // O login do Instagram é feito por XHR: a sessão pode surgir sem nenhuma navegação.
     LaunchedEffect(Unit) {
@@ -128,8 +158,25 @@ fun LoginDialog(
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
-                        TextButton(onClick = onImport, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) {
-                            Text(stringResource(R.string.login_import_link), style = MaterialTheme.typography.labelLarge)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                onClick = onImport,
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(stringResource(R.string.login_import_link), style = MaterialTheme.typography.labelLarge)
+                            }
+                            TextButton(onClick = {
+                                debug.captureResponses = !debug.captureResponses
+                                debug.add("captura de respostas: ${if (debug.captureResponses) "ligada (recarregando)" else "desligada"}")
+                                // Recarrega para a captura valer desde o início da página de login.
+                                if (debug.captureResponses) webView?.loadUrl(InstagramSession.LOGIN_URL)
+                            }) {
+                                Text(
+                                    stringResource(if (debug.captureResponses) R.string.login_debug_off else R.string.login_debug_on),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
                         }
                         // Diagnóstico: página atual (sem parâmetros) e quais cookies existem, nunca os valores.
                         Text(
@@ -140,6 +187,9 @@ fun LoginDialog(
                             Text(stringResource(R.string.login_diag_blocked, lastBlocked), style = MonoStyle)
                         }
                     }
+                }
+                if (debug.captureResponses) {
+                    LoginDebugPanel(Modifier.fillMaxWidth().height(200.dp))
                 }
                 if (progress in 0f..0.99f) {
                     LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
@@ -167,6 +217,16 @@ fun LoginDialog(
                                     override fun onProgressChanged(view: WebView, newProgress: Int) {
                                         progress = newProgress / 100f
                                     }
+
+                                    override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                                        val text = message.message().orEmpty()
+                                        when {
+                                            text.startsWith("[instatheft] ") -> debug.add("js: " + text.removePrefix("[instatheft] "))
+                                            debug.captureResponses && message.messageLevel() == ConsoleMessage.MessageLevel.ERROR ->
+                                                debug.add("console erro: $text")
+                                        }
+                                        return true
+                                    }
                                 }
                                 webViewClient = object : WebViewClient() {
                                     // Só deixa navegar por http(s) dentro do Instagram/Facebook (login, 2FA, desafio).
@@ -175,6 +235,15 @@ fun LoginDialog(
                                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                         val url = request.url.toString()
                                         val target = LoginNavigation.resolve(url, request.isForMainFrame)
+                                        debug.add(
+                                            "nav ${if (request.isForMainFrame) "página" else "quadro"} " +
+                                                "${request.method} ${LoginNavigation.describe(url)} → " +
+                                                when (target) {
+                                                    LoginNavigation.Allow -> "ok"
+                                                    LoginNavigation.Block -> "bloqueado"
+                                                    is LoginNavigation.Redirect -> "redireciona ${LoginNavigation.describe(target.url)}"
+                                                } + if (request.isRedirect) " (redirect)" else "",
+                                        )
                                         return when (target) {
                                             LoginNavigation.Allow -> false
                                             LoginNavigation.Block -> {
@@ -188,8 +257,15 @@ fun LoginDialog(
                                         }
                                     }
 
-                                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = pageEvent(url)
+                                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                                        url?.let { debug.add("início ${LoginNavigation.describe(it)}") }
+                                        if (debug.captureResponses) view.evaluateJavascript(DEBUG_HOOK_JS, null)
+                                        pageEvent(url)
+                                    }
+
                                     override fun onPageFinished(view: WebView, url: String?) {
+                                        url?.let { debug.add("fim ${LoginNavigation.describe(it)}") }
+                                        if (debug.captureResponses) view.evaluateJavascript(DEBUG_HOOK_JS, null)
                                         pageEvent(url)
                                         // Na tela de login, foca o campo de usuário: o gerenciador de senhas
                                         // do sistema já mostra a conta do Instagram salva.
@@ -198,7 +274,24 @@ fun LoginDialog(
                                             view.evaluateJavascript(FOCUS_USERNAME_JS, null)
                                         }
                                     }
-                                    override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = pageEvent(url)
+                                    override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                                        url?.let { debug.add("histórico ${LoginNavigation.describe(it)}") }
+                                        pageEvent(url)
+                                    }
+
+                                    override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                                        val url = request.url.toString()
+                                        if (request.isForMainFrame || isAuthUrl(url)) {
+                                            debug.add("HTTP ${response.statusCode} ${request.method} ${LoginNavigation.describe(url)}")
+                                        }
+                                    }
+
+                                    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                                        val url = request.url.toString()
+                                        if (request.isForMainFrame || isAuthUrl(url)) {
+                                            debug.add("erro ${error.errorCode} ${error.description} ${LoginNavigation.describe(url)}")
+                                        }
+                                    }
                                 }
                                 loadUrl(InstagramSession.LOGIN_URL)
                                 webView = this
@@ -231,3 +324,36 @@ private const val FOCUS_USERNAME_JS = """
   }, 200);
 })();
 """
+
+private fun isAuthUrl(url: String): Boolean =
+    Regex("login|auth|challenge|checkpoint|captcha|bloks|two_factor|onetap", RegexOption.IGNORE_CASE).containsMatchIn(url.substringBefore('?'))
+
+/** Painel com o registro de depuração e ações para copiar/compartilhar. */
+@Composable
+private fun LoginDebugPanel(modifier: Modifier) {
+    val log = LoginDebugLog
+    val listState = rememberLazyListState()
+    val clipboard = LocalClipboard.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(log.lines.size) {
+        if (log.lines.isNotEmpty()) listState.scrollToItem(log.lines.size - 1)
+    }
+    Surface(modifier, color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.login_debug_title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                TextButton(onClick = {
+                    scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Instatheft debug", log.text()))) }
+                }) { Text(stringResource(R.string.login_debug_copy)) }
+                TextButton(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, log.text())
+                    runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }) { Text(stringResource(R.string.login_debug_share)) }
+            }
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                items(log.lines) { line -> Text(line, style = MonoStyle) }
+            }
+        }
+    }
+}
