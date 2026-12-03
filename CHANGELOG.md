@@ -3,6 +3,12 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.1] - 2026-12-03
+
+### Corrigido
+- O WhatsApp Web aguarda a interface aparecer antes de encerrar o carregamento. Se a página ficar vazia, o Instatheft recria o navegador e tenta carregar sem o cache HTTP. Se ainda falhar, a tela mostra a opção de recarregar e as versões do Android e do WebView.
+- O WebView envia informações de plataforma coerentes com a visualização para computador usada no WhatsApp Web.
+
 ## [1.3.0] - 2026-12-03
 
 ### Adicionado
@@ -98,6 +104,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.3.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.2.0
 [1.1.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.6

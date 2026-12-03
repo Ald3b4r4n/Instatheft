@@ -1,7 +1,9 @@
 package br.com.antoniorafael.instatheft.ui.screens
 
 import android.os.Build
+import android.webkit.WebView
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -27,7 +30,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -48,6 +55,9 @@ import br.com.antoniorafael.instatheft.data.WhatsAppWebPhotos
 import br.com.antoniorafael.instatheft.data.isWhatsAppBrowserPhoto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+private const val WHATSAPP_STARTUP_TIMEOUT_MILLIS = 20_000L
 
 @Composable
 internal fun WhatsAppWebDialog(onClose: () -> Unit) {
@@ -59,12 +69,45 @@ internal fun WhatsAppWebDialog(onClose: () -> Unit) {
         WhatsAppWebPhotos(app, app.httpClient)
     }
     val canIsolateSession = remember { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }
+    val webViewVersion = remember { WebView.getCurrentWebViewPackage()?.versionName }
     var showHelp by remember { mutableStateOf(false) }
     var photoUrl by remember { mutableStateOf<String?>(null) }
     var webView by remember { mutableStateOf<WhatsAppBrowserView?>(null) }
-    var progress by remember { mutableStateOf(0) }
+    var attempt by remember { mutableIntStateOf(0) }
+    var pageReady by remember { mutableStateOf(false) }
     var loadFailed by remember { mutableStateOf(false) }
     var copying by remember { mutableStateOf(false) }
+
+    fun retry() {
+        webView = null
+        photoUrl = null
+        pageReady = false
+        loadFailed = false
+        attempt++
+    }
+
+    fun fail(view: WhatsAppBrowserView) {
+        if (webView !== view) return
+        if (attempt == 0) {
+            retry()
+        } else {
+            webView = null
+            photoUrl = null
+            pageReady = false
+            loadFailed = true
+        }
+    }
+
+    LaunchedEffect(webView) {
+        val view = webView ?: return@LaunchedEffect
+        val ready = withTimeoutOrNull(WHATSAPP_STARTUP_TIMEOUT_MILLIS) {
+            view.awaitInteractivePage()
+            true
+        } ?: false
+        if (webView === view) {
+            if (ready) pageReady = true else fail(view)
+        }
+    }
 
     Dialog(
         onDismissRequest = onClose,
@@ -85,14 +128,7 @@ internal fun WhatsAppWebDialog(onClose: () -> Unit) {
                         TextButton(onClick = { showHelp = true }) {
                             Text(stringResource(R.string.whatsapp_web_pair_help))
                         }
-                        IconButton(onClick = {
-                            if (loadFailed) {
-                                progress = 0
-                                loadFailed = false
-                            } else {
-                                webView?.reload()
-                            }
-                        }, enabled = !copying) {
+                        IconButton(onClick = ::retry, enabled = !copying) {
                             Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.whatsapp_web_retry))
                         }
                     }
@@ -102,34 +138,67 @@ internal fun WhatsAppWebDialog(onClose: () -> Unit) {
                         stringResource(R.string.whatsapp_web_needs_update),
                         Modifier.padding(16.dp),
                     )
-                    loadFailed -> Text(stringResource(R.string.whatsapp_web_load_error), Modifier.padding(16.dp))
+                    loadFailed -> Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(stringResource(R.string.whatsapp_web_load_error), textAlign = TextAlign.Center)
+                            Button(onClick = ::retry) { Text(stringResource(R.string.whatsapp_web_retry)) }
+                            if (webViewVersion != null) {
+                                Text(
+                                    stringResource(R.string.whatsapp_web_browser_info, Build.VERSION.RELEASE, webViewVersion),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
                     else -> {
-                        Text(
-                            stringResource(R.string.whatsapp_web_photo_hint),
-                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                        if (copying || progress < 100) LinearProgressIndicator(Modifier.fillMaxWidth())
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
-                            AndroidView(
-                                modifier = Modifier.fillMaxSize(),
-                                factory = { viewContext ->
-                                    WhatsAppBrowserView(viewContext, { progress = it }, { loadFailed = true })
-                                        .apply {
-                                            webView = this
-                                            setOnLongClickListener {
-                                                val url = selectedPhotoUrl() ?: return@setOnLongClickListener false
-                                                if (!copying) photoUrl = url
-                                                true
-                                            }
-                                            loadUrl(WHATSAPP_WEB_ORIGIN)
-                                        }
-                                },
-                                onRelease = {
-                                    if (webView === it) webView = null
-                                    it.destroy()
-                                },
+                        if (pageReady) {
+                            Text(
+                                stringResource(R.string.whatsapp_web_photo_hint),
+                                Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                                style = MaterialTheme.typography.bodySmall,
                             )
+                        }
+                        if (copying) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                            key(attempt) {
+                                AndroidView(
+                                    modifier = Modifier.fillMaxSize(),
+                                    factory = { viewContext ->
+                                        WhatsAppBrowserView(viewContext, freshLoad = attempt > 0, onLoadFailure = ::fail)
+                                            .apply {
+                                                webView = this
+                                                setOnLongClickListener {
+                                                    if (!pageReady || copying) return@setOnLongClickListener true
+                                                    val url = selectedPhotoUrl() ?: return@setOnLongClickListener false
+                                                    photoUrl = url
+                                                    true
+                                                }
+                                                loadUrl(WHATSAPP_WEB_ORIGIN)
+                                            }
+                                    },
+                                    onRelease = {
+                                        if (webView === it) webView = null
+                                        it.destroy()
+                                    },
+                                )
+                            }
+                            if (!pageReady) {
+                                Surface(Modifier.matchParentSize()) {
+                                    Column(
+                                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                                    ) {
+                                        Text(stringResource(R.string.whatsapp_web_loading))
+                                        LinearProgressIndicator()
+                                    }
+                                }
+                            }
                             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                         }
                     }

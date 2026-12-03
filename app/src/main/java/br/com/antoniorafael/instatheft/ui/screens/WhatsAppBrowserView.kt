@@ -3,13 +3,14 @@ package br.com.antoniorafael.instatheft.ui.screens
 import android.content.Context
 import android.graphics.Bitmap
 import android.webkit.RenderProcessGoneDetail
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.UserAgentMetadata
+import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import br.com.antoniorafael.instatheft.data.WHATSAPP_PHOTO_MAX_BYTES
@@ -19,17 +20,20 @@ import br.com.antoniorafael.instatheft.data.isWhatsAppCdnPhoto
 import br.com.antoniorafael.instatheft.data.isWhatsAppWebPage
 import br.com.antoniorafael.instatheft.data.whatsAppDesktopUserAgent
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.IOException
 import java.util.UUID
+import kotlin.coroutines.resume
 
 private const val PHOTO_MESSAGE_OBJECT = "InstatheftPhoto"
 
 internal class WhatsAppBrowserView(
     context: Context,
-    onProgress: (Int) -> Unit,
-    onLoadFailure: () -> Unit,
+    freshLoad: Boolean,
+    private val onLoadFailure: (WhatsAppBrowserView) -> Unit,
 ) : WebView(context) {
     private val canReadBrowserPhoto = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     private var photoResponse: ((String) -> Unit)? = null
@@ -44,10 +48,21 @@ internal class WhatsAppBrowserView(
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             userAgentString = whatsAppDesktopUserAgent(userAgentString)
+            if (freshLoad) cacheMode = WebSettings.LOAD_NO_CACHE
             useWideViewPort = true
             loadWithOverviewMode = true
             builtInZoomControls = true
             displayZoomControls = false
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) {
+            // Match Chromium's client hints to the desktop view requested above.
+            val desktopMetadata = UserAgentMetadata.Builder(WebSettingsCompat.getUserAgentMetadata(settings))
+                .setPlatform("Linux")
+                .setPlatformVersion("")
+                .setModel("")
+                .setMobile(false)
+                .build()
+            WebSettingsCompat.setUserAgentMetadata(settings, desktopMetadata)
         }
 
         if (canReadBrowserPhoto) {
@@ -57,9 +72,6 @@ internal class WhatsAppBrowserView(
             }
         }
 
-        webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(view: WebView, newProgress: Int) = onProgress(newProgress)
-        }
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                 request.isForMainFrame && !isWhatsAppWebPage(request.url.toString())
@@ -67,21 +79,60 @@ internal class WhatsAppBrowserView(
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 if (url != null && !isWhatsAppWebPage(url)) {
                     view.stopLoading()
-                    onLoadFailure()
+                    onLoadFailure(this@WhatsAppBrowserView)
                 }
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                if (request.isForMainFrame) onLoadFailure()
+                if (request.isForMainFrame) onLoadFailure(this@WhatsAppBrowserView)
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                if (request.isForMainFrame) onLoadFailure()
+                if (request.isForMainFrame) onLoadFailure(this@WhatsAppBrowserView)
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-                onLoadFailure()
+                onLoadFailure(this@WhatsAppBrowserView)
                 return true
+            }
+        }
+    }
+
+    suspend fun awaitInteractivePage() {
+        while (!hasInteractivePage()) delay(500)
+        suspendCancellableCoroutine { continuation ->
+            postVisualStateCallback(0, object : VisualStateCallback() {
+                override fun onComplete(requestId: Long) {
+                    if (continuation.isActive) continuation.resume(Unit)
+                }
+            })
+        }
+        settings.cacheMode = WebSettings.LOAD_DEFAULT
+    }
+
+    private suspend fun hasInteractivePage(): Boolean {
+        if (!isWhatsAppWebPage(url.orEmpty())) return false
+        return suspendCancellableCoroutine { continuation ->
+            // The main document can finish before the site's scripts render the login or chat UI.
+            evaluateJavascript(
+                """
+                (() => {
+                    if (document.readyState === 'loading') return false;
+                    const controls = document.querySelectorAll(
+                        'button, a[href], input, [role="button"], [contenteditable="true"], canvas'
+                    );
+                    return Array.from(controls).some(control => {
+                        if (control.closest('[aria-hidden="true"], [inert]')) return false;
+                        const rect = control.getBoundingClientRect();
+                        if (rect.width < 12 || rect.height < 12 || rect.bottom <= 0 || rect.right <= 0 ||
+                            rect.top >= window.innerHeight || rect.left >= window.innerWidth) return false;
+                        const style = window.getComputedStyle(control);
+                        return style.visibility === 'visible' && style.opacity !== '0';
+                    });
+                })();
+                """.trimIndent(),
+            ) { result ->
+                if (continuation.isActive) continuation.resume(result == "true")
             }
         }
     }
