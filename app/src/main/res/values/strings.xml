@@ -25,6 +25,18 @@
     <string name="status_note">Salvos em Imagens/Instatheft/Status e Filmes/Instatheft/Status. Toque num status para ver em tela cheia. O WhatsApp apaga os status vistos depois de 24 horas.</string>
     <string name="status_err_wrong_folder">Essa não é a pasta de status. Toque em "Permitir acesso" e use a pasta que abrir (.Statuses).</string>
     <string name="status_err_read">Não foi possível ler os status. Tente permitir o acesso de novo.</string>
+    <string name="whatsapp_web_open">Copiar foto de perfil</string>
+    <string name="whatsapp_web_title">WhatsApp Web</string>
+    <string name="whatsapp_web_pair_help">Conectar sem QR</string>
+    <string name="whatsapp_web_pair_steps">1. No WhatsApp Web, toque em “Conectar com número de telefone”, informe seu número e veja o código de oito caracteres.\n\n2. Alterne para o WhatsApp no celular. Toque na notificação para inserir o código ou vá a “Dispositivos conectados” → “Conectar dispositivo” → “Conectar com número de telefone”.\n\n3. Digite o código e volte ao Instatheft pelos apps recentes. Para copiar, abra a foto de perfil do contato, pressione a imagem e escolha “Copiar foto”.</string>
+    <string name="whatsapp_web_photo_hint">Abra a foto de perfil do contato e pressione a imagem para copiá-la.</string>
+    <string name="whatsapp_web_photo">Foto do WhatsApp</string>
+    <string name="whatsapp_web_copy_photo">Copiar foto</string>
+    <string name="whatsapp_web_photo_copied">Foto copiada para a área de transferência.</string>
+    <string name="whatsapp_web_photo_error">Não foi possível copiar esta imagem.</string>
+    <string name="whatsapp_web_load_error">Não foi possível carregar o WhatsApp Web.</string>
+    <string name="whatsapp_web_needs_update">Atualize o Android System WebView para abrir o WhatsApp Web com uma sessão separada.</string>
+    <string name="whatsapp_web_retry">Recarregar WhatsApp Web</string>
     <string name="tab_history">Histórico</string>
     <string name="tab_about">Sobre</string>
 
@@ -174,6 +186,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_3_0">
+        <item>Experimental. Abra Status → Copiar foto de perfil para copiar uma foto exibida no WhatsApp Web.</item>
+        <item>Use “Conectar com número de telefone” para vincular pelo código no mesmo celular.</item>
+    </string-array>
 
     <string-array name="changelog_1_2_0">
         <item>Novo: baixar foto de perfil do Instagram em alta resolução. Cole o link do perfil ou o @usuário. Funciona também com perfis privados.</item>

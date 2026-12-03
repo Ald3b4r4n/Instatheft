@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.CircularProgressIndicator
@@ -71,7 +72,7 @@ import br.com.antoniorafael.instatheft.ui.theme.SectionCard
 import coil3.compose.AsyncImage
 
 @Composable
-fun StatusScreen(viewModel: StatusViewModel) {
+fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -116,7 +117,11 @@ fun StatusScreen(viewModel: StatusViewModel) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(12.dp))
+                TextButton(onClick = onOpenWhatsAppWeb) {
+                    Icon(Icons.Rounded.Person, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.whatsapp_web_open))
+                }
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     WhatsAppApp.entries.forEachIndexed { i, app ->
                         SegmentedButton(

@@ -3,6 +3,13 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-12-03
+
+### Adicionado
+- **Copiar foto de perfil do WhatsApp (experimental)**. Em **Status → Copiar foto de perfil**, abra a foto de um contato no WhatsApp Web, pressione a imagem e toque em **Copiar foto** para colocá-la na área de transferência.
+- Use **Conectar com número de telefone** no WhatsApp Web para ver o código. Alterne para o WhatsApp e informe o código em **Dispositivos conectados**. Assim o vínculo pode ser iniciado no próprio celular.
+- A tela usa uma sessão separada e requer uma versão atualizada do Android System WebView. O formulário por número e a cópia de uma imagem de teste foram verificados no Android 15. A vinculação completa com uma conta real ainda precisa de validação.
+
 ## [1.2.0] - 2026-12-03
 
 ### Adicionado
@@ -91,6 +98,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.3.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.2.0
 [1.1.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.6
 [1.1.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.5

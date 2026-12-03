@@ -29,6 +29,16 @@
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.Instatheft.Starting">
 
+        <provider
+            android:name=".data.WhatsAppPhotoProvider"
+            android:authorities="${applicationId}.whatsapp.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/whatsapp_photo_paths" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

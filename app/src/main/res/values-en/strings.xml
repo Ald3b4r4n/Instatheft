@@ -23,6 +23,18 @@
     <string name="status_note">Saved to Pictures/Instatheft/Status and Movies/Instatheft/Status. Tap a status to view it full screen. WhatsApp deletes viewed statuses after 24 hours.</string>
     <string name="status_err_wrong_folder">That is not the status folder. Tap "Allow access" and use the folder that opens (.Statuses).</string>
     <string name="status_err_read">Could not read the statuses. Try allowing access again.</string>
+    <string name="whatsapp_web_open">Copy profile photo</string>
+    <string name="whatsapp_web_title">WhatsApp Web</string>
+    <string name="whatsapp_web_pair_help">Link without QR</string>
+    <string name="whatsapp_web_pair_steps">1. In WhatsApp Web, tap “Link with phone number”, enter your number and view the eight-character code.\n\n2. Switch to WhatsApp on your phone. Tap the notification to enter the code or go to “Linked devices” → “Link a device” → “Link with phone number”.\n\n3. Enter the code and use recent apps to return to Instatheft. To copy, open the contact’s profile photo, press and hold the image, and choose “Copy photo”.</string>
+    <string name="whatsapp_web_photo_hint">Open the contact’s profile photo and press and hold the image to copy it.</string>
+    <string name="whatsapp_web_photo">WhatsApp photo</string>
+    <string name="whatsapp_web_copy_photo">Copy photo</string>
+    <string name="whatsapp_web_photo_copied">Photo copied to clipboard.</string>
+    <string name="whatsapp_web_photo_error">Could not copy this image.</string>
+    <string name="whatsapp_web_load_error">Could not load WhatsApp Web.</string>
+    <string name="whatsapp_web_needs_update">Update Android System WebView to open WhatsApp Web in a separate session.</string>
+    <string name="whatsapp_web_retry">Reload WhatsApp Web</string>
     <string name="tab_history">History</string>
     <string name="tab_about">About</string>
 
@@ -164,6 +176,11 @@
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_3_0">
+        <item>Experimental. Open Status → Copy profile photo to copy a picture displayed in WhatsApp Web.</item>
+        <item>Use “Link with phone number” to enter the linking code on the same phone.</item>
+    </string-array>
 
     <string-array name="changelog_1_2_0">
         <item>New: download Instagram profile pictures in high resolution. Paste the profile link or the @username. Works with private profiles too.</item>

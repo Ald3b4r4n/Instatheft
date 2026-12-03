@@ -38,7 +38,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -54,6 +57,7 @@ import br.com.antoniorafael.instatheft.ui.screens.HistoryScreen
 import br.com.antoniorafael.instatheft.ui.screens.HomeScreen
 import br.com.antoniorafael.instatheft.ui.screens.ImportSessionDialog
 import br.com.antoniorafael.instatheft.ui.screens.LoginDialog
+import br.com.antoniorafael.instatheft.ui.screens.WhatsAppWebDialog
 import br.com.antoniorafael.instatheft.ui.theme.BrandMark
 
 private data class TabSpec(val tab: AppTab, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)
@@ -72,6 +76,11 @@ fun InstatheftRoot(viewModel: MainViewModel) {
     val update by viewModel.update.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    var showWhatsAppWeb by rememberSaveable { mutableStateOf(false) }
+
+    if (showWhatsAppWeb) {
+        WhatsAppWebDialog(onClose = { showWhatsAppWeb = false })
+    }
 
     val statusViewModel: StatusViewModel = viewModel()
     LaunchedEffect(Unit) {
@@ -167,7 +176,7 @@ fun InstatheftRoot(viewModel: MainViewModel) {
                     ) { current ->
                         when (current) {
                             AppTab.HOME -> HomeScreen(viewModel)
-                            AppTab.STATUS -> StatusScreen(statusViewModel)
+                            AppTab.STATUS -> StatusScreen(statusViewModel, onOpenWhatsAppWeb = { showWhatsAppWeb = true })
                             AppTab.HISTORY -> HistoryScreen(viewModel)
                             AppTab.ABOUT -> AboutScreen(viewModel)
                         }
