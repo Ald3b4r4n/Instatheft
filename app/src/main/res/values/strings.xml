@@ -33,8 +33,11 @@
     <string name="whatsapp_web_open_companion">Abrir %1$s</string>
     <string name="whatsapp_web_open_companion_error">Não foi possível abrir o WhatsApp.</string>
     <string name="whatsapp_web_diagnostics">Diagnóstico</string>
-    <string name="whatsapp_web_diagnostics_start">Iniciar e recarregar</string>
-    <string name="whatsapp_web_diagnostics_hint">Recarregue para registrar a próxima tentativa. Se a vinculação falhar, volte aqui para copiar ou compartilhar o log desta sessão.</string>
+    <string name="whatsapp_web_diagnostics_start">Limpar e recarregar</string>
+    <string name="whatsapp_web_link_kept">O Instatheft vai manter o WhatsApp Web conectado por 3 minutos enquanto você digita o código.</string>
+    <string name="whatsapp_link_channel">Vinculação do WhatsApp Web</string>
+    <string name="whatsapp_link_title">WhatsApp Web aguardando o código</string>
+    <string name="whatsapp_link_text">Digite o código no WhatsApp e volte ao Instatheft.</string>
     <string name="whatsapp_web_photo_hint">Abra a foto de perfil do contato e pressione a imagem para copiá-la.</string>
     <string name="whatsapp_web_photo">Foto do WhatsApp</string>
     <string name="whatsapp_web_copy_photo">Copiar foto</string>
@@ -194,6 +197,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_3_5">
+        <item>Vinculação do WhatsApp Web por código: o Instatheft fica ativo por 3 minutos quando você sai para o WhatsApp, com uma notificação. Antes o Android congelava o app e o celular mostrava “Não foi possível conectar o dispositivo”.</item>
+        <item>O diagnóstico do WhatsApp Web fica sempre ligado e registra quando o app ou a página ficam parados em segundo plano.</item>
+    </string-array>
 
     <string-array name="changelog_1_3_4">
         <item>O WhatsApp Web tem um diagnóstico que você pode copiar ou compartilhar pelo guia Conectar sem QR.</item>

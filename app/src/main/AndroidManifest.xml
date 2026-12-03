@@ -8,6 +8,9 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+    <!-- Mantém o WhatsApp Web ativo por ~3 min enquanto o código é digitado no WhatsApp. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
     <queries>
         <package android:name="com.instagram.android" />
         <package android:name="com.whatsapp" />
@@ -38,6 +41,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/whatsapp_photo_paths" />
         </provider>
+
+        <service
+            android:name=".WhatsAppLinkService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <activity
             android:name=".WhatsAppWebActivity"

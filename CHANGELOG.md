@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.5] - 2026-12-03
+
+### Corrigido
+- Vinculação do WhatsApp Web por código falhava com "Não foi possível conectar o dispositivo". Ao sair para o WhatsApp para digitar o código, o Android (principalmente em Oppo/Realme/Xiaomi) congelava o Instatheft em segundo plano e o WhatsApp Web parava de responder. Agora um serviço curto em primeiro plano (`shortService`, até 3 minutos, com notificação) mantém a sessão ativa, e o renderizador do WebView mantém a prioridade do app.
+
+### Alterado
+- O diagnóstico do WhatsApp Web fica sempre ligado, sem precisar recarregar. Ele registra pausas do app e da página em segundo plano (em faixas de tempo) e o início do serviço de vinculação.
+
 ## [1.3.4] - 2026-12-03
 
 ### Adicionado
@@ -120,6 +128,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.3.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.5
 [1.3.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.4
 [1.3.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.3
 [1.3.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.2

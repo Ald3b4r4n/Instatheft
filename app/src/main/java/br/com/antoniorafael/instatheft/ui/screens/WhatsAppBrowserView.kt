@@ -46,6 +46,8 @@ internal class WhatsAppBrowserView(
     init {
         // Instagram sign-out clears the default WebView profile. Keep this session independent.
         WebViewCompat.setProfile(this, "WhatsAppWeb")
+        // Mantém o renderizador com a prioridade do app mesmo fora da tela (vinculação por código).
+        setRendererPriorityPolicy(RENDERER_PRIORITY_IMPORTANT, false)
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

@@ -31,8 +31,11 @@
     <string name="whatsapp_web_open_companion">Open %1$s</string>
     <string name="whatsapp_web_open_companion_error">Could not open WhatsApp.</string>
     <string name="whatsapp_web_diagnostics">Diagnostics</string>
-    <string name="whatsapp_web_diagnostics_start">Start and reload</string>
-    <string name="whatsapp_web_diagnostics_hint">Reload to record the next attempt. If linking fails, return here to copy or share this session’s log.</string>
+    <string name="whatsapp_web_diagnostics_start">Clear and reload</string>
+    <string name="whatsapp_web_link_kept">Instatheft keeps WhatsApp Web connected for 3 minutes while you enter the code.</string>
+    <string name="whatsapp_link_channel">WhatsApp Web linking</string>
+    <string name="whatsapp_link_title">WhatsApp Web waiting for the code</string>
+    <string name="whatsapp_link_text">Enter the code in WhatsApp and come back to Instatheft.</string>
     <string name="whatsapp_web_photo_hint">Open the contact’s profile photo and press and hold the image to copy it.</string>
     <string name="whatsapp_web_photo">WhatsApp photo</string>
     <string name="whatsapp_web_copy_photo">Copy photo</string>
@@ -184,6 +187,11 @@
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_3_5">
+        <item>WhatsApp Web linking by code: Instatheft stays active for 3 minutes, with a notification, while you switch to WhatsApp. Before, Android froze the app and the phone showed “Couldn’t link device”.</item>
+        <item>WhatsApp Web diagnostics are always on and record when the app or page is paused in the background.</item>
+    </string-array>
 
     <string-array name="changelog_1_3_4">
         <item>Copy or share a WhatsApp Web diagnostics report from the Link without QR guide.</item>

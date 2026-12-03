@@ -36,7 +36,15 @@ private val browserEvents = setOf(
     "credential API present", "credential API absent", "IndexedDB present", "IndexedDB absent",
     "JavaScript error", "rejection not allowed", "rejection security", "rejection network",
     "rejection invalid state", "rejection other",
+    "timers stopped 3-10 s", "timers stopped 10-60 s", "timers stopped over 60 s",
 )
+
+/** Faixa de tempo, sem valores exatos, para o log. */
+internal fun gapLabel(millis: Long): String = when {
+    millis < 10_000 -> "3-10 s"
+    millis < 60_000 -> "10-60 s"
+    else -> "over 60 s"
+}
 
 internal fun safeWhatsAppBrowserEvent(event: String): String? = event.takeIf { it in browserEvents }
 
@@ -66,6 +74,16 @@ internal const val WHATSAPP_DIAGNOSTIC_SCRIPT = """
     send(window.PublicKeyCredential && navigator.credentials ? 'credential API present' : 'credential API absent');
     send(window.indexedDB ? 'IndexedDB present' : 'IndexedDB absent');
     document.addEventListener('visibilitychange', visibility);
+    // Detecta se a página ficou parada (app congelado em segundo plano): o relógio anda, os timers não.
+    let lastTick = Date.now();
+    setInterval(() => {
+        const now = Date.now();
+        const gap = now - lastTick;
+        lastTick = now;
+        if (gap > 60000) send('timers stopped over 60 s');
+        else if (gap > 10000) send('timers stopped 10-60 s');
+        else if (gap > 3000) send('timers stopped 3-10 s');
+    }, 1000);
     window.addEventListener('online', connectivity);
     window.addEventListener('offline', connectivity);
     window.addEventListener('error', event => {
