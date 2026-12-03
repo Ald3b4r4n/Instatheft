@@ -32,6 +32,9 @@
     <string name="whatsapp_web_pair_split_hint">Use o botão abaixo para abrir o WhatsApp ao lado do Instatheft se o Android oferecer tela dividida.</string>
     <string name="whatsapp_web_open_companion">Abrir %1$s</string>
     <string name="whatsapp_web_open_companion_error">Não foi possível abrir o WhatsApp.</string>
+    <string name="whatsapp_web_diagnostics">Diagnóstico</string>
+    <string name="whatsapp_web_diagnostics_start">Iniciar e recarregar</string>
+    <string name="whatsapp_web_diagnostics_hint">Recarregue para registrar a próxima tentativa. Se a vinculação falhar, volte aqui para copiar ou compartilhar o log desta sessão.</string>
     <string name="whatsapp_web_photo_hint">Abra a foto de perfil do contato e pressione a imagem para copiá-la.</string>
     <string name="whatsapp_web_photo">Foto do WhatsApp</string>
     <string name="whatsapp_web_copy_photo">Copiar foto</string>
@@ -191,6 +194,10 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_3_4">
+        <item>O WhatsApp Web tem um diagnóstico que você pode copiar ou compartilhar pelo guia Conectar sem QR.</item>
+    </string-array>
 
     <string-array name="changelog_1_3_3">
         <item>Abra o WhatsApp em tela dividida pelo guia Conectar sem QR, em aparelhos compatíveis.</item>

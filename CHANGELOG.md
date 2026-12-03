@@ -3,6 +3,11 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.4] - 2026-12-03
+
+### Adicionado
+- **Conectar sem QR → Diagnóstico** no WhatsApp Web. O modo registra eventos de carregamento, visibilidade, rede e autenticação no WebView. O usuário pode copiar ou compartilhar o registro técnico da sessão.
+
 ## [1.3.3] - 2026-12-03
 
 ### Alterado
@@ -115,6 +120,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.3.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.4
 [1.3.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.3
 [1.3.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.2
 [1.3.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.1

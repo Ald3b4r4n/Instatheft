@@ -1,6 +1,7 @@
 package br.com.antoniorafael.instatheft.ui.screens
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Intent
 import android.os.Build
 import android.webkit.WebView
@@ -32,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -42,12 +44,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.webkit.WebViewFeature
+import br.com.antoniorafael.instatheft.BuildConfig
 import br.com.antoniorafael.instatheft.InstatheftApp
 import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.data.WHATSAPP_WEB_ORIGIN
@@ -71,6 +80,8 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
     }
     val canIsolateSession = remember { WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) }
     val webViewVersion = remember { WebView.getCurrentWebViewPackage()?.versionName }
+    val diagnostics = remember { WhatsAppWebDiagnostics() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val canOpenSplitScreen = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2
     val companionApps = remember(context) {
         WhatsAppApp.entries.mapNotNull { app ->
@@ -78,6 +89,8 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
         }
     }
     var showHelp by remember { mutableStateOf(false) }
+    var showDiagnostics by remember { mutableStateOf(false) }
+    var recording by remember { mutableStateOf(false) }
     var photoUrl by remember { mutableStateOf<String?>(null) }
     var webView by remember { mutableStateOf<WhatsAppBrowserView?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
@@ -87,6 +100,7 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
 
     fun openCompanion(intent: Intent) {
         showHelp = false
+        if (recording) diagnostics.record("opened companion app")
         val launch = Intent(intent)
         if (canOpenSplitScreen) {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
@@ -108,6 +122,7 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
 
     fun fail(view: WhatsAppBrowserView) {
         if (webView !== view) return
+        if (recording) diagnostics.record("page startup failed")
         if (attempt == 0) {
             retry()
         } else {
@@ -116,6 +131,16 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
             pageReady = false
             loadFailed = true
         }
+    }
+
+    DisposableEffect(lifecycle, recording) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event in listOf(Lifecycle.Event.ON_RESUME, Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP)) {
+                diagnostics.record("activity ${event.name}")
+            }
+        }
+        if (recording) lifecycle.addObserver(observer)
+        onDispose { if (recording) lifecycle.removeObserver(observer) }
     }
 
     LaunchedEffect(webView) {
@@ -185,7 +210,12 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
                             AndroidView(
                                 modifier = Modifier.fillMaxSize(),
                                 factory = { viewContext ->
-                                    WhatsAppBrowserView(viewContext, freshLoad = attempt > 0, onLoadFailure = ::fail)
+                                    WhatsAppBrowserView(
+                                        viewContext,
+                                        freshLoad = attempt > 0,
+                                        diagnostics = diagnostics.takeIf { recording },
+                                        onLoadFailure = ::fail,
+                                    )
                                         .apply {
                                             webView = this
                                             setOnLongClickListener {
@@ -242,9 +272,28 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
                             Text(stringResource(R.string.whatsapp_web_open_companion, appName))
                         }
                     }
+                    TextButton(onClick = {
+                        showHelp = false
+                        showDiagnostics = true
+                    }) { Text(stringResource(R.string.whatsapp_web_diagnostics)) }
                 }
             },
             confirmButton = { TextButton(onClick = { showHelp = false }) { Text(stringResource(R.string.action_close)) } },
+        )
+    }
+
+    if (showDiagnostics) {
+        WhatsAppDiagnosticsDialog(
+            diagnostics = diagnostics,
+            webViewVersion = webViewVersion,
+            recording = recording,
+            onStart = {
+                diagnostics.reset()
+                recording = true
+                showDiagnostics = false
+                retry()
+            },
+            onClose = { showDiagnostics = false },
         )
     }
     photoUrl?.let { url ->
@@ -276,4 +325,49 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
             },
         )
     }
+}
+
+@Composable
+private fun WhatsAppDiagnosticsDialog(
+    diagnostics: WhatsAppWebDiagnostics,
+    webViewVersion: String?,
+    recording: Boolean,
+    onStart: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val header = "Instatheft ${BuildConfig.VERSION_NAME} | Android ${Build.VERSION.RELEASE} | WebView ${webViewVersion ?: "?"}"
+    fun report(): String = "$header\n${diagnostics.text()}"
+
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.whatsapp_web_diagnostics)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                if (recording) {
+                    Text(report(), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Text(stringResource(R.string.whatsapp_web_diagnostics_hint))
+                }
+            }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) } },
+        confirmButton = {
+            if (recording) {
+                Row {
+                    TextButton(onClick = {
+                        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Instatheft", report()))) }
+                    }) { Text(stringResource(R.string.login_debug_copy)) }
+                    TextButton(onClick = {
+                        val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report())
+                        context.startActivity(Intent.createChooser(share, null))
+                    }) { Text(stringResource(R.string.login_debug_share)) }
+                }
+            } else {
+                TextButton(onClick = onStart) { Text(stringResource(R.string.whatsapp_web_diagnostics_start)) }
+            }
+        },
+    )
 }

@@ -2,7 +2,9 @@ package br.com.antoniorafael.instatheft.ui.screens
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.webkit.ConsoleMessage
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -10,6 +12,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.UserAgentMetadata
+import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -33,10 +36,12 @@ private const val PHOTO_MESSAGE_OBJECT = "InstatheftPhoto"
 internal class WhatsAppBrowserView(
     context: Context,
     freshLoad: Boolean,
+    private val diagnostics: WhatsAppWebDiagnostics?,
     private val onLoadFailure: (WhatsAppBrowserView) -> Unit,
 ) : WebView(context) {
     private val canReadBrowserPhoto = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     private var photoResponse: ((String) -> Unit)? = null
+    private var injectDiagnosticsOnFinish = false
 
     init {
         // Instagram sign-out clears the default WebView profile. Keep this session independent.
@@ -71,31 +76,81 @@ internal class WhatsAppBrowserView(
                 if (isMainFrame) message.data?.let { photoResponse?.invoke(it) }
             }
         }
+        if (diagnostics != null) enableDiagnostics(diagnostics, freshLoad)
 
         webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-                request.isForMainFrame && !isWhatsAppWebPage(request.url.toString())
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val blocked = request.isForMainFrame && !isWhatsAppWebPage(request.url.toString())
+                if (blocked) diagnostics?.record("navigation blocked outside WhatsApp Web")
+                return blocked
+            }
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                diagnostics?.record("main-page load started")
                 if (url != null && !isWhatsAppWebPage(url)) {
+                    diagnostics?.record("main-page load stopped outside WhatsApp Web")
                     view.stopLoading()
                     onLoadFailure(this@WhatsAppBrowserView)
                 }
             }
 
+            override fun onPageFinished(view: WebView, url: String?) {
+                if (!isWhatsAppWebPage(url.orEmpty())) return
+                diagnostics?.record("main-page document loaded")
+                if (injectDiagnosticsOnFinish) view.evaluateJavascript(WHATSAPP_DIAGNOSTIC_SCRIPT, null)
+            }
+
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                diagnostics?.record("${diagnosticTarget(request)} network error ${error.errorCode}")
                 if (request.isForMainFrame) onLoadFailure(this@WhatsAppBrowserView)
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                diagnostics?.record("${diagnosticTarget(request)} HTTP ${response.statusCode}")
                 if (request.isForMainFrame) onLoadFailure(this@WhatsAppBrowserView)
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                diagnostics?.record("renderer stopped crashed=${detail.didCrash()}")
                 onLoadFailure(this@WhatsAppBrowserView)
                 return true
             }
         }
+    }
+
+    private fun enableDiagnostics(log: WhatsAppWebDiagnostics, freshLoad: Boolean) {
+        log.record("WebView opened no-cache=$freshLoad")
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
+            log.record("WebView authentication support level ${WebSettingsCompat.getWebAuthenticationSupport(settings)}")
+        } else {
+            log.record("WebView authentication setting unavailable")
+        }
+        if (canReadBrowserPhoto) {
+            val origins = setOf(WHATSAPP_WEB_ORIGIN)
+            WebViewCompat.addWebMessageListener(this, WHATSAPP_DIAGNOSTIC_BRIDGE, origins) { _, message, _, main, _ ->
+                if (main && message.type == WebMessageCompat.TYPE_STRING) {
+                    message.data?.let(log::recordBrowserEvent)
+                }
+            }
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                WebViewCompat.addDocumentStartJavaScript(this, WHATSAPP_DIAGNOSTIC_SCRIPT, origins)
+            } else {
+                injectDiagnosticsOnFinish = true
+            }
+        }
+        webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                whatsappConsoleCategory(message.message())?.let { log.record("browser console $it") }
+                return true
+            }
+        }
+    }
+
+    private fun diagnosticTarget(request: WebResourceRequest): String = when {
+        request.isForMainFrame -> "main-page"
+        isWhatsAppWebPage(request.url.toString()) -> "WhatsApp Web resource"
+        isWhatsAppCdnPhoto(request.url.toString()) -> "WhatsApp CDN resource"
+        else -> "external resource"
     }
 
     suspend fun awaitInteractivePage() {
@@ -108,6 +163,7 @@ internal class WhatsAppBrowserView(
             })
         }
         settings.cacheMode = WebSettings.LOAD_DEFAULT
+        diagnostics?.record("page interactive and rendered")
     }
 
     private suspend fun hasInteractivePage(): Boolean {
