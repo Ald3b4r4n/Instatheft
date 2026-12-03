@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.3] - 2026-12-03
+
+### Adicionado
+- **Importar sessão do navegador**: alternativa quando o login dentro do app não termina (o Instagram às vezes barra logins em WebView). Cole o valor do cookie `sessionid` de um navegador onde você já entrou; o app valida no Instagram antes de salvar e recusa códigos expirados. Disponível na tela de login, em Sobre → Conta do Instagram e no erro de perfil privado.
+- Linha de diagnóstico na tela de login: página atual (só host e caminho) e se `sessionid`, `ds_user_id` e `csrftoken` existem. Nunca mostra os valores.
+
+### Corrigido
+- O login agora é detectado mesmo quando o Instagram cria a sessão sem mudar de página (checagem periódica dos cookies).
+
 ## [1.1.2] - 2026-12-03
 
 ### Corrigido
@@ -40,6 +49,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.1.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.3
 [1.1.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.2
 [1.1.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.1
 [1.1.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.0

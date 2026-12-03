@@ -138,6 +138,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                     detail = state.errorDetail,
                     onRetry = viewModel::fetch,
                     onLogin = viewModel::openLogin,
+                    onImport = viewModel::openImport,
                 )
             }
             state.post != null -> {
@@ -338,7 +339,7 @@ private fun Step(number: Int, text: Int) {
 }
 
 @Composable
-private fun ErrorCard(reason: Reason, detail: String?, onRetry: () -> Unit, onLogin: () -> Unit) {
+private fun ErrorCard(reason: Reason, detail: String?, onRetry: () -> Unit, onLogin: () -> Unit, onImport: () -> Unit) {
     val (title, body) = when (reason) {
         Reason.INVALID_LINK -> R.string.err_invalid_title to R.string.err_invalid_body
         Reason.STORY_UNSUPPORTED -> R.string.err_story_title to R.string.err_story_body
@@ -378,6 +379,9 @@ private fun ErrorCard(reason: Reason, detail: String?, onRetry: () -> Unit, onLo
                         icon = Icons.AutoMirrored.Rounded.Login,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    TextButton(onClick = onImport, contentPadding = PaddingValues(0.dp)) {
+                        Text(stringResource(R.string.account_import))
+                    }
                 }
                 if (retryable) {
                     TextButton(onClick = onRetry, contentPadding = PaddingValues(0.dp)) {

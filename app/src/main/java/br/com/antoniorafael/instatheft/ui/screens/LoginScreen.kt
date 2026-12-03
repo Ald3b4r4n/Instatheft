@@ -34,7 +34,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import br.com.antoniorafael.instatheft.ui.theme.MonoStyle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,9 +60,29 @@ import br.com.antoniorafael.instatheft.data.InstagramSession
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit) {
+fun LoginDialog(
+    userAgent: String,
+    onPageLoaded: () -> Unit,
+    cookieFlags: () -> Map<String, Boolean>,
+    onImport: () -> Unit,
+    onClose: () -> Unit,
+) {
     var progress by remember { mutableStateOf(0f) }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    var currentPage by remember { mutableStateOf("") }
+    var flags by remember { mutableStateOf(cookieFlags()) }
+    fun pageEvent(url: String?) {
+        if (url != null) currentPage = LoginNavigation.describe(url)
+        flags = cookieFlags()
+        onPageLoaded()
+    }
+    // O login do Instagram é feito por XHR: a sessão pode surgir sem nenhuma navegação.
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1500)
+            pageEvent(null)
+        }
+    }
     val context = LocalContext.current
     val autofillEnabled = remember {
         // isEnabled = existe um serviço de autofill ativo para o usuário.
@@ -103,6 +127,14 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
+                        TextButton(onClick = onImport, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) {
+                            Text(stringResource(R.string.login_import_link), style = MaterialTheme.typography.labelLarge)
+                        }
+                        // Diagnóstico: página atual (sem parâmetros) e quais cookies existem, nunca os valores.
+                        Text(
+                            stringResource(R.string.login_diag, currentPage.ifEmpty { "…" }, flags.entries.joinToString("  ") { (name, ok) -> "$name ${if (ok) "✓" else "✗"}" }),
+                            style = MonoStyle,
+                        )
                     }
                 }
                 if (progress in 0f..0.99f) {
@@ -149,9 +181,9 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                                         }
                                     }
 
-                                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = onPageLoaded()
+                                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = pageEvent(url)
                                     override fun onPageFinished(view: WebView, url: String?) {
-                                        onPageLoaded()
+                                        pageEvent(url)
                                         // Na tela de login, foca o campo de usuário: o gerenciador de senhas
                                         // do sistema já mostra a conta do Instagram salva.
                                         if (url?.contains("/accounts/login") == true) {
@@ -159,7 +191,7 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                                             view.evaluateJavascript(FOCUS_USERNAME_JS, null)
                                         }
                                     }
-                                    override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = onPageLoaded()
+                                    override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = pageEvent(url)
                                 }
                                 loadUrl(InstagramSession.LOGIN_URL)
                                 webView = this

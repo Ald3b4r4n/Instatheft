@@ -124,8 +124,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         // Volta para o post que pediu login.
+        if (state.userId.isNotEmpty()) retryAfterLogin()
+    }
+
+    /** Diagnóstico da tela de login: só indica se cada cookie existe, nunca o valor. */
+    fun loginCookieFlags(): Map<String, Boolean> = app.session.cookieFlags()
+
+    // ------------------------------------------------------------------ importar sessão
+
+    data class ImportUiState(val visible: Boolean = false, val busy: Boolean = false, val error: UiMessage? = null)
+
+    private val _import = MutableStateFlow(ImportUiState())
+    val importState: StateFlow<ImportUiState> = _import.asStateFlow()
+
+    fun openImport() {
+        _showLogin.value = false
+        _import.value = ImportUiState(visible = true)
+    }
+
+    fun closeImport() {
+        _import.value = ImportUiState()
+    }
+
+    fun importSession(input: String) {
+        if (_import.value.busy) return
+        viewModelScope.launch {
+            _import.update { it.copy(busy = true, error = null) }
+            when (val result = app.session.importSession(input, app.httpClient)) {
+                is br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.Success -> {
+                    app.preferences.setInstagramUsername(result.username)
+                    _import.value = ImportUiState()
+                    _messages.tryEmit(UiMessage(R.string.msg_logged_in))
+                    retryAfterLogin()
+                }
+                br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.InvalidFormat ->
+                    _import.update { it.copy(busy = false, error = UiMessage(R.string.import_err_format)) }
+                br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.Rejected ->
+                    _import.update { it.copy(busy = false, error = UiMessage(R.string.import_err_rejected)) }
+                is br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.Failed ->
+                    _import.update { it.copy(busy = false, error = UiMessage(R.string.import_err_failed, result.detail)) }
+            }
+        }
+    }
+
+    /** Refaz a busca que pediu login, se houver. */
+    private fun retryAfterLogin() {
         val error = _home.value.error
-        if (state.userId.isNotEmpty() && _home.value.input.isNotBlank() &&
+        if (_home.value.input.isNotBlank() &&
             (error == ExtractionException.Reason.PRIVATE || error == ExtractionException.Reason.SESSION_EXPIRED)
         ) {
             _tab.value = AppTab.HOME

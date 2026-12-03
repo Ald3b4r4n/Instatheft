@@ -78,6 +78,20 @@
     <string name="login_banner">You are on Instagram\'s official site. Instatheft never sees or stores your password, only the session.</string>
     <string name="login_autofill_hint">Tap the username field: your phone\'s password manager suggests your saved Instagram account.</string>
     <string name="login_autofill_off">To fill it in automatically, turn on a password manager in Settings → Passwords &amp; accounts → Autofill.</string>
+    <string name="login_import_link">Login didn\'t work? Import a browser session</string>
+    <string name="login_diag">Page: %1$s\nCookies: %2$s</string>
+    <string name="account_import">Import browser session</string>
+    <string name="import_title">Import session</string>
+    <string name="import_intro">If signing in here never finishes, use the session from a browser where you are already signed in to Instagram.</string>
+    <string name="import_step1">On a computer, sign in at instagram.com in Chrome, Edge or Firefox, with the account that follows the private profile.</string>
+    <string name="import_step2">Press F12 → Application tab (Chrome/Edge) or Storage (Firefox) → Cookies → https://www.instagram.com.</string>
+    <string name="import_step3" formatted="false">Copy the value of sessionid (starts with digits and %3A), send it to your phone and paste it below.</string>
+    <string name="import_warning">This code works like your password while the session is open: never share it. It stays on this device only and is used only to talk to Instagram. "Sign out" deletes it; signing out of Instagram in the browser also invalidates it.</string>
+    <string name="import_connect">Validate and connect</string>
+    <string name="import_footer">The app checks the session with Instagram before saving it.</string>
+    <string name="import_err_format" formatted="false">That doesn\'t look like a sessionid. Copy only the value of the sessionid cookie (e.g. 1234567890%3AAbC…).</string>
+    <string name="import_err_rejected">Instagram rejected this session (expired or signed out). Sign in again in the browser and copy the new sessionid.</string>
+    <string name="import_err_failed">Couldn\'t validate right now (%s). Check your connection and try again.</string>
     <string name="account_title">Instagram account</string>
     <string name="account_login">Sign in with Instagram</string>
     <string name="account_logged_in">Connected</string>
@@ -124,6 +138,12 @@
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_1_3">
+        <item>New: "Import browser session", a fallback when signing in inside the app never finishes. Paste the sessionid from a browser where you are signed in and the app validates it before saving.</item>
+        <item>New: diagnostic line on the sign-in screen (current page and which cookies exist, never their values).</item>
+        <item>Sign-in is now detected even when Instagram doesn\'t change pages after logging in.</item>
+    </string-array>
 
     <string-array name="changelog_1_1_2">
         <item>Fixed: signing in showed an \"Open Instagram\" screen and then \"Web page not available\". The username and password form now opens directly.</item>

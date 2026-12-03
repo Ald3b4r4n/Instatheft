@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Gavel
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Person
@@ -93,7 +94,7 @@ fun AboutScreen(viewModel: MainViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) { AppCard(update, onCheck = { viewModel.checkForUpdates() }) }
-        item { AccountCard(session, onLogin = viewModel::openLogin, onLogout = { viewModel.logout() }) }
+        item { AccountCard(session, onLogin = viewModel::openLogin, onImport = viewModel::openImport, onLogout = { viewModel.logout() }) }
         item { DeveloperCard() }
         item { AppearanceCard(themeMode, viewModel::setThemeMode) }
         item { ChangelogCard() }
@@ -190,7 +191,7 @@ private fun UpdateBanner(update: UpdateUiState.Available, onDownload: () -> Unit
 // ---------------------------------------------------------------------------- conta do Instagram
 
 @Composable
-private fun AccountCard(session: SessionState, onLogin: () -> Unit, onLogout: () -> Unit) {
+private fun AccountCard(session: SessionState, onLogin: () -> Unit, onImport: () -> Unit, onLogout: () -> Unit) {
     SectionCard {
         CardTitle(Icons.Rounded.AccountCircle, R.string.account_title)
         Spacer(Modifier.height(12.dp))
@@ -233,6 +234,12 @@ private fun AccountCard(session: SessionState, onLogin: () -> Unit, onLogout: ()
                     icon = Icons.AutoMirrored.Rounded.Login,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.Key, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.account_import))
+                }
             }
         }
         Spacer(Modifier.height(12.dp))

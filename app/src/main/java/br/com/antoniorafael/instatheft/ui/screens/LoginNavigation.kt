@@ -25,6 +25,14 @@ sealed interface LoginNavigation {
             return Redirect(InstagramSession.LOGIN_URL)
         }
 
+        /** Host + caminho, sem query nem fragmento (que podem levar tokens). Para o diagnóstico. */
+        fun describe(url: String): String {
+            val host = hostOf(url) ?: return url.substringBefore(':', "?") + ":"
+            val path = url.substringAfter("://").substringAfter(host, "").substringBefore('?').substringBefore('#')
+                .let { p -> if (p.startsWith(":")) p.substringAfter('/', "").let { "/$it" } else p }
+            return host + path.ifEmpty { "/" }
+        }
+
         internal fun hostOf(url: String): String? =
             Regex("""^[a-zA-Z][a-zA-Z0-9+.-]*://([^/?#:@]+)""").find(url)?.groupValues?.get(1)?.lowercase()
 

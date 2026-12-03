@@ -38,4 +38,11 @@ class LoginNavigationTest {
         assertEquals(LoginNavigation.Redirect(InstagramSession.LOGIN_URL), LoginNavigation.resolve("instagram://user?username=x"))
         assertEquals(LoginNavigation.Redirect(InstagramSession.LOGIN_URL), LoginNavigation.resolve("intent://applink.instagram.com/?a=1"))
     }
+
+    @Test fun `diagnostico mostra host e caminho sem query`() {
+        assertEquals("www.instagram.com/accounts/onetap/", LoginNavigation.describe("https://www.instagram.com/accounts/onetap/?next=%2F&token=abc#x"))
+        assertEquals("www.instagram.com/", LoginNavigation.describe("https://www.instagram.com"))
+        assertEquals("www.instagram.com/a", LoginNavigation.describe("https://www.instagram.com:443/a"))
+        assertEquals("about:", LoginNavigation.describe("about:blank"))
+    }
 }
