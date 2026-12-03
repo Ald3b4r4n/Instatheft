@@ -125,6 +125,11 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_1_2">
+        <item>Fixed: signing in showed an \"Open Instagram\" screen and then \"Web page not available\". The username and password form now opens directly.</item>
+        <item>Fixed: the hint to turn on a password manager showed up even when one was on.</item>
+    </string-array>
+
     <string-array name="changelog_1_1_1">
         <item>Sign in with your phone\'s password manager (Google, Samsung Pass, Bitwarden…): your saved Instagram account is suggested automatically.</item>
         <item>The username field opens focused, and Android offers to save the password after signing in.</item>

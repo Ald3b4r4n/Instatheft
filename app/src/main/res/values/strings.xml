@@ -135,6 +135,11 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_1_2">
+        <item>Corrigido: o login abria uma tela "Abrir Instagram" e dava "Página da Web não disponível". Agora o formulário de usuário e senha abre direto.</item>
+        <item>Corrigido: o aviso para ativar o gerenciador de senhas aparecia mesmo com ele ligado.</item>
+    </string-array>
+
     <string-array name="changelog_1_1_1">
         <item>Login com o gerenciador de senhas do celular (Google, Samsung Pass, Bitwarden…): a conta do Instagram salva é sugerida automaticamente.</item>
         <item>O campo de usuário já abre focado, e o Android oferece salvar a senha depois do login.</item>

@@ -3,6 +3,12 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.2] - 2026-12-03
+
+### Corrigido
+- Login abria a tela "Abrir Instagram" (página de celular sem login) e o botão levava a `intent://applink.instagram.com`, com erro `net::ERR_UNKNOWN_URL_SCHEME`. A WebView de login agora usa User-Agent de Chrome desktop, que abre o formulário direto, e trata links `intent://`/`instagram://` (usa o endereço web de reserva do Instagram ou volta ao formulário).
+- O aviso "ative um gerenciador de senhas" aparecia com o gerenciador ligado: a checagem usava `hasEnabledAutofillServices()` (que diz se o próprio app é o serviço) em vez de `isEnabled`.
+
 ## [1.1.1] - 2026-12-03
 
 ### Adicionado
@@ -34,6 +40,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.1.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.2
 [1.1.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.1
 [1.1.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.0
 [1.0.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.0.1

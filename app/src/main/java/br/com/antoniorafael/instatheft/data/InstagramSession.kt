@@ -2,7 +2,6 @@ package br.com.antoniorafael.instatheft.data
 
 import android.content.Context
 import android.webkit.CookieManager
-import android.webkit.WebSettings
 import android.webkit.WebStorage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,14 +31,11 @@ class InstagramSession(private val context: Context) {
     private val cookies: CookieManager? by lazy { runCatching { CookieManager.getInstance() }.getOrNull() }
 
     /**
-     * User-Agent do Chrome do aparelho (o da WebView sem o marcador "; wv"). O login e as chamadas
-     * autenticadas usam o mesmo, para a sessão não parecer vir de dois navegadores diferentes.
+     * User-Agent de Chrome desktop. Com UA de celular o Instagram mostra uma tela de "Abrir Instagram"
+     * (links intent:// para o app) em vez do formulário; como desktop, abre direto usuário e senha.
+     * O login e as chamadas autenticadas usam o mesmo UA, para a sessão vir de um único "navegador".
      */
-    val userAgent: String by lazy {
-        runCatching { WebSettings.getDefaultUserAgent(context) }
-            .map { it.replace("; wv", "").replace(Regex("""\s*Version/\d+(\.\d+)*"""), "") }
-            .getOrDefault(InstagramExtractor.DESKTOP_UA)
-    }
+    val userAgent: String = InstagramExtractor.DESKTOP_UA
 
     /** Relê os cookies (no início do app e ao fim do login). */
     fun refresh(knownUsername: String? = null) {

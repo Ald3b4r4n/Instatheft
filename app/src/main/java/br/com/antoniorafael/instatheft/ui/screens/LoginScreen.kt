@@ -61,7 +61,9 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
     var webView by remember { mutableStateOf<WebView?>(null) }
     val context = LocalContext.current
     val autofillEnabled = remember {
-        runCatching { context.getSystemService(AutofillManager::class.java)?.hasEnabledAutofillServices() == true }
+        // isEnabled = existe um serviço de autofill ativo para o usuário.
+        // (hasEnabledAutofillServices() só diz se ESTE app é o serviço, por isso não serve aqui.)
+        runCatching { context.getSystemService(AutofillManager::class.java)?.isEnabled == true }
             .getOrDefault(false)
     }
 
@@ -115,6 +117,8 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                                 settings.javaScriptEnabled = true
                                 settings.domStorageEnabled = true
                                 settings.userAgentString = userAgent
+                                settings.useWideViewPort = true
+                                settings.loadWithOverviewMode = true
                                 settings.setSupportMultipleWindows(false)
                                 // Preenchimento automático (Google, Samsung Pass, Bitwarden, 1Password…):
                                 // a WebView informa o domínio instagram.com e os campos de usuário/senha
@@ -130,10 +134,19 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                                     }
                                 }
                                 webViewClient = object : WebViewClient() {
-                                    // Só deixa navegar dentro do Instagram/Facebook (login, 2FA, desafio).
+                                    // Só deixa navegar por http(s) dentro do Instagram/Facebook (login, 2FA, desafio).
+                                    // Links "Abrir Instagram" (intent://, instagram://) tentariam abrir o app oficial:
+                                    // aproveitamos o endereço web de reserva, quando há, ou voltamos ao formulário.
                                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                                        val host = request.url.host.orEmpty()
-                                        return !(host.endsWith("instagram.com") || host.endsWith("facebook.com"))
+                                        val target = LoginNavigation.resolve(request.url.toString())
+                                        return when (target) {
+                                            LoginNavigation.Allow -> false
+                                            LoginNavigation.Block -> true
+                                            is LoginNavigation.Redirect -> {
+                                                view.loadUrl(target.url)
+                                                true
+                                            }
+                                        }
                                     }
 
                                     override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = onPageLoaded()
@@ -170,6 +183,7 @@ private const val FOCUS_USERNAME_JS = """
   var tries = 0;
   var timer = setInterval(function () {
     var el = document.querySelector('input[name="username"]') ||
+             document.querySelector('input[name="email"]') ||
              document.querySelector('input[autocomplete="username"]');
     if (el || ++tries > 40) {
       clearInterval(timer);
