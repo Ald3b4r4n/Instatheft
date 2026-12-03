@@ -30,6 +30,14 @@ class AppPreferences(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
     private val historyKey = stringPreferencesKey("history_json")
     private val themeKey = stringPreferencesKey("theme_mode")
+    private val igUsernameKey = stringPreferencesKey("ig_username")
+
+    /** Nome de usuário da conta conectada (só para exibição). */
+    val instagramUsername: Flow<String?> = context.dataStore.data.map { it[igUsernameKey] }
+
+    suspend fun setInstagramUsername(username: String?) {
+        context.dataStore.edit { if (username == null) it.remove(igUsernameKey) else it[igUsernameKey] = username }
+    }
 
     val history: Flow<List<HistoryEntry>> = context.dataStore.data.map { prefs ->
         prefs[historyKey]?.let { runCatching { json.decodeFromString<List<HistoryEntry>>(it) }.getOrNull() }.orEmpty()

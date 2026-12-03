@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
@@ -131,7 +132,14 @@ fun HomeScreen(viewModel: MainViewModel) {
 
         when {
             state.loading -> loadingSkeleton()
-            state.error != null -> fullLine("error") { ErrorCard(state.error!!, onRetry = viewModel::fetch) }
+            state.error != null -> fullLine("error") {
+                ErrorCard(
+                    reason = state.error!!,
+                    detail = state.errorDetail,
+                    onRetry = viewModel::fetch,
+                    onLogin = viewModel::openLogin,
+                )
+            }
             state.post != null -> {
                 val post = state.post!!
                 fullLine("post-header") {
@@ -330,17 +338,21 @@ private fun Step(number: Int, text: Int) {
 }
 
 @Composable
-private fun ErrorCard(reason: Reason, onRetry: () -> Unit) {
+private fun ErrorCard(reason: Reason, detail: String?, onRetry: () -> Unit, onLogin: () -> Unit) {
     val (title, body) = when (reason) {
         Reason.INVALID_LINK -> R.string.err_invalid_title to R.string.err_invalid_body
         Reason.STORY_UNSUPPORTED -> R.string.err_story_title to R.string.err_story_body
         Reason.NOT_FOUND -> R.string.err_notfound_title to R.string.err_notfound_body
         Reason.PRIVATE -> R.string.err_private_title to R.string.err_private_body
+        Reason.NO_ACCESS -> R.string.err_noaccess_title to R.string.err_noaccess_body
+        Reason.SESSION_EXPIRED -> R.string.err_session_title to R.string.err_session_body
         Reason.RATE_LIMITED -> R.string.err_ratelimit_title to R.string.err_ratelimit_body
         Reason.NETWORK -> R.string.err_network_title to R.string.err_network_body
         Reason.PARSE -> R.string.err_parse_title to R.string.err_parse_body
     }
-    val retryable = reason == Reason.NETWORK || reason == Reason.RATE_LIMITED || reason == Reason.PARSE || reason == Reason.PRIVATE
+    val canLogin = reason == Reason.PRIVATE || reason == Reason.SESSION_EXPIRED
+    val retryable = reason == Reason.NETWORK || reason == Reason.RATE_LIMITED || reason == Reason.PARSE ||
+        reason == Reason.PRIVATE || reason == Reason.NO_ACCESS
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.errorContainer,
@@ -354,6 +366,19 @@ private fun ErrorCard(reason: Reason, onRetry: () -> Unit) {
                 Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
+                if (!detail.isNullOrBlank()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(detail, style = br.com.antoniorafael.instatheft.ui.theme.MonoStyle, modifier = Modifier.alpha(0.7f))
+                }
+                if (canLogin) {
+                    Spacer(Modifier.height(12.dp))
+                    GradientButton(
+                        text = stringResource(R.string.account_login),
+                        onClick = onLogin,
+                        icon = Icons.AutoMirrored.Rounded.Login,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (retryable) {
                     TextButton(onClick = onRetry, contentPadding = PaddingValues(0.dp)) {
                         Icon(Icons.Rounded.Refresh, contentDescription = null, Modifier.size(18.dp))

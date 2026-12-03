@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-03
+
+### Adicionado
+- Download de posts de perfis privados que você segue, com login opcional na sua conta do Instagram.
+- Login no site oficial do Instagram dentro do app (WebView): o app guarda só os cookies da sessão, nunca a senha. Botão "Sair da conta" apaga a sessão.
+- Cartão "Conta do Instagram" em Sobre e botão "Entrar com Instagram" no erro de perfil privado; depois do login a busca é refeita automaticamente.
+- Novos erros: "Sem acesso a este post" e "Sessão expirada", e detalhe técnico (ex.: `HTTP 403`) para relatar problemas.
+
 ## [1.0.1] - 2026-12-03
 
 ### Corrigido
@@ -20,5 +28,6 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.1.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.0
 [1.0.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.0.0

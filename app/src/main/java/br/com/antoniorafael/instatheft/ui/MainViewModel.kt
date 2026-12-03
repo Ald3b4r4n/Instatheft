@@ -15,6 +15,8 @@ import br.com.antoniorafael.instatheft.data.InstagramUrl
 import br.com.antoniorafael.instatheft.data.MediaItem
 import br.com.antoniorafael.instatheft.data.ReleaseInfo
 import br.com.antoniorafael.instatheft.data.SemVer
+import br.com.antoniorafael.instatheft.data.SessionState
+import kotlinx.coroutines.flow.first
 import br.com.antoniorafael.instatheft.data.ThemeMode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -36,6 +38,8 @@ data class HomeUiState(
     val loading: Boolean = false,
     val post: InstagramPost? = null,
     val error: ExtractionException.Reason? = null,
+    /** Detalhe técnico curto do erro (ex.: "HTTP 403"), útil para relatar problemas. */
+    val errorDetail: String? = null,
     /** Estado de download por URL de mídia. */
     val downloads: Map<String, DownloadState> = emptyMap(),
 )
@@ -72,13 +76,67 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val themeMode: StateFlow<ThemeMode> = app.preferences.themeMode
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
 
+    val session: StateFlow<SessionState> = app.session.state
+    val sessionUserAgent: String get() = app.session.userAgent
+
+    private val _showLogin = MutableStateFlow(false)
+    val showLogin: StateFlow<Boolean> = _showLogin.asStateFlow()
+
     private var fetchJob: Job? = null
     private var pollJob: Job? = null
     private val activeDownloads = mutableMapOf<Long, String>() // downloadId -> url
 
     init {
+        viewModelScope.launch {
+            app.session.refresh(app.preferences.instagramUsername.first())
+        }
         // Verificação silenciosa: só mostra algo se houver versão nova.
         checkForUpdates(silent = true)
+    }
+
+    // ------------------------------------------------------------------ conta do Instagram
+
+    fun openLogin() {
+        viewModelScope.launch {
+            // Sessão expirada: limpa os cookies velhos para o Instagram mostrar a tela de login.
+            if (_home.value.error == ExtractionException.Reason.SESSION_EXPIRED) app.session.logout()
+            _showLogin.value = true
+        }
+    }
+
+    fun closeLogin() {
+        _showLogin.value = false
+    }
+
+    /** Chamado pela WebView a cada página: fecha o login assim que a sessão existir. */
+    fun onLoginPageLoaded() {
+        app.session.refresh()
+        val state = app.session.state.value as? SessionState.LoggedIn ?: return
+        if (!_showLogin.value) return
+        app.session.flush()
+        _showLogin.value = false
+        _messages.tryEmit(UiMessage(R.string.msg_logged_in))
+        viewModelScope.launch {
+            val username = app.session.credentials()?.let { app.extractor.fetchUsername(it) }
+            if (username != null) {
+                app.session.setUsername(username)
+                app.preferences.setInstagramUsername(username)
+            }
+        }
+        // Volta para o post que pediu login.
+        val error = _home.value.error
+        if (state.userId.isNotEmpty() && _home.value.input.isNotBlank() &&
+            (error == ExtractionException.Reason.PRIVATE || error == ExtractionException.Reason.SESSION_EXPIRED)
+        ) {
+            _tab.value = AppTab.HOME
+            fetch()
+        }
+    }
+
+    fun logout() = viewModelScope.launch {
+        app.session.logout()
+        app.preferences.setInstagramUsername(null)
+        _messages.tryEmit(UiMessage(R.string.msg_logged_out))
     }
 
     // ------------------------------------------------------------------ navegação
@@ -121,23 +179,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         fetchJob?.cancel()
         fetchJob = viewModelScope.launch {
-            _home.update { it.copy(loading = true, error = null, post = null) }
+            _home.update { it.copy(loading = true, error = null, errorDetail = null, post = null) }
             try {
-                val post = app.extractor.fetch(shortcode)
+                val post = app.extractor.fetch(shortcode, app.session.credentials())
                 _home.update { it.copy(loading = false, post = post) }
                 app.preferences.addToHistory(post)
             } catch (e: ExtractionException) {
-                fail(e.reason)
+                fail(e.reason, e.message?.takeUnless { it == e.reason.name })
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                fail(ExtractionException.Reason.NETWORK)
+                fail(ExtractionException.Reason.NETWORK, e.javaClass.simpleName)
             }
         }
     }
 
-    private fun fail(reason: ExtractionException.Reason) {
-        _home.update { it.copy(loading = false, error = reason) }
+    private fun fail(reason: ExtractionException.Reason, detail: String? = null) {
+        _home.update { it.copy(loading = false, error = reason, errorDetail = detail) }
     }
 
     // ------------------------------------------------------------------ downloads

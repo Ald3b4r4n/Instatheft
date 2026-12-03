@@ -32,6 +32,24 @@ object InstagramUrl {
         return ANY_URL.findAll(text).map { it.value }.firstOrNull { it.contains("instagram.com", true) }
     }
 
+    private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+    /**
+     * Converte o shortcode (base64 do Instagram) no ID numérico da mídia.
+     * Links de posts privados trazem um sufixo extra; o ID fica nos primeiros 11 caracteres.
+     */
+    fun shortcodeToMediaId(shortcode: String): String? {
+        val code = if (shortcode.length > 11) shortcode.take(11) else shortcode
+        var id = java.math.BigInteger.ZERO
+        val base = java.math.BigInteger.valueOf(64)
+        for (c in code) {
+            val v = ALPHABET.indexOf(c)
+            if (v < 0) return null
+            id = id.multiply(base).add(java.math.BigInteger.valueOf(v.toLong()))
+        }
+        return id.toString()
+    }
+
     private fun normalize(raw: String): String =
         if (raw.startsWith("http", ignoreCase = true)) raw else "https://$raw"
 }

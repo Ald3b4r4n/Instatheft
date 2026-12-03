@@ -17,7 +17,7 @@
 
 ## 🇧🇷 Português
 
-**Instatheft** é um app Android, livre e de código aberto, para baixar **fotos, vídeos, Reels, IGTV e carrosséis** de perfis públicos do Instagram. Tudo acontece **no seu aparelho**: sem login, sem servidor intermediário, sem anúncios e sem coleta de dados.
+**Instatheft** é um app Android, livre e de código aberto, para baixar **fotos, vídeos, Reels, IGTV e carrosséis** do Instagram, de perfis públicos e também de **perfis privados que você segue** (com login opcional). Tudo acontece **no seu aparelho**: sem servidor intermediário, sem anúncios e sem coleta de dados.
 
 ### ⬇️ Download
 
@@ -28,6 +28,7 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft
 ### ✨ Recursos
 
 - 📸 Fotos, 🎬 vídeos, 🎞️ Reels, 📺 IGTV e 🗂️ carrosséis (todos os itens de uma vez ou um por um)
+- 🔐 **Perfis privados que você segue**: entre com sua conta do Instagram (opcional) no site oficial, dentro do app; a senha nunca passa pelo Instatheft
 - 📤 Integração com o botão **Compartilhar** do Instagram: *Compartilhar → Instatheft*
 - 📋 Botão **Colar** que já busca o link da área de transferência
 - 📈 Progresso de cada download e notificação do sistema
@@ -47,7 +48,15 @@ Antes de escrever o app, analisamos com o **REA** (engenharia reversa) como os s
 
 O parser aceita os dois formatos que o Instagram usa (`shortcode_media` e `items[]` da API v1) e procura o nó de mídia de forma recursiva, o que o torna resistente a mudanças de estrutura. Os downloads usam o `DownloadManager` do Android, então continuam em segundo plano.
 
-> ⚠️ Stories e perfis privados exigem login e **não** são suportados. O Instatheft nunca pede sua senha.
+#### Perfis privados (login opcional)
+
+Não existe forma legítima de ver um perfil privado sem acesso a ele. O que o Instatheft faz é usar **a sua própria conta**, então só baixa o que você já consegue ver no Instagram:
+
+1. Em **Sobre → Conta do Instagram** (ou no botão do erro "perfil privado"), o app abre `instagram.com/accounts/login` numa WebView. Você entra no **site oficial**, inclusive com 2FA. O app não lê o formulário e nunca vê a senha.
+2. Quando o cookie de sessão aparece, a tela fecha. Os cookies ficam no armazenamento privado da WebView do app, e **Sair da conta** apaga tudo.
+3. A sessão só entra em ação quando a busca anônima falha: a mesma consulta GraphQL, agora autenticada, e depois `api/v1/media/{id}/info`.
+
+> ⚠️ Use com moderação: muitas buscas seguidas podem fazer o Instagram limitar a conta. Stories ainda não são suportados.
 
 ### 🛠️ Compilar pelo terminal
 
@@ -101,7 +110,8 @@ O histórico completo está no [CHANGELOG.md](CHANGELOG.md) e também aparece no
 app/src/main/java/br/com/antoniorafael/instatheft/
 ├── data/
 │   ├── InstagramUrl.kt        # reconhece links (post, reel, tv, stories)
-│   ├── InstagramExtractor.kt  # incorporação → GraphQL, no aparelho
+│   ├── InstagramExtractor.kt  # incorporação → GraphQL → (com sessão) GraphQL/API v1
+│   ├── InstagramSession.kt    # sessão opcional via WebView (cookies, nunca a senha)
 │   ├── MediaParser.kt         # JSON/HTML → InstagramPost (puro, testado)
 │   ├── MediaDownloader.kt     # DownloadManager + progresso
 │   ├── AppPreferences.kt      # histórico e tema (DataStore)
@@ -124,13 +134,13 @@ Criado por **Antônio Rafael**, desenvolvedor Full Stack e fundador da **AR Soft
 
 ### ⚖️ Uso responsável
 
-O Instatheft é um projeto independente, **sem afiliação ao Instagram ou à Meta**. Baixe apenas conteúdo **público** para **uso pessoal** e respeite os direitos autorais e a privacidade de quem publicou. Não republique conteúdo de terceiros sem autorização. O uso é de responsabilidade de cada usuário.
+O Instatheft é um projeto independente, **sem afiliação ao Instagram ou à Meta**. Baixe apenas para **uso pessoal** e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: **não repasse nem republique sem autorização**. O uso é de responsabilidade de cada usuário.
 
 ---
 
 ## 🇺🇸 English
 
-**Instatheft** is a free and open-source Android app for downloading **photos, videos, Reels, IGTV and carousels** from public Instagram profiles. Everything runs **on your device**: no login, no middleman server, no ads and no data collection.
+**Instatheft** is a free and open-source Android app for downloading **photos, videos, Reels, IGTV and carousels** from Instagram, from public profiles and also from **private profiles you follow** (optional login). Everything runs **on your device**: no middleman server, no ads and no data collection.
 
 ### ⬇️ Download
 
@@ -141,6 +151,7 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/re
 ### ✨ Features
 
 - 📸 Photos, 🎬 videos, 🎞️ Reels, 📺 IGTV and 🗂️ carousels (all items at once or one by one)
+- 🔐 **Private profiles you follow**: sign in with your Instagram account (optional) on the official site, inside the app; your password never goes through Instatheft
 - 📤 Works with Instagram's **Share** button: *Share → Instatheft*
 - 📋 **Paste** button that searches the copied link right away
 - 📈 Per-item download progress and system notification
@@ -160,7 +171,15 @@ Before writing the app, we used **REA** (reverse engineering) to study how popul
 
 The parser accepts both formats Instagram uses (`shortcode_media` and API v1 `items[]`) and searches for the media node recursively, so it survives structural changes. Downloads use Android's `DownloadManager`, so they keep going in the background.
 
-> ⚠️ Stories and private profiles require login and are **not** supported. Instatheft never asks for your password.
+#### Private profiles (optional login)
+
+There is no legitimate way to see a private profile without access to it. Instatheft uses **your own account**, so it only downloads what you can already see on Instagram:
+
+1. Under **About → Instagram account** (or from the "private profile" error), the app opens `instagram.com/accounts/login` in a WebView. You sign in on the **official site**, 2FA included. The app does not read the form and never sees your password.
+2. As soon as the session cookie appears, the screen closes. Cookies stay in the app's private WebView storage, and **Sign out** wipes them.
+3. The session is only used when the anonymous lookup fails: the same GraphQL query, now authenticated, then `api/v1/media/{id}/info`.
+
+> ⚠️ Use in moderation: many searches in a row can make Instagram limit the account. Stories are not supported yet.
 
 ### 🛠️ Build from the terminal
 
@@ -199,7 +218,7 @@ Built by **Antônio Rafael**, Full Stack developer and founder of **AR Software 
 
 ### ⚖️ Responsible use
 
-Instatheft is an independent project, **not affiliated with Instagram or Meta**. Only download **public** content for **personal use** and respect the copyright and privacy of whoever posted it. Do not repost other people's content without permission. Each user is responsible for how they use the app.
+Instatheft is an independent project, **not affiliated with Instagram or Meta**. Only download for **personal use** and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: **do not pass it on or repost it without permission**. Each user is responsible for how they use the app.
 
 ---
 

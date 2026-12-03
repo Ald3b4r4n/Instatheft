@@ -37,6 +37,24 @@ class InstagramUrlTest {
         assertEquals(InstagramUrl.Parsed.Invalid, InstagramUrl.parse("https://www.instagram.com/nasa/"))
     }
 
+    @Test fun `converte shortcode em id de midia`() {
+        assertEquals("0", InstagramUrl.shortcodeToMediaId("A"))
+        assertEquals("64", InstagramUrl.shortcodeToMediaId("BA"))
+        assertEquals("63", InstagramUrl.shortcodeToMediaId("_"))
+        // 11 caracteres "_" = 64^11 - 1
+        assertEquals(java.math.BigInteger.valueOf(64).pow(11).subtract(java.math.BigInteger.ONE).toString(),
+            InstagramUrl.shortcodeToMediaId("___________"))
+        // posts privados: o sufixo extra é ignorado
+        assertEquals(InstagramUrl.shortcodeToMediaId("DgdwOY9BcZZ"),
+            InstagramUrl.shortcodeToMediaId("DgdwOY9BcZZ" + "x".repeat(28)))
+        assertEquals(null, InstagramUrl.shortcodeToMediaId("ab.c"))
+    }
+
+    @Test fun `aceita shortcode longo de post privado`() {
+        val code = "DgdwOY9BcZZ" + "AbCdEfGhIjKlMnOpQrStUvWxYz12"
+        assertEquals(InstagramUrl.Parsed.Post(code, "p"), InstagramUrl.parse("https://www.instagram.com/p/$code/"))
+    }
+
     @Test fun `extrai link de texto compartilhado`() {
         val shared = "Olha esse post do @nasa https://www.instagram.com/p/CxYz123_-ab/?igsh=abc incrível!"
         assertEquals("https://www.instagram.com/p/CxYz123_-ab", InstagramUrl.extractLink(shared))

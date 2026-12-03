@@ -1,0 +1,126 @@
+package br.com.antoniorafael.instatheft.ui.screens
+
+import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import br.com.antoniorafael.instatheft.R
+import br.com.antoniorafael.instatheft.data.InstagramSession
+
+/**
+ * Login no site oficial do Instagram, dentro de uma WebView.
+ * A senha é digitada na página do próprio Instagram: o app só observa os cookies para saber
+ * quando a sessão foi criada e então fecha esta tela.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit) {
+    var progress by remember { mutableStateOf(0f) }
+    var webView by remember { mutableStateOf<WebView?>(null) }
+
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        BackHandler {
+            val wv = webView
+            if (wv != null && wv.canGoBack()) wv.goBack() else onClose()
+        }
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onClose) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
+                    }
+                    Text(stringResource(R.string.login_title), style = MaterialTheme.typography.titleLarge)
+                }
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Lock, contentDescription = null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.login_banner), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (progress in 0f..0.99f) {
+                    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { context ->
+                            WebView(context).apply {
+                                layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                                settings.javaScriptEnabled = true
+                                settings.domStorageEnabled = true
+                                settings.userAgentString = userAgent
+                                settings.setSupportMultipleWindows(false)
+                                CookieManager.getInstance().setAcceptCookie(true)
+                                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                                webChromeClient = object : android.webkit.WebChromeClient() {
+                                    override fun onProgressChanged(view: WebView, newProgress: Int) {
+                                        progress = newProgress / 100f
+                                    }
+                                }
+                                webViewClient = object : WebViewClient() {
+                                    // Só deixa navegar dentro do Instagram/Facebook (login, 2FA, desafio).
+                                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                        val host = request.url.host.orEmpty()
+                                        return !(host.endsWith("instagram.com") || host.endsWith("facebook.com"))
+                                    }
+
+                                    override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = onPageLoaded()
+                                    override fun onPageFinished(view: WebView, url: String?) = onPageLoaded()
+                                    override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = onPageLoaded()
+                                }
+                                loadUrl(InstagramSession.LOGIN_URL)
+                                webView = this
+                            }
+                        },
+                        onRelease = { it.stopLoading(); it.destroy() },
+                    )
+                }
+            }
+        }
+    }
+}

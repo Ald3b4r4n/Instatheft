@@ -11,7 +11,7 @@
     <!-- Início -->
     <string name="home_tagline">Fotos, vídeos e Reels em alta qualidade</string>
     <string name="home_input_title">Cole o link do post</string>
-    <string name="home_input_subtitle">Funciona com posts, Reels, IGTV e carrosséis de perfis públicos.</string>
+    <string name="home_input_subtitle">Funciona com posts, Reels, IGTV e carrosséis. Perfis privados: entre com sua conta em Sobre.</string>
     <string name="home_input_placeholder">https://www.instagram.com/p/…</string>
     <string name="home_searching">Buscando…</string>
     <string name="chip_photos">Fotos</string>
@@ -29,11 +29,15 @@
     <string name="err_invalid_title">Link não reconhecido</string>
     <string name="err_invalid_body">Cole um link de post, Reel ou IGTV, por exemplo instagram.com/p/… ou instagram.com/reel/…</string>
     <string name="err_story_title">Stories não são suportados</string>
-    <string name="err_story_body">Stories só ficam visíveis com login no Instagram, e o Instatheft não pede sua senha. Use links de posts ou Reels.</string>
+    <string name="err_story_body">Stories ainda não são suportados. Use links de posts, Reels ou IGTV.</string>
     <string name="err_notfound_title">Post não encontrado</string>
     <string name="err_notfound_body">O post pode ter sido apagado ou o link está incompleto.</string>
     <string name="err_private_title">Conteúdo indisponível</string>
-    <string name="err_private_body">Este post é de um perfil privado ou o Instagram não liberou as mídias agora. Só conteúdo público pode ser baixado.</string>
+    <string name="err_private_body">Este post parece ser de um perfil privado. Se você segue esse perfil, entre com sua conta do Instagram para baixar.</string>
+    <string name="err_noaccess_title">Sem acesso a este post</string>
+    <string name="err_noaccess_body">Sua conta conectada não consegue ver este post. Para perfis privados, você precisa segui-lo e ter o pedido aceito.</string>
+    <string name="err_session_title">Sessão expirada</string>
+    <string name="err_session_body">Sua sessão do Instagram não é mais válida. Entre de novo para continuar baixando de perfis privados.</string>
     <string name="err_ratelimit_title">Muitas tentativas</string>
     <string name="err_ratelimit_body">O Instagram limitou as consultas temporariamente. Aguarde alguns minutos e tente de novo.</string>
     <string name="err_network_title">Sem conexão</string>
@@ -74,6 +78,20 @@
     <string name="msg_download_failed">Não foi possível iniciar o download.</string>
     <string name="msg_downloads_started">%d downloads iniciados</string>
     <string name="msg_saved_to_gallery">Salvo na galeria (pasta Instatheft)</string>
+    <string name="msg_logged_in">Conta do Instagram conectada</string>
+    <string name="msg_logged_out">Você saiu da conta do Instagram</string>
+
+    <!-- Conta / login -->
+    <string name="login_title">Entrar no Instagram</string>
+    <string name="login_banner">Você está no site oficial do Instagram. O Instatheft não vê nem guarda sua senha, só a sessão.</string>
+    <string name="account_title">Conta do Instagram</string>
+    <string name="account_login">Entrar com Instagram</string>
+    <string name="account_logged_in">Conectado</string>
+    <string name="account_logged_in_as">Conectado como @%s</string>
+    <string name="account_logged_in_body">Posts de perfis privados que você segue já podem ser baixados. Posts públicos continuam sem usar sua conta.</string>
+    <string name="account_logged_out_body">Opcional. Entre para baixar posts de perfis privados que você segue. O login é feito no próprio site do Instagram.</string>
+    <string name="account_logout">Sair da conta</string>
+    <string name="account_risk">Use com moderação: muitas buscas seguidas podem fazer o Instagram limitar a conta. Conteúdo privado é só para uso pessoal.</string>
 
     <!-- Histórico -->
     <string name="history_title">Histórico</string>
@@ -86,7 +104,7 @@
 
     <!-- Sobre -->
     <string name="about_version">versão %1$s · build %2$d</string>
-    <string name="about_app_description">Baixador de mídias do Instagram, livre e de código aberto. Tudo acontece no seu aparelho: sem login, sem servidor intermediário e sem coleta de dados.</string>
+    <string name="about_app_description">Baixador de mídias do Instagram, livre e de código aberto. Tudo acontece no seu aparelho: sem servidor intermediário e sem coleta de dados. Login opcional, só para perfis privados que você segue.</string>
     <string name="about_source_code">Código-fonte</string>
     <string name="update_check">Verificar atualizações</string>
     <string name="update_checking">Verificando…</string>
@@ -112,8 +130,14 @@
     <string name="about_all_releases">Ver todas as versões</string>
 
     <string name="about_legal_title">Uso responsável</string>
-    <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas conteúdo público para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Não republique conteúdo de terceiros sem autorização.</string>
+    <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_1_0">
+        <item>Novo: baixar posts de perfis privados que você segue, entrando com sua conta do Instagram (opcional).</item>
+        <item>O login acontece no site oficial do Instagram; o app guarda só a sessão, nunca a senha.</item>
+        <item>Mensagens de erro mais claras, com detalhe técnico para relatar problemas.</item>
+    </string-array>
 
     <string-array name="changelog_1_0_1">
         <item>Corrigido: Reels e vídeos públicos apareciam como \"Conteúdo indisponível\".</item>

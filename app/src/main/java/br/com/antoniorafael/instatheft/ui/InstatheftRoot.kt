@@ -48,6 +48,7 @@ import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.ui.screens.AboutScreen
 import br.com.antoniorafael.instatheft.ui.screens.HistoryScreen
 import br.com.antoniorafael.instatheft.ui.screens.HomeScreen
+import br.com.antoniorafael.instatheft.ui.screens.LoginDialog
 import br.com.antoniorafael.instatheft.ui.theme.BrandMark
 
 private data class TabSpec(val tab: AppTab, val label: Int, val icon: ImageVector, val selectedIcon: ImageVector)
@@ -74,6 +75,15 @@ fun InstatheftRoot(viewModel: MainViewModel) {
     }
 
     val hasUpdate = update is UpdateUiState.Available
+    val showLogin by viewModel.showLogin.collectAsStateWithLifecycle()
+
+    if (showLogin) {
+        LoginDialog(
+            userAgent = viewModel.sessionUserAgent,
+            onPageLoaded = viewModel::onLoginPageLoaded,
+            onClose = viewModel::closeLogin,
+        )
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val expanded = maxWidth >= 600.dp

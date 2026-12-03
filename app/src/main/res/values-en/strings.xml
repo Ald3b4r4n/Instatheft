@@ -8,7 +8,7 @@
 
     <string name="home_tagline">Photos, videos and Reels in high quality</string>
     <string name="home_input_title">Paste the post link</string>
-    <string name="home_input_subtitle">Works with posts, Reels, IGTV and carousels from public profiles.</string>
+    <string name="home_input_subtitle">Works with posts, Reels, IGTV and carousels. Private profiles: sign in under About.</string>
     <string name="home_input_placeholder">https://www.instagram.com/p/…</string>
     <string name="home_searching">Searching…</string>
     <string name="chip_photos">Photos</string>
@@ -25,11 +25,15 @@
     <string name="err_invalid_title">Link not recognized</string>
     <string name="err_invalid_body">Paste a post, Reel or IGTV link, such as instagram.com/p/… or instagram.com/reel/…</string>
     <string name="err_story_title">Stories are not supported</string>
-    <string name="err_story_body">Stories are only visible when logged in to Instagram, and Instatheft never asks for your password. Use post or Reel links.</string>
+    <string name="err_story_body">Stories are not supported yet. Use post, Reel or IGTV links.</string>
     <string name="err_notfound_title">Post not found</string>
     <string name="err_notfound_body">The post may have been deleted or the link is incomplete.</string>
     <string name="err_private_title">Content unavailable</string>
-    <string name="err_private_body">This post belongs to a private profile or Instagram did not release the media right now. Only public content can be downloaded.</string>
+    <string name="err_private_body">This post seems to belong to a private profile. If you follow that profile, sign in with your Instagram account to download it.</string>
+    <string name="err_noaccess_title">No access to this post</string>
+    <string name="err_noaccess_body">Your connected account cannot see this post. For private profiles you need to follow them and have your request accepted.</string>
+    <string name="err_session_title">Session expired</string>
+    <string name="err_session_body">Your Instagram session is no longer valid. Sign in again to keep downloading from private profiles.</string>
     <string name="err_ratelimit_title">Too many attempts</string>
     <string name="err_ratelimit_body">Instagram is temporarily limiting requests. Wait a few minutes and try again.</string>
     <string name="err_network_title">No connection</string>
@@ -67,6 +71,19 @@
     <string name="msg_download_failed">Could not start the download.</string>
     <string name="msg_downloads_started">%d downloads started</string>
     <string name="msg_saved_to_gallery">Saved to your gallery (Instatheft folder)</string>
+    <string name="msg_logged_in">Instagram account connected</string>
+    <string name="msg_logged_out">You signed out of Instagram</string>
+
+    <string name="login_title">Sign in to Instagram</string>
+    <string name="login_banner">You are on Instagram\'s official site. Instatheft never sees or stores your password, only the session.</string>
+    <string name="account_title">Instagram account</string>
+    <string name="account_login">Sign in with Instagram</string>
+    <string name="account_logged_in">Connected</string>
+    <string name="account_logged_in_as">Connected as @%s</string>
+    <string name="account_logged_in_body">Posts from private profiles you follow can now be downloaded. Public posts still don\'t use your account.</string>
+    <string name="account_logged_out_body">Optional. Sign in to download posts from private profiles you follow. You sign in on Instagram\'s own site.</string>
+    <string name="account_logout">Sign out</string>
+    <string name="account_risk">Use in moderation: many searches in a row can make Instagram limit the account. Private content is for personal use only.</string>
 
     <string name="history_title">History</string>
     <string name="history_subtitle">Your latest links, stored only on this device.</string>
@@ -77,7 +94,7 @@
     <string name="history_empty_body">Posts you search for show up here so you can download them again later.</string>
 
     <string name="about_version">version %1$s · build %2$d</string>
-    <string name="about_app_description">A free and open-source Instagram media downloader. Everything runs on your device: no login, no middleman server and no data collection.</string>
+    <string name="about_app_description">A free and open-source Instagram media downloader. Everything runs on your device: no middleman server and no data collection. Login is optional, only for private profiles you follow.</string>
     <string name="about_source_code">Source code</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking…</string>
@@ -103,8 +120,14 @@
     <string name="about_all_releases">See all versions</string>
 
     <string name="about_legal_title">Responsible use</string>
-    <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download public content for personal use and respect the copyright and privacy of whoever posted it. Do not repost other people\'s content without permission.</string>
+    <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_1_0">
+        <item>New: download posts from private profiles you follow by signing in with your Instagram account (optional).</item>
+        <item>You sign in on Instagram\'s official site; the app keeps only the session, never the password.</item>
+        <item>Clearer error messages, with a technical detail for reporting problems.</item>
+    </string-array>
 
     <string-array name="changelog_1_0_1">
         <item>Fixed: public Reels and videos showed up as \"Content unavailable\".</item>

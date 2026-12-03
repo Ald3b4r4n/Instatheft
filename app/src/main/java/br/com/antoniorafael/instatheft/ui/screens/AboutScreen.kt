@@ -22,6 +22,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AccountCircle
+import br.com.antoniorafael.instatheft.data.SessionState
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
@@ -79,6 +83,7 @@ private const val RELEASES_URL = "$REPO_URL/releases"
 fun AboutScreen(viewModel: MainViewModel) {
     val update by viewModel.update.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val session by viewModel.session.collectAsStateWithLifecycle()
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 360.dp),
@@ -88,6 +93,7 @@ fun AboutScreen(viewModel: MainViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) { AppCard(update, onCheck = { viewModel.checkForUpdates() }) }
+        item { AccountCard(session, onLogin = viewModel::openLogin, onLogout = { viewModel.logout() }) }
         item { DeveloperCard() }
         item { AppearanceCard(themeMode, viewModel::setThemeMode) }
         item { ChangelogCard() }
@@ -178,6 +184,63 @@ private fun UpdateBanner(update: UpdateUiState.Available, onDownload: () -> Unit
                 Text(stringResource(R.string.action_download))
             }
         }
+    }
+}
+
+// ---------------------------------------------------------------------------- conta do Instagram
+
+@Composable
+private fun AccountCard(session: SessionState, onLogin: () -> Unit, onLogout: () -> Unit) {
+    SectionCard {
+        CardTitle(Icons.Rounded.AccountCircle, R.string.account_title)
+        Spacer(Modifier.height(12.dp))
+        when (session) {
+            is SessionState.LoggedIn -> {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(10.dp).clip(CircleShape).background(Color(0xFF22C55E)),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        session.username?.let { stringResource(R.string.account_logged_in_as, it) }
+                            ?: stringResource(R.string.account_logged_in),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.account_logged_in_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(14.dp))
+                OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.account_logout))
+                }
+            }
+            SessionState.LoggedOut -> {
+                Text(
+                    stringResource(R.string.account_logged_out_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(14.dp))
+                GradientButton(
+                    text = stringResource(R.string.account_login),
+                    onClick = onLogin,
+                    icon = Icons.AutoMirrored.Rounded.Login,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            stringResource(R.string.account_risk),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.outline,
+        )
     }
 }
 

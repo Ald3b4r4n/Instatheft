@@ -40,5 +40,16 @@ data class InstagramPost(
 /** Falhas de extração tipadas para a UI mostrar mensagens úteis. */
 class ExtractionException(val reason: Reason, message: String? = null, cause: Throwable? = null) :
     Exception(message ?: reason.name, cause) {
-    enum class Reason { INVALID_LINK, STORY_UNSUPPORTED, NOT_FOUND, PRIVATE, RATE_LIMITED, NETWORK, PARSE }
+    enum class Reason {
+        INVALID_LINK, STORY_UNSUPPORTED, NOT_FOUND, RATE_LIMITED, NETWORK, PARSE,
+
+        /** Sem login: o post é privado (ou o Instagram não liberou sem sessão). */
+        PRIVATE,
+
+        /** Com login: a conta conectada não tem acesso (não segue o perfil). */
+        NO_ACCESS,
+
+        /** Com login: os cookies da sessão não valem mais. */
+        SESSION_EXPIRED,
+    }
 }
