@@ -2,7 +2,12 @@ package br.com.antoniorafael.instatheft.ui.screens
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.view.View
 import android.view.ViewGroup
+import android.view.autofill.AutofillManager
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.ui.platform.LocalContext
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -54,6 +59,11 @@ import br.com.antoniorafael.instatheft.data.InstagramSession
 fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit) {
     var progress by remember { mutableStateOf(0f) }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    val context = LocalContext.current
+    val autofillEnabled = remember {
+        runCatching { context.getSystemService(AutofillManager::class.java)?.hasEnabledAutofillServices() == true }
+            .getOrDefault(false)
+    }
 
     Dialog(
         onDismissRequest = onClose,
@@ -76,10 +86,21 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Lock, contentDescription = null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Text(stringResource(R.string.login_banner), style = MaterialTheme.typography.bodySmall)
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Lock, contentDescription = null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(stringResource(R.string.login_banner), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Key, contentDescription = null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                stringResource(if (autofillEnabled) R.string.login_autofill_hint else R.string.login_autofill_off),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                     }
                 }
                 if (progress in 0f..0.99f) {
@@ -95,6 +116,12 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                                 settings.domStorageEnabled = true
                                 settings.userAgentString = userAgent
                                 settings.setSupportMultipleWindows(false)
+                                // Preenchimento automático (Google, Samsung Pass, Bitwarden, 1Password…):
+                                // a WebView informa o domínio instagram.com e os campos de usuário/senha
+                                // ao serviço de autofill do sistema, que sugere a conta salva e oferece salvar.
+                                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_YES
+                                isFocusable = true
+                                isFocusableInTouchMode = true
                                 CookieManager.getInstance().setAcceptCookie(true)
                                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                                 webChromeClient = object : android.webkit.WebChromeClient() {
@@ -110,7 +137,15 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
                                     }
 
                                     override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = onPageLoaded()
-                                    override fun onPageFinished(view: WebView, url: String?) = onPageLoaded()
+                                    override fun onPageFinished(view: WebView, url: String?) {
+                                        onPageLoaded()
+                                        // Na tela de login, foca o campo de usuário: o gerenciador de senhas
+                                        // do sistema já mostra a conta do Instagram salva.
+                                        if (url?.contains("/accounts/login") == true) {
+                                            view.requestFocus(View.FOCUS_DOWN)
+                                            view.evaluateJavascript(FOCUS_USERNAME_JS, null)
+                                        }
+                                    }
                                     override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) = onPageLoaded()
                                 }
                                 loadUrl(InstagramSession.LOGIN_URL)
@@ -124,3 +159,22 @@ fun LoginDialog(userAgent: String, onPageLoaded: () -> Unit, onClose: () -> Unit
         }
     }
 }
+
+/**
+ * O formulário do Instagram é montado por JavaScript depois do carregamento: espera até ~8 s
+ * pelo campo de usuário e o foca uma única vez (sem preencher nada; quem preenche é o autofill).
+ */
+private const val FOCUS_USERNAME_JS = """
+(function () {
+  if (window.__instatheftFocused) return;
+  var tries = 0;
+  var timer = setInterval(function () {
+    var el = document.querySelector('input[name="username"]') ||
+             document.querySelector('input[autocomplete="username"]');
+    if (el || ++tries > 40) {
+      clearInterval(timer);
+      if (el && !el.value) { window.__instatheftFocused = true; el.focus(); el.click(); }
+    }
+  }, 200);
+})();
+"""

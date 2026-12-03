@@ -84,6 +84,8 @@
     <!-- Conta / login -->
     <string name="login_title">Entrar no Instagram</string>
     <string name="login_banner">Você está no site oficial do Instagram. O Instatheft não vê nem guarda sua senha, só a sessão.</string>
+    <string name="login_autofill_hint">Toque no campo de usuário: o gerenciador de senhas do celular sugere sua conta do Instagram salva.</string>
+    <string name="login_autofill_off">Para preencher sozinho, ative um gerenciador de senhas em Configurações → Senhas e contas → Preenchimento automático.</string>
     <string name="account_title">Conta do Instagram</string>
     <string name="account_login">Entrar com Instagram</string>
     <string name="account_logged_in">Conectado</string>
@@ -132,6 +134,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_1_1">
+        <item>Login com o gerenciador de senhas do celular (Google, Samsung Pass, Bitwarden…): a conta do Instagram salva é sugerida automaticamente.</item>
+        <item>O campo de usuário já abre focado, e o Android oferece salvar a senha depois do login.</item>
+    </string-array>
 
     <string-array name="changelog_1_1_0">
         <item>Novo: baixar posts de perfis privados que você segue, entrando com sua conta do Instagram (opcional).</item>

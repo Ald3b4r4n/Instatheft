@@ -76,6 +76,8 @@
 
     <string name="login_title">Sign in to Instagram</string>
     <string name="login_banner">You are on Instagram\'s official site. Instatheft never sees or stores your password, only the session.</string>
+    <string name="login_autofill_hint">Tap the username field: your phone\'s password manager suggests your saved Instagram account.</string>
+    <string name="login_autofill_off">To fill it in automatically, turn on a password manager in Settings → Passwords &amp; accounts → Autofill.</string>
     <string name="account_title">Instagram account</string>
     <string name="account_login">Sign in with Instagram</string>
     <string name="account_logged_in">Connected</string>
@@ -122,6 +124,11 @@
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_1_1">
+        <item>Sign in with your phone\'s password manager (Google, Samsung Pass, Bitwarden…): your saved Instagram account is suggested automatically.</item>
+        <item>The username field opens focused, and Android offers to save the password after signing in.</item>
+    </string-array>
 
     <string-array name="changelog_1_1_0">
         <item>New: download posts from private profiles you follow by signing in with your Instagram account (optional).</item>

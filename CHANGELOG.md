@@ -3,6 +3,12 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-03
+
+### Adicionado
+- Preenchimento automático no login do Instagram com o gerenciador de senhas do sistema (Google, Samsung Pass, Bitwarden, 1Password…): a WebView é marcada para autofill e o campo de usuário já abre focado, então a conta salva aparece como sugestão.
+- Aviso na tela de login quando nenhum gerenciador de senhas está ativo, com o caminho nas Configurações.
+
 ## [1.1.0] - 2026-12-03
 
 ### Adicionado
@@ -28,6 +34,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.1.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.1
 [1.1.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.1.0
 [1.0.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.0.0

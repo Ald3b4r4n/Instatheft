@@ -52,7 +52,7 @@ O parser aceita os dois formatos que o Instagram usa (`shortcode_media` e `items
 
 Não existe forma legítima de ver um perfil privado sem acesso a ele. O que o Instatheft faz é usar **a sua própria conta**, então só baixa o que você já consegue ver no Instagram:
 
-1. Em **Sobre → Conta do Instagram** (ou no botão do erro "perfil privado"), o app abre `instagram.com/accounts/login` numa WebView. Você entra no **site oficial**, inclusive com 2FA. O app não lê o formulário e nunca vê a senha.
+1. Em **Sobre → Conta do Instagram** (ou no botão do erro "perfil privado"), o app abre `instagram.com/accounts/login` numa WebView. Você entra no **site oficial**, inclusive com 2FA. O app não lê o formulário e nunca vê a senha. O **gerenciador de senhas do celular** (Google, Samsung Pass, Bitwarden…) sugere a conta do Instagram salva, então o login costuma ser um toque.
 2. Quando o cookie de sessão aparece, a tela fecha. Os cookies ficam no armazenamento privado da WebView do app, e **Sair da conta** apaga tudo.
 3. A sessão só entra em ação quando a busca anônima falha: a mesma consulta GraphQL, agora autenticada, e depois `api/v1/media/{id}/info`.
 
@@ -175,7 +175,7 @@ The parser accepts both formats Instagram uses (`shortcode_media` and API v1 `it
 
 There is no legitimate way to see a private profile without access to it. Instatheft uses **your own account**, so it only downloads what you can already see on Instagram:
 
-1. Under **About → Instagram account** (or from the "private profile" error), the app opens `instagram.com/accounts/login` in a WebView. You sign in on the **official site**, 2FA included. The app does not read the form and never sees your password.
+1. Under **About → Instagram account** (or from the "private profile" error), the app opens `instagram.com/accounts/login` in a WebView. You sign in on the **official site**, 2FA included. The app does not read the form and never sees your password. Your **phone's password manager** (Google, Samsung Pass, Bitwarden…) suggests the saved Instagram account, so signing in is usually one tap.
 2. As soon as the session cookie appears, the screen closes. Cookies stay in the app's private WebView storage, and **Sign out** wipes them.
 3. The session is only used when the anonymous lookup fails: the same GraphQL query, now authenticated, then `api/v1/media/{id}/info`.
 
