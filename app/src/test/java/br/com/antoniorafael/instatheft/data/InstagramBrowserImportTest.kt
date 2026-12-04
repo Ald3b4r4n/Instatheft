@@ -5,7 +5,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 class InstagramBrowserImportTest {
     private val photo = "https://scontent.cdninstagram.com/v/t51/photo.jpg?id=one&sig=two%2Fthree"
@@ -50,11 +49,15 @@ class InstagramBrowserImportTest {
     }
 
     @Test
-    fun `generated bookmark fits the Android Chrome editor`() {
-        val script = File("src/main/assets/instagram-browser.js").readText()
-        val bookmark = InstagramBrowserImport.bookmarklet(script, "br.com.antoniorafael.instatheft.debug")
-        assertTrue(bookmark.startsWith("javascript:"))
-        assertTrue("Bookmark length: ${bookmark.length}", bookmark.length <= 5_000)
+    fun `only imports the post currently open on an Instagram HTTPS origin`() {
+        val expected = requireNotNull(InstagramBrowserImport.postAt("https://www.instagram.com/someone/reel/ExampleCode/?x=1"))
+        val post = requireNotNull(InstagramBrowserImport.parse(payload("""{"type":"image","url":"$photo"}""")))
+        assertTrue(InstagramBrowserImport.matchesPost(post, expected))
+        assertNull(InstagramBrowserImport.postAt("https://www.instagram.com.evil.test/reel/ExampleCode/"))
+        assertNull(InstagramBrowserImport.postAt("https://www.instagram.com:8443/reel/ExampleCode/"))
+        assertNull(InstagramBrowserImport.postAt("https://www.instagram.com/accounts/login/?next=/reel/ExampleCode/"))
+        assertNull(InstagramBrowserImport.postAt("http://www.instagram.com/reel/ExampleCode/"))
+        assertTrue(!InstagramBrowserImport.matchesPost(post, expected.copy(shortcode = "OtherCode")))
     }
 
     private fun payload(items: String) = """{"version":1,"kind":"reel","code":"ExampleCode","items":[$items]}"""

@@ -3,6 +3,13 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.9.0] - 2026-12-04
+
+### Adicionado
+- **Instagram no Instatheft** abre o site oficial no navegador interno baseado no Firefox. A conta pode abrir publicações autorizadas e importar as mídias com um botão. O login acontece no site do Instagram. A extensão local lê apenas a publicação aberta a pedido do usuário.
+
+O formulário de login abriu no emulador e a importação foi testada com dados simulados. O login e o download de um perfil privado real ainda aguardam validação.
+
 ## [1.8.0] - 2026-12-04
 
 ### Adicionado

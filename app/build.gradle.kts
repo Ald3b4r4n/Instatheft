@@ -24,7 +24,7 @@ fun signingValue(key: String, env: String): String? =
 android {
     namespace = "br.com.antoniorafael.instatheft"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
@@ -34,6 +34,7 @@ android {
         versionCode = versionProps.getProperty("versionCode").toInt()
         versionName = versionProps.getProperty("versionName")
         buildConfigField("String", "GITHUB_REPO", "\"Ald3b4r4n/Instatheft\"")
+        providers.gradleProperty("instatheftAbi").orNull?.let { ndk.abiFilters.add(it) }
     }
 
     signingConfigs {
@@ -80,6 +81,7 @@ android {
     }
 
     packaging {
+        jniLibs.useLegacyPackaging = true
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin")
     }
 }
@@ -102,6 +104,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.webkit)
+    implementation(libs.mozilla.geckoview)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)

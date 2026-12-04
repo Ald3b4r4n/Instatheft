@@ -69,9 +69,9 @@ A foto de perfil é pública no Instagram, mesmo em perfis privados. O app tenta
 
 O WhatsApp guarda no aparelho os status que você já viu, na pasta `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. O Android não deixa um app ler a pasta de outro, então na primeira vez o Instatheft abre o seletor de pastas do sistema já nessa pasta: você toca em **Usar esta pasta → Permitir**. O app só lê essa pasta e copia para `Imagens/Instatheft/Status` ou `Filmes/Instatheft/Status` o que você escolher salvar.
 
-#### Publicações privadas pelo Chrome
+#### Publicações privadas no navegador interno
 
-Abra **Instagram pelo Chrome** no Instatheft e siga as instruções para salvar o favorito. Entre no Instagram no Chrome para Android e abra uma publicação que sua conta já consegue ver. Digite **Instatheft** na barra de endereços, escolha o favorito e toque em **Abrir no Instatheft**. O app recebe os endereços temporários dos arquivos que a página disponibilizou. Vídeos sem arquivo MP4 direto podem ficar indisponíveis. As mídias importadas por esse fluxo não entram no histórico.
+Abra **Instagram no Instatheft**, entre pelo site oficial e abra a publicação que sua conta consegue ver. Você também pode compartilhar o link com o Instatheft e usar o botão para abrir essa publicação no navegador interno. Toque em **Importar mídias**. O navegador usa o motor Gecko do Firefox e guarda a sessão localmente. Vídeos sem arquivo MP4 direto podem ficar indisponíveis. As mídias importadas por esse fluxo não entram no histórico.
 
 > ⚠️ Use com moderação: muitas buscas seguidas podem fazer o Instagram limitar temporariamente as consultas. Stories não são suportados.
 
@@ -79,7 +79,7 @@ Abra **Instagram pelo Chrome** no Instatheft e siga as instruções para salvar 
 
 Nada de Android Studio nem emulador: tudo é feito com Gradle.
 
-**Requisitos:** JDK 17+, Android SDK com `platforms;android-37` e `build-tools` (variável `ANDROID_HOME`).
+**Requisitos:** JDK 17+, Android SDK com `platforms;android-37.2` e `build-tools` (variável `ANDROID_HOME`).
 
 ```powershell
 # testes + APK de debug
@@ -215,9 +215,9 @@ Profile pictures are public on Instagram, even for private profiles. The app tri
 
 WhatsApp keeps the statuses you have viewed on the device, in `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. Android does not let one app read another app's folder, so the first time Instatheft opens the system folder picker already in that folder: tap **Use this folder → Allow**. The app only reads that folder and copies whatever you choose to save to `Pictures/Instatheft/Status` or `Movies/Instatheft/Status`.
 
-#### Private posts in Chrome
+#### Private posts in the built-in browser
 
-Open **Instagram in Chrome** in Instatheft and follow the instructions to save the bookmark. Sign in to Instagram in Chrome for Android and open a post your account can already see. Type **Instatheft** in the address bar, select the bookmark and tap **Open in Instatheft**. The app receives the temporary addresses of files exposed by the page. Videos without a direct MP4 file may be unavailable. Media imported this way stays out of the history.
+Open **Instagram in Instatheft**, sign in on the official website and open a post your account can see. You can also share a link with Instatheft and use the button to open that post in the built-in browser. Tap **Import media**. The browser uses the Firefox Gecko engine and stores the session locally. Videos without a direct MP4 file may be unavailable. Media imported this way stays out of the history.
 
 > ⚠️ Use in moderation: many searches in a row can make Instagram temporarily limit requests. Stories are not supported.
 
@@ -225,7 +225,7 @@ Open **Instagram in Chrome** in Instatheft and follow the instructions to save t
 
 No Android Studio and no emulator: everything runs through Gradle.
 
-**Requirements:** JDK 17+, Android SDK with `platforms;android-37` and `build-tools` (`ANDROID_HOME` set).
+**Requirements:** JDK 17+, Android SDK with `platforms;android-37.2` and `build-tools` (`ANDROID_HOME` set).
 
 ```powershell
 # tests + debug APK

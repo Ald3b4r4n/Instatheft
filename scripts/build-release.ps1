@@ -9,7 +9,11 @@
 
   Requer JDK 17+, Android SDK (ANDROID_HOME) e keystore.properties na raiz.
 #>
-param([switch]$SkipTests)
+param(
+    [switch]$SkipTests,
+    [ValidateSet('arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86')]
+    [string]$Abi
+)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -25,6 +29,7 @@ Write-Host "==> Instatheft v$version (code $($props.versionCode))" -ForegroundCo
 
 $tasks = @(':app:assembleRelease')
 if (-not $SkipTests) { $tasks = @(':app:testDebugUnitTest') + $tasks }
+if ($Abi) { $tasks += "-PinstatheftAbi=$Abi" }
 
 & .\gradlew.bat @tasks --console=plain
 if ($LASTEXITCODE -ne 0) { throw "Gradle falhou ($LASTEXITCODE)" }
@@ -34,10 +39,12 @@ if (-not $apk) { throw 'APK de release não encontrado.' }
 if ($apk.Name -like '*unsigned*') { throw 'APK saiu sem assinatura.' }
 
 New-Item -ItemType Directory -Force dist | Out-Null
-$out = "dist/Instatheft-v$version.apk"
+$suffix = if ($Abi) { "-$Abi" } else { '' }
+$name = "Instatheft-v$version$suffix.apk"
+$out = "dist/$name"
 Copy-Item $apk.FullName $out -Force
 $hash = (Get-FileHash $out -Algorithm SHA256).Hash.ToLower()
-"$hash  Instatheft-v$version.apk" | Set-Content -Encoding ascii "$out.sha256"
+"$hash  $name" | Set-Content -Encoding ascii "$out.sha256"
 
 $sizeMb = [math]::Round((Get-Item $out).Length / 1MB, 2)
 Write-Host "==> $out ($sizeMb MB)" -ForegroundColor Green

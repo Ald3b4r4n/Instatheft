@@ -13,10 +13,13 @@ import coil3.request.crossfade
 import coil3.video.VideoFrameDecoder
 import br.com.antoniorafael.instatheft.data.WhatsAppStatuses
 import okhttp3.OkHttpClient
+import org.mozilla.geckoview.GeckoRuntime
 import java.util.concurrent.TimeUnit
 
 /** Contêiner de dependências simples (sem framework de DI). */
 class InstatheftApp : Application(), SingletonImageLoader.Factory {
+
+    val instagramRuntime: GeckoRuntime by lazy { GeckoRuntime.create(this) }
 
     val httpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()

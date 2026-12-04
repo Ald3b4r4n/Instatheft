@@ -1,6 +1,9 @@
 package br.com.antoniorafael.instatheft.ui.screens
 
 import android.content.ClipData
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
@@ -72,7 +75,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,7 +98,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.antoniorafael.instatheft.R
+import br.com.antoniorafael.instatheft.InstagramLoginActivity
 import br.com.antoniorafael.instatheft.data.DownloadState
+import br.com.antoniorafael.instatheft.data.InstagramBrowserImport
 import br.com.antoniorafael.instatheft.data.ExtractionException.Reason
 import br.com.antoniorafael.instatheft.data.InstagramPost
 import br.com.antoniorafael.instatheft.data.InstagramUrl
@@ -115,7 +119,12 @@ import kotlinx.coroutines.launch
 fun HomeScreen(viewModel: MainViewModel) {
     val state by viewModel.home.collectAsStateWithLifecycle()
     var preview by remember(state.post) { mutableStateOf<MediaItem?>(null) }
-    var showInstagramBrowser by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val instagramLogin = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            viewModel.onInstagramBrowserMedia(result.data?.getStringExtra(InstagramBrowserImport.EXTRA_MEDIA))
+        }
+    }
     val instagramPost = InstagramUrl.parse(state.input) as? InstagramUrl.Parsed.Post
 
     LazyVerticalGrid(
@@ -137,7 +146,10 @@ fun HomeScreen(viewModel: MainViewModel) {
         }
         if (state.input.isBlank() || instagramPost != null || state.error == Reason.INSTAGRAM_BROWSER_IMPORT) {
             fullLine("instagram-browser") {
-                OutlinedButton(onClick = { showInstagramBrowser = true }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { instagramLogin.launch(InstagramLoginActivity.intent(context, instagramPost)) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.instagram_browser_title))
@@ -177,7 +189,6 @@ fun HomeScreen(viewModel: MainViewModel) {
     }
 
     preview?.let { item -> PreviewDialog(item, state.fromInstagramBrowser) { preview = null } }
-    if (showInstagramBrowser) InstagramBrowserDialog(instagramPost) { showInstagramBrowser = false }
 }
 
 private fun LazyGridScope.fullLine(key: String, content: @Composable () -> Unit) {

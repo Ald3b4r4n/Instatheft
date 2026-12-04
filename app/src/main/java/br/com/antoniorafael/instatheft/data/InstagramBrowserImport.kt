@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-/** Contrato entre o favorito do Instagram no Chrome e a prévia no app. */
+/** Validação das mídias recebidas de uma publicação aberta no navegador. */
 internal object InstagramBrowserImport {
     const val ADDRESS = "instatheft://instagram-media"
     const val EXTRA_MEDIA = "instagramBrowserMedia"
@@ -15,6 +15,8 @@ internal object InstagramBrowserImport {
     private val kinds = setOf("p", "reel", "reels", "tv")
     private val imageExtensions = setOf("jpg", "jpeg", "png", "webp", "avif", "heic")
     private val rangeParameters = setOf("bytestart", "byteend", "range")
+    private val postPath = Regex("""^/(?:[A-Za-z0-9._]+/)?(p|reel|reels|tv)/([A-Za-z0-9_-]{5,64})/?$""")
+    private val instagramHosts = setOf("instagram.com", "www.instagram.com", "m.instagram.com")
 
     @Serializable
     private data class Payload(val version: Int, val kind: String, val code: String, val items: List<Reference>)
@@ -48,6 +50,23 @@ internal object InstagramBrowserImport {
 
     fun postUrl(post: InstagramUrl.Parsed.Post): String = postUrl(post.kind, post.shortcode)
 
+    fun isInstagramOrigin(raw: String?): Boolean {
+        val url = raw?.toHttpUrlOrNull() ?: return false
+        return url.isHttps && url.port == 443 && url.host in instagramHosts &&
+            url.username.isEmpty() && url.password.isEmpty()
+    }
+
+    fun postAt(raw: String?): InstagramUrl.Parsed.Post? {
+        if (!isInstagramOrigin(raw)) return null
+        val url = raw?.toHttpUrlOrNull() ?: return null
+        val match = postPath.matchEntire(url.encodedPath) ?: return null
+        val (kind, code) = match.destructured
+        return InstagramUrl.Parsed.Post(code, kind)
+    }
+
+    fun matchesPost(post: InstagramPost, expected: InstagramUrl.Parsed.Post): Boolean =
+        post.shortcode == expected.shortcode && postAt(post.sourceUrl) == expected
+
     private fun postUrl(kind: String, code: String) = "https://www.instagram.com/$kind/$code/"
 
     private fun mediaUrl(raw: String, type: MediaType): String? {
@@ -62,8 +81,4 @@ internal object InstagramBrowserImport {
         return url.toString().takeIf { extension in allowedExtensions }
     }
 
-    // O editor de favoritos usa um campo de uma linha com limite de 5.000 caracteres no Android.
-    fun bookmarklet(script: String, applicationId: String): String =
-        "javascript:" + script.lineSequence().map(String::trim).filter(String::isNotEmpty).joinToString(" ")
-            .replace("__INSTATHEFT_PACKAGE__", applicationId)
 }

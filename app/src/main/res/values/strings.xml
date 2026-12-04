@@ -79,18 +79,19 @@
     <string name="err_notfound_title">Post não encontrado</string>
     <string name="err_notfound_body">O post ou perfil pode ter sido apagado, ou o link está incompleto.</string>
     <string name="err_private_title">Conteúdo indisponível</string>
-    <string name="err_private_body">O Instagram esconde esta publicação de visitantes. Se sua conta já consegue vê-la, use a opção de abrir no Chrome.</string>
-    <string name="instagram_browser_title">Instagram pelo Chrome</string>
-    <string name="instagram_browser_intro">Use sua própria sessão do Instagram no Chrome para baixar mídias de publicações que você consegue abrir, inclusive de perfis privados. Só os endereços dos arquivos são enviados ao Instatheft.</string>
-    <string name="instagram_browser_setup">Na primeira vez, toque em Copiar favorito. No Chrome, salve qualquer página nos Favoritos e edite o favorito. Dê o nome Instatheft e substitua o endereço inteiro pelo conteúdo copiado.</string>
-    <string name="instagram_browser_use">Entre no Instagram pelo Chrome e abra a publicação. Com ela aberta, digite Instatheft na barra de endereços e toque no resultado que mostra a pasta de favoritos. Depois toque em Abrir no Instatheft.</string>
-    <string name="instagram_browser_copy">Copiar favorito</string>
-    <string name="instagram_browser_copied">Favorito copiado</string>
-    <string name="instagram_browser_open_chrome">Abrir no Chrome</string>
-    <string name="instagram_browser_chrome_missing">O Chrome precisa estar instalado e ativado para usar este atalho.</string>
-    <string name="instagram_browser_imported">Recebido do Chrome</string>
-    <string name="instagram_browser_invalid_title">Arquivos do Chrome indisponíveis</string>
-    <string name="instagram_browser_invalid_body">Abra a publicação no Chrome e execute novamente o favorito Instatheft. Se você tem um favorito antigo, copie o atalho atual e substitua o endereço dele.</string>
+    <string name="err_private_body">O Instagram esconde esta publicação de visitantes. Se sua conta já consegue vê-la, abra o Instagram pelo Instatheft.</string>
+    <string name="instagram_browser_title">Instagram no Instatheft</string>
+    <string name="instagram_browser_sign_in">Entrar</string>
+    <string name="instagram_browser_open_post">Abrir publicação</string>
+    <string name="instagram_browser_reload">Recarregar publicação</string>
+    <string name="instagram_browser_import">Importar mídias</string>
+    <string name="instagram_browser_hint">Entre pelo site do Instagram e abra a publicação que quer baixar.</string>
+    <string name="instagram_browser_load_failed">A página do Instagram falhou ao carregar. Toque em Entrar ou tente abrir a publicação novamente.</string>
+    <string name="instagram_browser_unavailable">Não foi possível iniciar a importação do Instagram.</string>
+    <string name="instagram_browser_no_media">Nenhuma mídia disponível. Confira se sua conta consegue abrir a publicação. Vídeos disponíveis apenas por streaming podem ficar de fora.</string>
+    <string name="instagram_browser_imported">Sessão do Instagram</string>
+    <string name="instagram_browser_invalid_title">Arquivos do Instagram indisponíveis</string>
+    <string name="instagram_browser_invalid_body">Abra a publicação em Instagram no Instatheft e toque novamente em Importar mídias.</string>
     <string name="err_ratelimit_title">Muitas tentativas</string>
     <string name="err_ratelimit_body">A rede social limitou as consultas temporariamente. Aguarde alguns minutos e tente de novo.</string>
     <string name="err_network_title">Sem conexão</string>
@@ -205,6 +206,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_9_0">
+        <item>Instagram no Instatheft: faça login pelo site do Instagram e importe as mídias de uma publicação aberta pelo navegador interno.</item>
+    </string-array>
     <string-array name="changelog_1_8_0">
         <item>Instagram pelo Chrome: importe fotos e vídeos disponíveis em publicações que sua conta já consegue abrir.</item>
     </string-array>
