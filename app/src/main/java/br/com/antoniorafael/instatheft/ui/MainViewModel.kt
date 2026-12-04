@@ -17,6 +17,7 @@ import br.com.antoniorafael.instatheft.data.ReleaseInfo
 import br.com.antoniorafael.instatheft.data.SemVer
 import br.com.antoniorafael.instatheft.data.SessionState
 import br.com.antoniorafael.instatheft.data.TikTokUrl
+import br.com.antoniorafael.instatheft.data.XUrl
 import kotlinx.coroutines.flow.first
 import br.com.antoniorafael.instatheft.data.ThemeMode
 import kotlinx.coroutines.Job
@@ -199,7 +200,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Texto recebido via "Compartilhar" ou link aberto com o app. */
     fun onSharedText(text: String?) {
-        val link = TikTokUrl.extractLink(text) ?: InstagramUrl.extractLink(text) ?: return
+        val link = XUrl.extractLink(text) ?: TikTokUrl.extractLink(text) ?: InstagramUrl.extractLink(text) ?: return
         _tab.value = AppTab.HOME
         _home.update { it.copy(input = link, error = null) }
         fetch()
@@ -222,6 +223,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun fetch() {
         val tiktok = TikTokUrl.parse(_home.value.input)
         if (tiktok != TikTokUrl.Parsed.Invalid) return fetchTikTok(tiktok)
+        XUrl.parse(_home.value.input)?.let { return fetchOther { app.x.fetch(it) } }
         val parsed = InstagramUrl.parse(_home.value.input)
         val shortcode = when (parsed) {
             is InstagramUrl.Parsed.Post -> parsed.shortcode
@@ -251,12 +253,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun fetchTikTok(parsed: TikTokUrl.Parsed) {
+    private fun fetchTikTok(parsed: TikTokUrl.Parsed) = fetchOther { app.tiktok.fetch(parsed) }
+
+    /** Busca em outra rede (TikTok, X) e mostra o resultado como um post. */
+    private fun fetchOther(load: suspend () -> InstagramPost) {
         fetchJob?.cancel()
         fetchJob = viewModelScope.launch {
             _home.update { it.copy(loading = true, error = null, errorDetail = null, post = null) }
             try {
-                val post = app.tiktok.fetch(parsed)
+                val post = load()
                 _home.update { it.copy(loading = false, post = post) }
                 app.preferences.addToHistory(post)
             } catch (e: ExtractionException) {

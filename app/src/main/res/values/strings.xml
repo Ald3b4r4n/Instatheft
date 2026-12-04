@@ -55,10 +55,10 @@
     <string name="tab_about">Sobre</string>
 
     <!-- Início -->
-    <string name="home_tagline">Fotos, vídeos e Reels do Instagram e do TikTok</string>
-    <string name="home_input_title">Cole o link do Instagram ou do TikTok</string>
-    <string name="home_input_subtitle">Instagram: posts, Reels, IGTV, carrosséis e foto de perfil (link do perfil ou @usuário). TikTok: vídeos, fotos e o áudio.</string>
-    <string name="home_input_placeholder">instagram.com/p/… ou tiktok.com/@…</string>
+    <string name="home_tagline">Fotos e vídeos do Instagram, do TikTok e do X</string>
+    <string name="home_input_title">Cole o link do Instagram, do TikTok ou do X</string>
+    <string name="home_input_subtitle">Instagram: posts, Reels, IGTV, carrosséis e foto de perfil (link do perfil ou @usuário). TikTok: vídeos, fotos e o áudio. X: vídeos, GIFs e fotos.</string>
+    <string name="home_input_placeholder">instagram.com/p/…, tiktok.com/@… ou x.com/…</string>
     <string name="home_searching">Buscando…</string>
     <string name="chip_photos">Fotos</string>
     <string name="chip_reels">Reels</string>
@@ -66,14 +66,14 @@
     <string name="chip_carousel">Carrossel</string>
 
     <string name="howto_title">Como usar</string>
-    <string name="howto_step1">No Instagram ou no TikTok, toque em Compartilhar e copie o link.</string>
+    <string name="howto_step1">No Instagram, no TikTok ou no X, toque em Compartilhar e copie o link.</string>
     <string name="howto_step2">Cole o link aqui e toque em Buscar.</string>
     <string name="howto_step3">Escolha o que baixar — tudo vai para a sua galeria.</string>
-    <string name="howto_share_tip">Dica: no Instagram ou no TikTok, use Compartilhar → Instatheft para ir direto.</string>
+    <string name="howto_share_tip">Dica: no Instagram, no TikTok ou no X, use Compartilhar → Instatheft para ir direto.</string>
 
     <!-- Erros -->
     <string name="err_invalid_title">Link não reconhecido</string>
-    <string name="err_invalid_body">Cole um link de post, Reel ou IGTV (instagram.com/p/…, instagram.com/reel/…), um perfil do Instagram (@usuario) ou um vídeo do TikTok (tiktok.com/@usuario/video/…, vm.tiktok.com/…).</string>
+    <string name="err_invalid_body">Cole um link de post, Reel ou IGTV (instagram.com/p/…, instagram.com/reel/…), um perfil do Instagram (@usuario), um vídeo do TikTok (tiktok.com/@usuario/video/…, vm.tiktok.com/…) ou um post do X (x.com/usuario/status/…).</string>
     <string name="err_story_title">Stories não são suportados</string>
     <string name="err_story_body">Stories ainda não são suportados. Use links de posts, Reels ou IGTV.</string>
     <string name="err_notfound_title">Post não encontrado</string>
@@ -85,12 +85,16 @@
     <string name="err_session_title">Sessão expirada</string>
     <string name="err_session_body">Sua sessão do Instagram não é mais válida. Entre de novo para continuar baixando de perfis privados.</string>
     <string name="err_ratelimit_title">Muitas tentativas</string>
-    <string name="err_ratelimit_body">O Instagram ou o TikTok limitou as consultas temporariamente. Aguarde alguns minutos e tente de novo.</string>
+    <string name="err_ratelimit_body">A rede social limitou as consultas temporariamente. Aguarde alguns minutos e tente de novo.</string>
     <string name="err_network_title">Sem conexão</string>
     <string name="err_network_body">Não foi possível falar com o servidor. Verifique sua internet e tente novamente.</string>
     <string name="err_parse_title">Formato inesperado</string>
     <string name="err_parse_body">O site mudou algo na página. Tente novamente ou procure uma atualização do app em Sobre.</string>
     <string name="err_tiktok_private_title">Vídeo privado do TikTok</string>
+    <string name="err_x_unavailable_title">Post indisponível sem login</string>
+    <string name="err_x_unavailable_body">O X só mostra este post para quem está logado: a conta é protegida, o conteúdo foi marcado como sensível ou o post foi apagado. O Instatheft baixa apenas posts públicos do X.</string>
+    <string name="err_no_media_title">Nada para baixar</string>
+    <string name="err_no_media_body">Este post não tem vídeo, GIF nem foto.</string>
     <string name="err_tiktok_private_body">Este vídeo é privado ou só para amigos. O Instatheft baixa apenas vídeos públicos do TikTok.</string>
 
     <!-- Resultado -->
@@ -123,6 +127,7 @@
     <string name="action_download">Baixar</string>
     <string name="action_open_instagram">Abrir no Instagram</string>
     <string name="action_open_tiktok">Abrir no TikTok</string>
+    <string name="action_open_x">Abrir no X</string>
     <string name="action_copy_caption">Legenda</string>
     <string name="action_close">Fechar</string>
     <string name="action_cancel">Cancelar</string>
@@ -225,6 +230,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_6_0">
+        <item>X (antigo Twitter): baixe vídeos, GIFs e fotos de posts públicos na melhor qualidade disponível. Cole o link (x.com ou twitter.com) ou use Compartilhar → Instatheft no X.</item>
+        <item>Se o post só citar outro com vídeo, o Instatheft baixa a mídia do post citado.</item>
+    </string-array>
 
     <string-array name="changelog_1_5_0">
         <item>Atualização pelo próprio app: em Sobre, toque em Baixar e instalar quando houver versão nova. O Instatheft baixa o APK do GitHub, confere o SHA-256 e a assinatura e abre o instalador do Android.</item>

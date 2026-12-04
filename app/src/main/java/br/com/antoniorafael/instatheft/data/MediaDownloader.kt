@@ -75,7 +75,11 @@ class MediaDownloader(context: Context) {
         const val FOLDER = "Instatheft"
 
         internal fun fileName(post: InstagramPost, item: MediaItem, index: Int): String {
-            val fallback = if (post.platform == Platform.TIKTOK) "tiktok" else "instagram"
+            val fallback = when (post.platform) {
+                Platform.TIKTOK -> "tiktok"
+                Platform.X -> "x"
+                Platform.INSTAGRAM -> "instagram"
+            }
             val owner = post.ownerUsername?.replace(Regex("[^A-Za-z0-9._]"), "")?.takeIf { it.isNotEmpty() } ?: fallback
             val ext = when (item.type) {
                 MediaType.VIDEO -> "mp4"
@@ -91,6 +95,9 @@ class MediaDownloader(context: Context) {
                 return "${owner}_tiktok_$id$suffix.$ext"
             }
             val suffix = if (post.items.size > 1) "_${index + 1}" else ""
+            if (post.platform == Platform.X) {
+                return "${owner}_x_${post.shortcode.removePrefix(InstagramPost.X_PREFIX)}$suffix.$ext"
+            }
             return "${owner}_${post.shortcode}$suffix.$ext"
         }
 

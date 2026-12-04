@@ -8,7 +8,7 @@ enum class MediaType { IMAGE, VIDEO, AUDIO }
 
 /** Rede social de origem do post. */
 @Serializable
-enum class Platform { INSTAGRAM, TIKTOK }
+enum class Platform { INSTAGRAM, TIKTOK, X }
 
 @Serializable
 data class MediaItem(
@@ -55,6 +55,7 @@ data class InstagramPost(
     companion object {
         const val PROFILE_PREFIX = "profile:"
         const val TIKTOK_PREFIX = "tiktok:"
+        const val X_PREFIX = "x:"
     }
 
     /** Falso quando algum vídeo veio sem URL (ex.: página de incorporação). */
@@ -80,5 +81,11 @@ class ExtractionException(val reason: Reason, message: String? = null, cause: Th
 
         /** TikTok: vídeo privado ou só para amigos. */
         TIKTOK_PRIVATE,
+
+        /** X: o post só aparece com login (conta protegida, conteúdo sensível) ou foi removido. */
+        X_UNAVAILABLE,
+
+        /** O post existe, mas não tem vídeo, GIF nem foto para baixar. */
+        NO_MEDIA,
     }
 }

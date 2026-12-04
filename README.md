@@ -30,6 +30,7 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft
 - 📸 Fotos, 🎬 vídeos, 🎞️ Reels, 📺 IGTV e 🗂️ carrosséis (todos os itens de uma vez ou um por um)
 - 🔄 **Atualização pelo próprio app**: em Sobre, *Baixar e instalar* baixa a nova versão do GitHub, confere SHA-256 e assinatura e abre o instalador
 - 🎵 **TikTok**: vídeos públicos, postagens de fotos e o áudio (MP3). Cole o link ou use *Compartilhar → Instatheft* no TikTok, inclusive links curtos `vm.tiktok.com`
+- 𝕏 **X (antigo Twitter)**: vídeos, GIFs e fotos de posts públicos, na melhor qualidade disponível. Cole o link (`x.com` ou `twitter.com`) ou use *Compartilhar → Instatheft* no X
 - 👤 **Foto de perfil** em alta resolução: cole o link do perfil ou o `@usuario` (funciona até com perfis privados)
 - 🟢 **Status do WhatsApp e WhatsApp Business**: salve na galeria as fotos e vídeos de status que você já viu (aba Status)
 - 🔐 **Perfis privados que você segue**: entre com sua conta do Instagram (opcional) no site oficial, dentro do app; a senha nunca passa pelo Instatheft
@@ -55,6 +56,10 @@ O parser aceita os dois formatos que o Instagram usa (`shortcode_media` e `items
 #### TikTok
 
 O app abre a página pública do vídeo (versão para celular) e lê o JSON que ela já traz (`api-data` → `videoDetail.itemInfo.itemStruct`): endereço do vídeo, fotos do carrossel, música, capa e autor. O servidor de vídeo do TikTok só entrega o arquivo com os cookies que essa mesma página criou, então eles vão junto com o download e ficam apenas na memória. Links curtos (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`) são resolvidos antes. Vídeos privados ou só para amigos não são baixados. Se o TikTok mostrar a verificação anti-robô, o app avisa e não tenta contorná-la.
+
+#### X (antigo Twitter)
+
+O app consulta o endpoint público de incorporação do X (`cdn.syndication.twimg.com/tweet-result`), o mesmo usado pelos posts incorporados em sites, sem login. Dele vêm o autor, o texto, as fotos (baixadas no tamanho original) e as versões MP4 de vídeos e GIFs; o app escolhe a de maior bitrate. Se o post só citar outro com mídia, baixa a do post citado. Posts de contas protegidas, marcados como sensíveis ou apagados não aparecem nesse endpoint, e o app não tenta contornar.
 
 #### Foto de perfil
 
@@ -134,6 +139,9 @@ app/src/main/java/br/com/antoniorafael/instatheft/
 │   ├── TikTokUrl.kt           # links do TikTok (completos, embed e curtos)
 │   ├── TikTokExtractor.kt     # página pública → post + cookies do download
 │   ├── TikTokParser.kt        # JSON da página do TikTok → InstagramPost (puro, testado)
+│   ├── XUrl.kt                # links de posts do X/Twitter
+│   ├── XExtractor.kt          # endpoint público de incorporação do X
+│   ├── XParser.kt             # JSON do X → InstagramPost (puro, testado)
 │   ├── MediaDownloader.kt     # DownloadManager + progresso
 │   ├── AppPreferences.kt      # histórico e tema (DataStore)
 │   └── UpdateChecker.kt       # última release no GitHub + SemVer
@@ -155,7 +163,7 @@ Criado por **Antônio Rafael**, desenvolvedor Full Stack e fundador da **AR Soft
 
 ### ⚖️ Uso responsável
 
-O Instatheft é um projeto independente, **sem afiliação ao Instagram, à Meta ou ao TikTok**. Baixe apenas para **uso pessoal** e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: **não repasse nem republique sem autorização**. O uso é de responsabilidade de cada usuário.
+O Instatheft é um projeto independente, **sem afiliação ao Instagram, à Meta, ao TikTok ou ao X**. Baixe apenas para **uso pessoal** e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: **não repasse nem republique sem autorização**. O uso é de responsabilidade de cada usuário.
 
 ---
 
@@ -174,6 +182,7 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/re
 - 📸 Photos, 🎬 videos, 🎞️ Reels, 📺 IGTV and 🗂️ carousels (all items at once or one by one)
 - 🔄 **In-app updates**: in About, *Download and install* fetches the new version from GitHub, checks SHA-256 and signature and opens the installer
 - 🎵 **TikTok**: public videos, photo posts and the audio (MP3). Paste the link or use *Share → Instatheft* in TikTok, short `vm.tiktok.com` links included
+- 𝕏 **X (formerly Twitter)**: videos, GIFs and photos from public posts, in the best available quality. Paste the link (`x.com` or `twitter.com`) or use *Share → Instatheft* in X
 - 👤 **Profile pictures** in high resolution: paste the profile link or the `@username` (works even with private profiles)
 - 🟢 **WhatsApp and WhatsApp Business statuses**: save photos and videos from statuses you have already viewed to your gallery (Status tab)
 - 🔐 **Private profiles you follow**: sign in with your Instagram account (optional) on the official site, inside the app; your password never goes through Instatheft
@@ -199,6 +208,10 @@ The parser accepts both formats Instagram uses (`shortcode_media` and API v1 `it
 #### TikTok
 
 The app opens the video's public page (mobile version) and reads the JSON it already includes (`api-data` → `videoDetail.itemInfo.itemStruct`): video URL, carousel photos, music, cover and author. TikTok's video server only serves the file with the cookies that same page created, so they go along with the download and stay in memory only. Short links (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`) are resolved first. Private and friends-only videos are not downloaded. If TikTok shows its anti-bot check, the app says so and does not try to get around it.
+
+#### X (formerly Twitter)
+
+The app queries X's public embed endpoint (`cdn.syndication.twimg.com/tweet-result`), the same one used by posts embedded on websites, with no login. It provides the author, the text, the photos (downloaded at original size) and the MP4 versions of videos and GIFs; the app picks the highest bitrate. If the post only quotes another one with media, it downloads the quoted post's media. Posts from protected accounts, marked as sensitive or deleted are not available there, and the app does not try to get around that.
 
 #### Profile pictures
 
@@ -257,7 +270,7 @@ Built by **Antônio Rafael**, Full Stack developer and founder of **AR Software 
 
 ### ⚖️ Responsible use
 
-Instatheft is an independent project, **not affiliated with Instagram, Meta or TikTok**. Only download for **personal use** and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: **do not pass it on or repost it without permission**. Each user is responsible for how they use the app.
+Instatheft is an independent project, **not affiliated with Instagram, Meta, TikTok or X**. Only download for **personal use** and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: **do not pass it on or repost it without permission**. Each user is responsible for how they use the app.
 
 ---
 

@@ -351,6 +351,8 @@ private fun ErrorCard(reason: Reason, detail: String?, onRetry: () -> Unit, onLo
         Reason.NETWORK -> R.string.err_network_title to R.string.err_network_body
         Reason.PARSE -> R.string.err_parse_title to R.string.err_parse_body
         Reason.TIKTOK_PRIVATE -> R.string.err_tiktok_private_title to R.string.err_tiktok_private_body
+        Reason.X_UNAVAILABLE -> R.string.err_x_unavailable_title to R.string.err_x_unavailable_body
+        Reason.NO_MEDIA -> R.string.err_no_media_title to R.string.err_no_media_body
     }
     val canLogin = reason == Reason.PRIVATE || reason == Reason.SESSION_EXPIRED
     val retryable = reason == Reason.NETWORK || reason == Reason.RATE_LIMITED || reason == Reason.PARSE ||
@@ -465,8 +467,11 @@ private fun PostHeader(post: InstagramPost, downloads: Map<String, DownloadState
                     Icon(
                         Icons.AutoMirrored.Rounded.OpenInNew,
                         contentDescription = stringResource(
-                            if (post.platform == br.com.antoniorafael.instatheft.data.Platform.TIKTOK) R.string.action_open_tiktok
-                            else R.string.action_open_instagram,
+                            when (post.platform) {
+                                br.com.antoniorafael.instatheft.data.Platform.TIKTOK -> R.string.action_open_tiktok
+                                br.com.antoniorafael.instatheft.data.Platform.X -> R.string.action_open_x
+                                br.com.antoniorafael.instatheft.data.Platform.INSTAGRAM -> R.string.action_open_instagram
+                            },
                         ),
                     )
                 }

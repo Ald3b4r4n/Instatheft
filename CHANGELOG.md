@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.6.0] - 2026-12-04
+
+### Adicionado
+- **X (antigo Twitter)**: vídeos, GIFs e fotos de posts públicos. Cole o link (`x.com/usuario/status/…`, `twitter.com/…`, `mobile.twitter.com/…`, `fxtwitter`/`vxtwitter`) ou use *Compartilhar → Instatheft* no X.
+- O app usa o endpoint público de incorporação do X (o mesmo dos posts incorporados em sites), sem login. Baixa o MP4 de maior bitrate e as fotos no tamanho original.
+- Se o post só citar outro com mídia, baixa a mídia do post citado, com o autor certo.
+- Posts de contas protegidas, marcados como sensíveis ou apagados mostram "Post indisponível sem login". O app não tenta contornar.
+- Arquivos: `usuario_x_ID[_n].mp4/.jpg`, em `Filmes/Instatheft` e `Imagens/Instatheft`.
+
 ## [1.5.0] - 2026-12-04
 
 ### Adicionado
@@ -154,6 +163,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.6.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.6.0
 [1.5.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.4.0
 [1.3.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.6
