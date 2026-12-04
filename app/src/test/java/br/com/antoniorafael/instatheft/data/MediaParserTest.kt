@@ -101,4 +101,27 @@ class MediaParserTest {
         assertEquals("""{"a":"}{","b":{"c":1}}""", MediaParser.extractBalancedObject(text, text.indexOf('{')))
         assertNotNull(MediaParser.extractJsonStringValue("""k: "a\"b" """, "k:"))
     }
+
+    @Test fun `pagina publica do post traz o video de Reel com musica protegida`() {
+        // Outro post (sugestão) aparece antes; o parser precisa escolher o do link.
+        val other = """{"require":[{"code":"OUTRO123456","pk":"1","video_versions":[{"type":101,"url":"https://cdn/outro.mp4"}]}]}"""
+        val target = """{"require":[[{"__bbox":{"result":{"data":{"xig_polaris_media":{"if_not_gated_logged_out":{""" +
+            """"code":"DgiB_GtxOX0","pk":"4044804149916001780","media_type":2,"taken_at":1796398205,""" +
+            """"original_width":720,"original_height":1280,"user":{"username":"estive.ansioso","profile_pic_url":"https://cdn/a.jpg"},""" +
+            """"caption":{"text":"oi"},"image_versions2":{"candidates":[{"width":640,"height":1136,"url":"https://cdn/capa.jpg"}]},""" +
+            """"video_versions":[{"type":101,"url":"https://cdn/reel.mp4"}]}}}}}}]]}"""
+        val html = """<html><script type="application/json" data-sjs>$other</script>""" +
+            """<script type="application/json" nonce="x" data-sjs>{"sem":"midia","code":"DgiB_GtxOX0"}</script>""" +
+            """<script type="application/json" data-sjs>$target</script></html>"""
+        val post = MediaParser.parsePostPage(html, "DgiB_GtxOX0")!!
+        assertEquals("DgiB_GtxOX0", post.shortcode)
+        assertEquals("estive.ansioso", post.ownerUsername)
+        assertEquals(1796398205L, post.takenAt)
+        val item = post.items.single()
+        assertEquals(MediaType.VIDEO, item.type)
+        assertEquals("https://cdn/reel.mp4", item.url)
+        assertEquals("https://cdn/capa.jpg", item.thumbnailUrl)
+        assertTrue(post.isComplete)
+        assertNull(MediaParser.parsePostPage(html, "NAOEXISTE00"))
+    }
 }

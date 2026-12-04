@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.7.0] - 2026-12-04
+
+### Corrigido
+- Reels **públicos** com música protegida apareciam como "perfil privado". A incorporação desses Reels vem marcada como `copyright_blocked` e não traz o vídeo, e a consulta GraphQL anônima passou a responder 403. Agora o app lê a **página pública do post** (`/p/{código}/`), que traz o post completo (`xig_polaris_media`) com o vídeo, como um visitante sem login vê.
+- Quando o post existe mas nenhuma fonte traz o vídeo, o erro é "Formato inesperado", não mais "perfil privado".
+
+### Removido
+- **Login do Instagram** (WebView e importação do `sessionid`). O Instagram bloqueia login em navegadores embutidos em apps, então o recurso não funcionava. O app agora baixa só conteúdo público, sem conta. Na primeira abertura, os cookies do Instagram que tenham ficado da versão antiga são apagados (o WhatsApp Web usa outro perfil de WebView e não é afetado).
+
 ## [1.6.0] - 2026-12-04
 
 ### Adicionado
@@ -163,6 +172,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.7.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.7.0
 [1.6.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.6.0
 [1.5.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.4.0

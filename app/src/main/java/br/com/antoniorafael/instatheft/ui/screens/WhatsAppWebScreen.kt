@@ -400,11 +400,11 @@ private fun WhatsAppDiagnosticsDialog(
             Row {
                 TextButton(onClick = {
                     scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Instatheft", report()))) }
-                }) { Text(stringResource(R.string.login_debug_copy)) }
+                }) { Text(stringResource(R.string.diagnostics_copy)) }
                 TextButton(onClick = {
                     val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report())
                     context.startActivity(Intent.createChooser(share, null))
-                }) { Text(stringResource(R.string.login_debug_share)) }
+                }) { Text(stringResource(R.string.diagnostics_share)) }
             }
         },
     )

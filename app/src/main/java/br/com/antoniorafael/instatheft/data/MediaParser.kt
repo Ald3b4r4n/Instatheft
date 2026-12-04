@@ -48,6 +48,28 @@ object MediaParser {
         return parseEmbedTags(html, shortcode)
     }
 
+    /**
+     * HTML da página pública do post (`/p/{code}/`), como um visitante sem login a recebe.
+     * O post vem num dos blocos `<script type="application/json">` (`xig_polaris_media`), no
+     * formato da API v1, inclusive com `video_versions` quando a incorporação não traz o vídeo.
+     */
+    fun parsePostPage(html: String, shortcode: String): InstagramPost? {
+        var from = 0
+        while (true) {
+            val tag = html.indexOf("<script type=\"application/json\"", from).takeIf { it >= 0 } ?: return null
+            val open = html.indexOf('>', tag).takeIf { it >= 0 } ?: return null
+            val close = html.indexOf("</script>", open).takeIf { it >= 0 } ?: return null
+            from = close
+            val block = html.substring(open + 1, close)
+            if (!block.contains("\"$shortcode\"")) continue
+            if (!block.contains("video_versions") && !block.contains("image_versions2") && !block.contains("display_url")) continue
+            val root = runCatching { json.parseToJsonElement(block) }.getOrNull() ?: continue
+            val node = findMediaNode(root) { it.str("code") == shortcode || it.str("shortcode") == shortcode } ?: continue
+            val post = if (looksLikeV1Item(node)) fromV1Item(node, shortcode) else fromGraphMedia(node, shortcode)
+            if (post != null) return post
+        }
+    }
+
     // ---------------------------------------------------------------- busca genérica
 
     private fun fromAnyElement(root: JsonElement, shortcode: String): InstagramPost? {
@@ -60,7 +82,7 @@ object MediaParser {
     }
 
     /** Busca em largura pelo primeiro objeto que se parece com uma mídia do Instagram. */
-    internal fun findMediaNode(root: JsonElement): JsonObject? {
+    internal fun findMediaNode(root: JsonElement, accept: (JsonObject) -> Boolean = { true }): JsonObject? {
         val queue = ArrayDeque<JsonElement>()
         queue.add(root)
         var visited = 0
@@ -68,7 +90,7 @@ object MediaParser {
             visited++
             when (val el = queue.removeFirst()) {
                 is JsonObject -> {
-                    if (looksLikeGraphMedia(el) || looksLikeV1Item(el)) return el
+                    if ((looksLikeGraphMedia(el) || looksLikeV1Item(el)) && accept(el)) return el
                     el.values.forEach { queue.add(it) }
                 }
                 is JsonArray -> el.forEach { queue.add(it) }

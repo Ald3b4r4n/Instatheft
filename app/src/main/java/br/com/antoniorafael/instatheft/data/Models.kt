@@ -70,14 +70,8 @@ class ExtractionException(val reason: Reason, message: String? = null, cause: Th
     enum class Reason {
         INVALID_LINK, STORY_UNSUPPORTED, NOT_FOUND, RATE_LIMITED, NETWORK, PARSE,
 
-        /** Sem login: o post é privado (ou o Instagram não liberou sem sessão). */
+        /** O post é privado (ou o Instagram não o mostra para visitantes). */
         PRIVATE,
-
-        /** Com login: a conta conectada não tem acesso (não segue o perfil). */
-        NO_ACCESS,
-
-        /** Com login: os cookies da sessão não valem mais. */
-        SESSION_EXPIRED,
 
         /** TikTok: vídeo privado ou só para amigos. */
         TIKTOK_PRIVATE,

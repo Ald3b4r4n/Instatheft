@@ -35,11 +35,9 @@ class AppPreferences(private val context: Context) {
     private val themeKey = stringPreferencesKey("theme_mode")
     private val igUsernameKey = stringPreferencesKey("ig_username")
 
-    /** Nome de usuário da conta conectada (só para exibição). */
-    val instagramUsername: Flow<String?> = context.dataStore.data.map { it[igUsernameKey] }
-
-    suspend fun setInstagramUsername(username: String?) {
-        context.dataStore.edit { if (username == null) it.remove(igUsernameKey) else it[igUsernameKey] = username }
+    /** Apaga o nome da conta do Instagram guardado pelo login antigo (removido na 1.7.0). */
+    suspend fun clearLegacyInstagramUsername() {
+        context.dataStore.edit { it.remove(igUsernameKey) }
     }
 
     val history: Flow<List<HistoryEntry>> = context.dataStore.data.map { prefs ->

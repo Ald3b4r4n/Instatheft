@@ -3,7 +3,6 @@ package br.com.antoniorafael.instatheft
 import android.app.Application
 import br.com.antoniorafael.instatheft.data.AppPreferences
 import br.com.antoniorafael.instatheft.data.InstagramExtractor
-import br.com.antoniorafael.instatheft.data.InstagramSession
 import br.com.antoniorafael.instatheft.data.MediaDownloader
 import br.com.antoniorafael.instatheft.data.UpdateChecker
 import coil3.ImageLoader
@@ -32,7 +31,6 @@ class InstatheftApp : Application(), SingletonImageLoader.Factory {
     val x by lazy { br.com.antoniorafael.instatheft.data.XExtractor(httpClient) }
     val downloader by lazy { MediaDownloader(this) }
     val preferences by lazy { AppPreferences(this) }
-    val session by lazy { InstagramSession(this) }
     val updateChecker by lazy { UpdateChecker(httpClient, BuildConfig.GITHUB_REPO) }
     val updateInstaller by lazy { br.com.antoniorafael.instatheft.data.UpdateInstaller(this, httpClient) }
 

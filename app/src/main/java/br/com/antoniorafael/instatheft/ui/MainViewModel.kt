@@ -15,10 +15,8 @@ import br.com.antoniorafael.instatheft.data.InstagramUrl
 import br.com.antoniorafael.instatheft.data.MediaItem
 import br.com.antoniorafael.instatheft.data.ReleaseInfo
 import br.com.antoniorafael.instatheft.data.SemVer
-import br.com.antoniorafael.instatheft.data.SessionState
 import br.com.antoniorafael.instatheft.data.TikTokUrl
 import br.com.antoniorafael.instatheft.data.XUrl
-import kotlinx.coroutines.flow.first
 import br.com.antoniorafael.instatheft.data.ThemeMode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -78,112 +76,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val themeMode: StateFlow<ThemeMode> = app.preferences.themeMode
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.SYSTEM)
 
-    val session: StateFlow<SessionState> = app.session.state
-    val sessionUserAgent: String get() = app.session.userAgent
-
-    private val _showLogin = MutableStateFlow(false)
-    val showLogin: StateFlow<Boolean> = _showLogin.asStateFlow()
-
     private var fetchJob: Job? = null
     private var pollJob: Job? = null
     private val activeDownloads = mutableMapOf<Long, String>() // downloadId -> url
 
     init {
+        // Limpa o que tiver sobrado do login antigo do Instagram (removido na 1.7.0).
         viewModelScope.launch {
-            app.session.refresh(app.preferences.instagramUsername.first())
+            br.com.antoniorafael.instatheft.data.LegacySession.clearOnce(app)
+            app.preferences.clearLegacyInstagramUsername()
         }
         // Verificação silenciosa: só mostra algo se houver versão nova.
         checkForUpdates(silent = true)
-    }
-
-    // ------------------------------------------------------------------ conta do Instagram
-
-    fun openLogin() {
-        viewModelScope.launch {
-            // Sessão expirada: limpa os cookies velhos para o Instagram mostrar a tela de login.
-            if (_home.value.error == ExtractionException.Reason.SESSION_EXPIRED) app.session.logout()
-            _showLogin.value = true
-        }
-    }
-
-    fun closeLogin() {
-        _showLogin.value = false
-    }
-
-    /** Chamado pela WebView a cada página: fecha o login assim que a sessão existir. */
-    fun onLoginPageLoaded() {
-        app.session.refresh()
-        val state = app.session.state.value as? SessionState.LoggedIn ?: return
-        if (!_showLogin.value) return
-        app.session.flush()
-        _showLogin.value = false
-        _messages.tryEmit(UiMessage(R.string.msg_logged_in))
-        viewModelScope.launch {
-            val username = app.session.credentials()?.let { app.extractor.fetchUsername(it) }
-            if (username != null) {
-                app.session.setUsername(username)
-                app.preferences.setInstagramUsername(username)
-            }
-        }
-        // Volta para o post que pediu login.
-        if (state.userId.isNotEmpty()) retryAfterLogin()
-    }
-
-    /** Diagnóstico da tela de login: só indica se cada cookie existe, nunca o valor. */
-    fun loginCookieFlags(): Map<String, Boolean> = app.session.cookieFlags()
-
-    // ------------------------------------------------------------------ importar sessão
-
-    data class ImportUiState(val visible: Boolean = false, val busy: Boolean = false, val error: UiMessage? = null)
-
-    private val _import = MutableStateFlow(ImportUiState())
-    val importState: StateFlow<ImportUiState> = _import.asStateFlow()
-
-    fun openImport() {
-        _showLogin.value = false
-        _import.value = ImportUiState(visible = true)
-    }
-
-    fun closeImport() {
-        _import.value = ImportUiState()
-    }
-
-    fun importSession(input: String) {
-        if (_import.value.busy) return
-        viewModelScope.launch {
-            _import.update { it.copy(busy = true, error = null) }
-            when (val result = app.session.importSession(input, app.httpClient)) {
-                is br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.Success -> {
-                    app.preferences.setInstagramUsername(result.username)
-                    _import.value = ImportUiState()
-                    _messages.tryEmit(UiMessage(R.string.msg_logged_in))
-                    retryAfterLogin()
-                }
-                br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.InvalidFormat ->
-                    _import.update { it.copy(busy = false, error = UiMessage(R.string.import_err_format)) }
-                br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.Rejected ->
-                    _import.update { it.copy(busy = false, error = UiMessage(R.string.import_err_rejected)) }
-                is br.com.antoniorafael.instatheft.data.InstagramSession.ImportResult.Failed ->
-                    _import.update { it.copy(busy = false, error = UiMessage(R.string.import_err_failed, result.detail)) }
-            }
-        }
-    }
-
-    /** Refaz a busca que pediu login, se houver. */
-    private fun retryAfterLogin() {
-        val error = _home.value.error
-        if (_home.value.input.isNotBlank() &&
-            (error == ExtractionException.Reason.PRIVATE || error == ExtractionException.Reason.SESSION_EXPIRED)
-        ) {
-            _tab.value = AppTab.HOME
-            fetch()
-        }
-    }
-
-    fun logout() = viewModelScope.launch {
-        app.session.logout()
-        app.preferences.setInstagramUsername(null)
-        _messages.tryEmit(UiMessage(R.string.msg_logged_out))
     }
 
     // ------------------------------------------------------------------ navegação
@@ -235,11 +139,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         fetchJob = viewModelScope.launch {
             _home.update { it.copy(loading = true, error = null, errorDetail = null, post = null) }
             try {
-                val credentials = app.session.credentials()
                 val post = if (parsed is InstagramUrl.Parsed.Profile) {
-                    app.extractor.fetchProfile(parsed.username, credentials)
+                    app.extractor.fetchProfile(parsed.username)
                 } else {
-                    app.extractor.fetch(requireNotNull(shortcode), credentials)
+                    app.extractor.fetch(requireNotNull(shortcode))
                 }
                 _home.update { it.copy(loading = false, post = post) }
                 app.preferences.addToHistory(post)

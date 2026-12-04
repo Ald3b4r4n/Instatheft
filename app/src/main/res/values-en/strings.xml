@@ -75,11 +75,7 @@
     <string name="err_notfound_title">Post not found</string>
     <string name="err_notfound_body">The post or profile may have been deleted, or the link is incomplete.</string>
     <string name="err_private_title">Content unavailable</string>
-    <string name="err_private_body">This post seems to belong to a private profile. If you follow that profile, sign in with your Instagram account to download it.</string>
-    <string name="err_noaccess_title">No access to this post</string>
-    <string name="err_noaccess_body">Your connected account cannot see this post. For private profiles you need to follow them and have your request accepted.</string>
-    <string name="err_session_title">Session expired</string>
-    <string name="err_session_body">Your Instagram session is no longer valid. Sign in again to keep downloading from private profiles.</string>
+    <string name="err_private_body">This post is from a private profile or Instagram does not show it to visitors. Instatheft only downloads public content.</string>
     <string name="err_ratelimit_title">Too many attempts</string>
     <string name="err_ratelimit_body">The social network is temporarily limiting requests. Wait a few minutes and try again.</string>
     <string name="err_network_title">No connection</string>
@@ -121,6 +117,8 @@
     <string name="action_download">Download</string>
     <string name="action_open_instagram">Open in Instagram</string>
     <string name="action_open_tiktok">Open in TikTok</string>
+    <string name="diagnostics_copy">Copy</string>
+    <string name="diagnostics_share">Send</string>
     <string name="action_open_x">Open in X</string>
     <string name="action_copy_caption">Caption</string>
     <string name="action_close">Close</string>
@@ -130,41 +128,7 @@
     <string name="msg_download_failed">Could not start the download.</string>
     <string name="msg_downloads_started">%d downloads started</string>
     <string name="msg_saved_to_gallery">Saved to your gallery (Instatheft folder)</string>
-    <string name="msg_logged_in">Instagram account connected</string>
-    <string name="msg_logged_out">You signed out of Instagram</string>
 
-    <string name="login_title">Sign in to Instagram</string>
-    <string name="login_banner">You are on Instagram\'s official site. Instatheft never sees or stores your password, only the session.</string>
-    <string name="login_autofill_hint">Tap the username field: your phone\'s password manager suggests your saved Instagram account.</string>
-    <string name="login_autofill_off">To fill it in automatically, turn on a password manager in Settings → Passwords &amp; accounts → Autofill.</string>
-    <string name="login_import_link">Advanced: import a session from a computer</string>
-    <string name="login_diag">Page: %1$s\nCookies: %2$s</string>
-    <string name="login_diag_blocked">Blocked link: %s</string>
-    <string name="login_debug_on">Debug</string>
-    <string name="login_debug_off">Close debug</string>
-    <string name="login_debug_title">Log (no password or cookie values)</string>
-    <string name="login_debug_copy">Copy</string>
-    <string name="login_debug_share">Send</string>
-    <string name="account_import">Advanced: import a session from a computer</string>
-    <string name="import_title">Import session</string>
-    <string name="import_intro">If signing in here never finishes, use the session from a browser where you are already signed in to Instagram.</string>
-    <string name="import_step1">On a computer, sign in at instagram.com in Chrome, Edge or Firefox, with the account that follows the private profile.</string>
-    <string name="import_step2">Press F12 → Application tab (Chrome/Edge) or Storage (Firefox) → Cookies → https://www.instagram.com.</string>
-    <string name="import_step3" formatted="false">Copy the value of sessionid (starts with digits and %3A), send it to your phone and paste it below.</string>
-    <string name="import_warning">This code works like your password while the session is open: never share it. It stays on this device only and is used only to talk to Instagram. "Sign out" deletes it; signing out of Instagram in the browser also invalidates it.</string>
-    <string name="import_connect">Validate and connect</string>
-    <string name="import_footer">The app checks the session with Instagram before saving it.</string>
-    <string name="import_err_format" formatted="false">That doesn\'t look like a sessionid. Copy only the value of the sessionid cookie (e.g. 1234567890%3AAbC…).</string>
-    <string name="import_err_rejected">Instagram rejected this session (expired or signed out). Sign in again in the browser and copy the new sessionid.</string>
-    <string name="import_err_failed">Couldn\'t validate right now (%s). Check your connection and try again.</string>
-    <string name="account_title">Instagram account</string>
-    <string name="account_login">Sign in with Instagram</string>
-    <string name="account_logged_in">Connected</string>
-    <string name="account_logged_in_as">Connected as @%s</string>
-    <string name="account_logged_in_body">Posts from private profiles you follow can now be downloaded. Public posts still don\'t use your account.</string>
-    <string name="account_logged_out_body">Optional. Sign in to download posts from private profiles you follow. You sign in on Instagram\'s own site.</string>
-    <string name="account_logout">Sign out</string>
-    <string name="account_risk">Use in moderation: many searches in a row can make Instagram limit the account. Private content is for personal use only.</string>
 
     <string name="history_title">History</string>
     <string name="history_subtitle">Your latest links, stored only on this device.</string>
@@ -175,7 +139,7 @@
     <string name="history_empty_body">Posts you search for show up here so you can download them again later.</string>
 
     <string name="about_version">version %1$s · build %2$d</string>
-    <string name="about_app_description">A free and open-source Instagram media downloader. Everything runs on your device: no middleman server and no data collection. Login is optional, only for private profiles you follow.</string>
+    <string name="about_app_description">A free and open-source media downloader for Instagram, TikTok and X. Everything runs on your device: no middleman server, no login and no data collection.</string>
     <string name="about_source_code">Source code</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking…</string>
@@ -185,7 +149,7 @@
     <string name="update_downloading">Downloading the update… %1$d%%</string>
     <string name="update_downloading_unknown">Downloading the update…</string>
     <string name="update_cancel">Cancel</string>
-    <string name="update_ready">Confirm the installation on the Android screen. Your history and signed-in account are kept.</string>
+    <string name="update_ready">Confirm the installation on the Android screen. Your history is kept.</string>
     <string name="update_install_now">Install now</string>
     <string name="update_permission_text">To install, allow Instatheft to install apps. You only need to do this once.</string>
     <string name="update_permission_button">Allow installation</string>
@@ -218,8 +182,13 @@
     <string name="about_all_releases">See all versions</string>
 
     <string name="about_legal_title">Responsible use</string>
-    <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram or Meta. Only download for personal use and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: do not pass it on or repost it without permission.</string>
+    <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
+
+    <string-array name="changelog_1_7_0">
+        <item>Fixed: public Reels with protected music showed up as a private profile. The app now reads the video from the public post page when the embed does not include it.</item>
+        <item>Instagram login was removed: Instagram blocks sign-ins inside apps, so it did not work. Any leftover cookies are deleted.</item>
+    </string-array>
 
     <string-array name="changelog_1_6_0">
         <item>X (formerly Twitter): download videos, GIFs and photos from public posts in the best available quality. Paste the link (x.com or twitter.com) or use Share → Instatheft in X.</item>
