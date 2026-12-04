@@ -33,6 +33,13 @@ class InstatheftApp : Application(), SingletonImageLoader.Factory {
     val preferences by lazy { AppPreferences(this) }
     val session by lazy { InstagramSession(this) }
     val updateChecker by lazy { UpdateChecker(httpClient, BuildConfig.GITHUB_REPO) }
+    val updateInstaller by lazy { br.com.antoniorafael.instatheft.data.UpdateInstaller(this, httpClient) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // APKs de atualização já instalados (ou abandonados) não precisam ficar no cache.
+        updateInstaller.cleanup()
+    }
     val statuses by lazy { WhatsAppStatuses(this) }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

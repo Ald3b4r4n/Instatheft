@@ -3,6 +3,16 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.5.0] - 2026-12-04
+
+### Adicionado
+- **Atualização pelo próprio app**, como no Stive Stickers. Em **Sobre**, quando houver versão nova, **Baixar e instalar** faz o seguinte:
+  - baixa o APK da release do GitHub, mostrando o progresso;
+  - confere o SHA-256 publicado (`.apk.sha256`), o pacote, se a versão é mais nova e se a assinatura é a mesma do app instalado;
+  - abre o instalador do Android.
+- Na primeira vez, o app leva à permissão **Instalar apps desconhecidos** e continua sozinho ao voltar. O Android sempre pede a confirmação final.
+- APKs de atualização ficam no cache do app e são apagados na próxima abertura.
+
 ## [1.4.0] - 2026-12-04
 
 ### Adicionado
@@ -144,6 +154,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.5.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.4.0
 [1.3.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.6
 [1.3.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.5

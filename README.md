@@ -28,6 +28,7 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft
 ### ✨ Recursos
 
 - 📸 Fotos, 🎬 vídeos, 🎞️ Reels, 📺 IGTV e 🗂️ carrosséis (todos os itens de uma vez ou um por um)
+- 🔄 **Atualização pelo próprio app**: em Sobre, *Baixar e instalar* baixa a nova versão do GitHub, confere SHA-256 e assinatura e abre o instalador
 - 🎵 **TikTok**: vídeos públicos, postagens de fotos e o áudio (MP3). Cole o link ou use *Compartilhar → Instatheft* no TikTok, inclusive links curtos `vm.tiktok.com`
 - 👤 **Foto de perfil** em alta resolução: cole o link do perfil ou o `@usuario` (funciona até com perfis privados)
 - 🟢 **Status do WhatsApp e WhatsApp Business**: salve na galeria as fotos e vídeos de status que você já viu (aba Status)
@@ -171,6 +172,7 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/re
 ### ✨ Features
 
 - 📸 Photos, 🎬 videos, 🎞️ Reels, 📺 IGTV and 🗂️ carousels (all items at once or one by one)
+- 🔄 **In-app updates**: in About, *Download and install* fetches the new version from GitHub, checks SHA-256 and signature and opens the installer
 - 🎵 **TikTok**: public videos, photo posts and the audio (MP3). Paste the link or use *Share → Instatheft* in TikTok, short `vm.tiktok.com` links included
 - 👤 **Profile pictures** in high resolution: paste the profile link or the `@username` (works even with private profiles)
 - 🟢 **WhatsApp and WhatsApp Business statuses**: save photos and videos from statuses you have already viewed to your gallery (Status tab)

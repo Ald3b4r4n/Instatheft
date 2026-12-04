@@ -23,13 +23,22 @@ data class SemVer(val major: Int, val minor: Int, val patch: Int) : Comparable<S
     }
 }
 
-data class ReleaseInfo(val version: SemVer, val tag: String, val pageUrl: String, val apkUrl: String?, val notes: String?)
+data class ReleaseInfo(
+    val version: SemVer,
+    val tag: String,
+    val pageUrl: String,
+    val apkUrl: String?,
+    val notes: String?,
+    /** Arquivo `.sha256` publicado junto com o APK (formato "hash  nome"). */
+    val sha256Url: String? = null,
+    val apkSize: Long = 0,
+)
 
 /** Consulta a última release pública no GitHub para avisar sobre novas versões. */
 class UpdateChecker(private val client: OkHttpClient, private val repo: String) {
 
     @Serializable
-    private data class GhAsset(val name: String, @SerialName("browser_download_url") val url: String)
+    private data class GhAsset(val name: String, @SerialName("browser_download_url") val url: String, val size: Long = 0)
 
     @Serializable
     private data class GhRelease(
@@ -53,12 +62,15 @@ class UpdateChecker(private val client: OkHttpClient, private val repo: String) 
             if (!res.isSuccessful) return@withContext null
             val release = json.decodeFromString<GhRelease>(res.body?.string().orEmpty())
             val version = SemVer.parse(release.tag) ?: return@withContext null
+            val apk = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
             ReleaseInfo(
                 version = version,
                 tag = release.tag,
                 pageUrl = release.htmlUrl,
-                apkUrl = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }?.url,
+                apkUrl = apk?.url,
                 notes = release.body,
+                sha256Url = apk?.let { a -> release.assets.firstOrNull { it.name.equals("${a.name}.sha256", ignoreCase = true) }?.url },
+                apkSize = apk?.size ?: 0,
             )
         }
     }

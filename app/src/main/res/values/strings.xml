@@ -186,8 +186,25 @@
     <string name="update_checking">Verificando…</string>
     <string name="update_up_to_date">Você está na versão mais recente</string>
     <string name="update_failed">Falha ao verificar. Tentar de novo</string>
+    <string name="update_install">Baixar e instalar</string>
+    <string name="update_downloading">Baixando a atualização… %1$d%%</string>
+    <string name="update_downloading_unknown">Baixando a atualização…</string>
+    <string name="update_cancel">Cancelar</string>
+    <string name="update_ready">Confirme a instalação na tela do Android. Seu histórico e a conta conectada são mantidos.</string>
+    <string name="update_install_now">Instalar agora</string>
+    <string name="update_permission_text">Para instalar, permita que o Instatheft instale apps. Isso só é pedido uma vez.</string>
+    <string name="update_permission_button">Permitir instalação</string>
+    <string name="update_fail_network">Não foi possível baixar a atualização. Verifique a conexão e tente de novo.</string>
+    <string name="update_fail_checksum">O arquivo baixado veio corrompido (o SHA-256 não confere) e foi descartado.</string>
+    <string name="update_fail_package">O arquivo baixado não é uma atualização válida do Instatheft.</string>
+    <string name="update_fail_signature">A atualização não tem a mesma assinatura do app instalado e foi descartada.</string>
+    <string name="update_fail_not_newer">Você já está com esta versão ou uma mais nova.</string>
+    <string name="update_retry">Tentar de novo</string>
+    <string name="update_open_github">Ver no GitHub</string>
+    <string name="update_size">%1$s MB</string>
+    <string name="update_verified">Arquivo conferido (SHA-256 e assinatura)</string>
     <string name="update_available">Versão %s disponível</string>
-    <string name="update_available_body">Baixe o novo APK nas releases do GitHub.</string>
+    <string name="update_available_body">Baixe e instale sem sair do app</string>
 
     <string name="about_dev_title">Desenvolvedor</string>
     <string name="about_dev_role">Desenvolvedor Full Stack</string>
@@ -208,6 +225,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_5_0">
+        <item>Atualização pelo próprio app: em Sobre, toque em Baixar e instalar quando houver versão nova. O Instatheft baixa o APK do GitHub, confere o SHA-256 e a assinatura e abre o instalador do Android.</item>
+        <item>Na primeira vez, o Android pede para permitir que o Instatheft instale apps.</item>
+    </string-array>
 
     <string-array name="changelog_1_4_0">
         <item>TikTok: baixe vídeos públicos, postagens de fotos e o áudio (MP3). Cole o link ou use Compartilhar → Instatheft no TikTok. Links curtos vm.tiktok.com também funcionam.</item>

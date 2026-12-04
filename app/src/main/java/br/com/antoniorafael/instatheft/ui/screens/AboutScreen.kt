@@ -131,9 +131,7 @@ private fun AppCard(update: UpdateUiState, onCheck: () -> Unit) {
                 Spacer(Modifier.height(18.dp))
 
                 when (update) {
-                    is UpdateUiState.Available -> UpdateBanner(update) {
-                        uri.openUri(update.release.apkUrl ?: update.release.pageUrl)
-                    }
+                    is UpdateUiState.Available -> UpdatePanel(update.release)
                     else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         FilledTonalButton(onClick = onCheck, enabled = update != UpdateUiState.Checking) {
                             if (update == UpdateUiState.Checking) {
@@ -160,29 +158,6 @@ private fun AppCard(update: UpdateUiState, onCheck: () -> Unit) {
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun UpdateBanner(update: UpdateUiState.Available, onDownload: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.large, color = Color.White, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.NewReleases, contentDescription = null, tint = Brand.Pink)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.update_available, update.release.version.toString()),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = Brand.Ink,
-                )
-                Text(stringResource(R.string.update_available_body), style = MaterialTheme.typography.bodySmall, color = Brand.Ink.copy(alpha = 0.7f))
-            }
-            FilledTonalButton(onClick = onDownload) {
-                Icon(Icons.Rounded.SystemUpdate, contentDescription = null, Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.action_download))
             }
         }
     }
