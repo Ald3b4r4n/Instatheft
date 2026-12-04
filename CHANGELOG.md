@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.9.1] - 2026-12-04
+
+### Alterado
+- O navegador abre o Instagram aproveitando a sessão existente. Ao entrar, o app preserva a publicação escolhida como destino.
+
+### Adicionado
+- As opções do navegador permitem tentar o login na versão para computador e verificar a sessão na página de edição do perfil.
+- O diagnóstico do login registra categorias de navegação, bloqueios e respostas HTTP sem incluir credenciais, cookies, códigos ou endereços completos.
+
 ## [1.9.0] - 2026-12-04
 
 ### Adicionado

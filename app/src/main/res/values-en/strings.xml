@@ -77,7 +77,15 @@
     <string name="err_private_title">Content unavailable</string>
     <string name="err_private_body">Instagram hides this post from visitors. If your account can already see it, open Instagram in Instatheft.</string>
     <string name="instagram_browser_title">Instagram in Instatheft</string>
-    <string name="instagram_browser_sign_in">Sign in</string>
+    <string name="instagram_browser_sign_in">Open sign-in</string>
+    <string name="instagram_browser_options">Browser options</string>
+    <string name="instagram_browser_desktop">Try the desktop site</string>
+    <string name="instagram_browser_mobile">Return to the mobile site</string>
+    <string name="instagram_browser_check_session">Check session</string>
+    <string name="instagram_browser_diagnostic_title">Sign-in diagnostics</string>
+    <string name="instagram_browser_diagnostic_help">Start diagnostics and try to sign in. If you are sent back to sign-in, open this panel and copy the report. It records steps and HTTP results without saving passwords, cookies, codes, or full addresses.</string>
+    <string name="instagram_browser_diagnostic_start">Start diagnostics</string>
+    <string name="instagram_browser_diagnostic_copied">Report copied</string>
     <string name="instagram_browser_open_post">Open post</string>
     <string name="instagram_browser_reload">Reload post</string>
     <string name="instagram_browser_import">Import media</string>
@@ -197,6 +205,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_9_1">
+        <item>Sign-in preserves the requested post. Browser options include desktop mode, a session check, and a copyable diagnostics report.</item>
+    </string-array>
     <string-array name="changelog_1_9_0">
         <item>Instagram in Instatheft: sign in on the Instagram website and import media from a post in the built-in browser.</item>
     </string-array>

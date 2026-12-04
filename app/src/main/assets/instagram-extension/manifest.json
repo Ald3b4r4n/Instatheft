@@ -1,9 +1,13 @@
 {
   "manifest_version": 2,
   "name": "Instatheft Instagram",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "browser_specific_settings": { "gecko": { "id": "instagram@instatheft.local" } },
-  "permissions": ["geckoViewAddons", "nativeMessaging", "nativeMessagingFromContent"],
+  "permissions": [
+    "geckoViewAddons", "nativeMessaging", "nativeMessagingFromContent", "webRequest",
+    "https://*.instagram.com/*", "https://*.facebook.com/*", "https://*.meta.com/*"
+  ],
+  "background": { "scripts": ["diagnostics.js"] },
   "content_scripts": [
     {
       "matches": ["https://www.instagram.com/*", "https://instagram.com/*", "https://m.instagram.com/*"],

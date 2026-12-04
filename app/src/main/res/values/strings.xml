@@ -81,7 +81,15 @@
     <string name="err_private_title">Conteúdo indisponível</string>
     <string name="err_private_body">O Instagram esconde esta publicação de visitantes. Se sua conta já consegue vê-la, abra o Instagram pelo Instatheft.</string>
     <string name="instagram_browser_title">Instagram no Instatheft</string>
-    <string name="instagram_browser_sign_in">Entrar</string>
+    <string name="instagram_browser_sign_in">Abrir login</string>
+    <string name="instagram_browser_options">Opções do navegador</string>
+    <string name="instagram_browser_desktop">Tentar na versão para computador</string>
+    <string name="instagram_browser_mobile">Voltar à versão móvel</string>
+    <string name="instagram_browser_check_session">Verificar sessão</string>
+    <string name="instagram_browser_diagnostic_title">Diagnóstico do login</string>
+    <string name="instagram_browser_diagnostic_help">Inicie o diagnóstico e tente entrar. Se voltar ao login, abra este painel e copie o relatório. Ele registra etapas e respostas HTTP sem guardar senhas, cookies, códigos ou endereços completos.</string>
+    <string name="instagram_browser_diagnostic_start">Iniciar diagnóstico</string>
+    <string name="instagram_browser_diagnostic_copied">Relatório copiado</string>
     <string name="instagram_browser_open_post">Abrir publicação</string>
     <string name="instagram_browser_reload">Recarregar publicação</string>
     <string name="instagram_browser_import">Importar mídias</string>
@@ -206,6 +214,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_9_1">
+        <item>O login preserva o destino da publicação. As opções do navegador incluem versão para computador, verificação da sessão e diagnóstico copiável.</item>
+    </string-array>
     <string-array name="changelog_1_9_0">
         <item>Instagram no Instatheft: faça login pelo site do Instagram e importe as mídias de uma publicação aberta pelo navegador interno.</item>
     </string-array>
