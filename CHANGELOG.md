@@ -3,6 +3,11 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.8.0] - 2026-12-04
+
+### Adicionado
+- **Instagram pelo Chrome** importa fotos e vídeos disponibilizados como arquivos pela publicação aberta, inclusive de perfis privados que aceitaram a sua conta como seguidora. O favorito roda na aba já autenticada e envia apenas endereços de mídia ao app.
+
 ## [1.7.0] - 2026-12-04
 
 ### Corrigido

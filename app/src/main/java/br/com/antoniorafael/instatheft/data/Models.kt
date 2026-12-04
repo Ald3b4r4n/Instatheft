@@ -72,6 +72,7 @@ class ExtractionException(val reason: Reason, message: String? = null, cause: Th
 
         /** O post é privado (ou o Instagram não o mostra para visitantes). */
         PRIVATE,
+        INSTAGRAM_BROWSER_IMPORT,
 
         /** TikTok: vídeo privado ou só para amigos. */
         TIKTOK_PRIVATE,

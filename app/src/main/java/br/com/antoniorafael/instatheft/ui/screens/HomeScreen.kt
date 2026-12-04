@@ -72,6 +72,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,6 +99,7 @@ import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.data.DownloadState
 import br.com.antoniorafael.instatheft.data.ExtractionException.Reason
 import br.com.antoniorafael.instatheft.data.InstagramPost
+import br.com.antoniorafael.instatheft.data.InstagramUrl
 import br.com.antoniorafael.instatheft.data.MediaItem
 import br.com.antoniorafael.instatheft.ui.MainViewModel
 import br.com.antoniorafael.instatheft.ui.theme.Brand
@@ -105,12 +107,16 @@ import br.com.antoniorafael.instatheft.ui.theme.BrandMark
 import br.com.antoniorafael.instatheft.ui.theme.GradientButton
 import br.com.antoniorafael.instatheft.ui.theme.GradientText
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(viewModel: MainViewModel) {
     val state by viewModel.home.collectAsStateWithLifecycle()
-    var preview by remember { mutableStateOf<MediaItem?>(null) }
+    var preview by remember(state.post) { mutableStateOf<MediaItem?>(null) }
+    var showInstagramBrowser by rememberSaveable { mutableStateOf(false) }
+    val instagramPost = InstagramUrl.parse(state.input) as? InstagramUrl.Parsed.Post
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 168.dp),
@@ -129,6 +135,15 @@ fun HomeScreen(viewModel: MainViewModel) {
                 onClear = viewModel::clear,
             )
         }
+        if (state.input.isBlank() || instagramPost != null || state.error == Reason.INSTAGRAM_BROWSER_IMPORT) {
+            fullLine("instagram-browser") {
+                OutlinedButton(onClick = { showInstagramBrowser = true }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.instagram_browser_title))
+                }
+            }
+        }
 
         when {
             state.loading -> loadingSkeleton()
@@ -142,7 +157,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             state.post != null -> {
                 val post = state.post!!
                 fullLine("post-header") {
-                    PostHeader(post, state.downloads, onDownloadAll = viewModel::downloadAll)
+                    PostHeader(post, state.downloads, state.fromInstagramBrowser, onDownloadAll = viewModel::downloadAll)
                 }
                 itemsIndexed(post.items, key = { i, item -> "media-$i-${item.thumbnailUrl.hashCode()}" }) { index, item ->
                     MediaCard(
@@ -150,6 +165,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                         index = index,
                         total = post.items.size,
                         state = state.downloads[item.url] ?: DownloadState.Idle,
+                        fromInstagramBrowser = state.fromInstagramBrowser,
                         onDownload = { viewModel.download(item) },
                         onPreview = { preview = item },
                     )
@@ -160,7 +176,8 @@ fun HomeScreen(viewModel: MainViewModel) {
         fullLine("bottom-space") { Spacer(Modifier.height(8.dp)) }
     }
 
-    preview?.let { item -> PreviewDialog(item) { preview = null } }
+    preview?.let { item -> PreviewDialog(item, state.fromInstagramBrowser) { preview = null } }
+    if (showInstagramBrowser) InstagramBrowserDialog(instagramPost) { showInstagramBrowser = false }
 }
 
 private fun LazyGridScope.fullLine(key: String, content: @Composable () -> Unit) {
@@ -343,6 +360,7 @@ private fun ErrorCard(reason: Reason, detail: String?, onRetry: () -> Unit) {
         Reason.STORY_UNSUPPORTED -> R.string.err_story_title to R.string.err_story_body
         Reason.NOT_FOUND -> R.string.err_notfound_title to R.string.err_notfound_body
         Reason.PRIVATE -> R.string.err_private_title to R.string.err_private_body
+        Reason.INSTAGRAM_BROWSER_IMPORT -> R.string.instagram_browser_invalid_title to R.string.instagram_browser_invalid_body
         Reason.RATE_LIMITED -> R.string.err_ratelimit_title to R.string.err_ratelimit_body
         Reason.NETWORK -> R.string.err_network_title to R.string.err_network_body
         Reason.PARSE -> R.string.err_parse_title to R.string.err_parse_body
@@ -406,7 +424,12 @@ private fun Shimmer(modifier: Modifier) {
 // ---------------------------------------------------------------------------- resultado
 
 @Composable
-private fun PostHeader(post: InstagramPost, downloads: Map<String, DownloadState>, onDownloadAll: () -> Unit) {
+private fun PostHeader(
+    post: InstagramPost,
+    downloads: Map<String, DownloadState>,
+    fromInstagramBrowser: Boolean,
+    onDownloadAll: () -> Unit,
+) {
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -440,7 +463,9 @@ private fun PostHeader(post: InstagramPost, downloads: Map<String, DownloadState
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        post.ownerUsername?.let { "@$it" } ?: stringResource(R.string.post_unknown_owner),
+                        post.ownerUsername?.let { "@$it" } ?: stringResource(
+                            if (fromInstagramBrowser) R.string.instagram_browser_imported else R.string.post_unknown_owner,
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
@@ -521,6 +546,7 @@ private fun MediaCard(
     index: Int,
     total: Int,
     state: DownloadState,
+    fromInstagramBrowser: Boolean,
     onDownload: () -> Unit,
     onPreview: () -> Unit,
 ) {
@@ -539,7 +565,7 @@ private fun MediaCard(
                     .clickable(onClick = onPreview),
             ) {
                 AsyncImage(
-                    model = item.thumbnailUrl,
+                    model = mediaPreviewModel(item.thumbnailUrl, fromInstagramBrowser),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
@@ -663,7 +689,7 @@ private fun DownloadAction(state: DownloadState, onDownload: () -> Unit) {
 }
 
 @Composable
-private fun PreviewDialog(item: MediaItem, onDismiss: () -> Unit) {
+private fun PreviewDialog(item: MediaItem, fromInstagramBrowser: Boolean, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             Modifier
@@ -673,7 +699,7 @@ private fun PreviewDialog(item: MediaItem, onDismiss: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             AsyncImage(
-                model = item.thumbnailUrl,
+                model = mediaPreviewModel(item.thumbnailUrl, fromInstagramBrowser),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxWidth(),
@@ -682,5 +708,17 @@ private fun PreviewDialog(item: MediaItem, onDismiss: () -> Unit) {
                 Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close), tint = Color.White)
             }
         }
+    }
+}
+
+@Composable
+private fun mediaPreviewModel(url: String, fromInstagramBrowser: Boolean): Any {
+    if (!fromInstagramBrowser) return url
+    val context = LocalContext.current
+    return remember(context, url) {
+        ImageRequest.Builder(context).data(url)
+            .diskCachePolicy(CachePolicy.DISABLED)
+            .memoryCachePolicy(CachePolicy.DISABLED)
+            .build()
     }
 }

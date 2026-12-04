@@ -84,6 +84,13 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="instatheft" android:host="instagram-media" />
+            </intent-filter>
+
             <!-- "Abrir com" para links do Instagram -->
             <intent-filter android:label="@string/share_target_label">
                 <action android:name="android.intent.action.VIEW" />

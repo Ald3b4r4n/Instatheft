@@ -75,7 +75,18 @@
     <string name="err_notfound_title">Post not found</string>
     <string name="err_notfound_body">The post or profile may have been deleted, or the link is incomplete.</string>
     <string name="err_private_title">Content unavailable</string>
-    <string name="err_private_body">This post is from a private profile or Instagram does not show it to visitors. Instatheft only downloads public content.</string>
+    <string name="err_private_body">Instagram hides this post from visitors. If your account can already see it, use the option to open it in Chrome.</string>
+    <string name="instagram_browser_title">Instagram in Chrome</string>
+    <string name="instagram_browser_intro">Use your own Instagram session in Chrome to download media from posts you can open, including private profiles. Only the file addresses are sent to Instatheft.</string>
+    <string name="instagram_browser_setup">The first time, tap Copy bookmark. In Chrome, bookmark any page and edit the bookmark. Name it Instatheft and replace its entire address with what you copied.</string>
+    <string name="instagram_browser_use">Sign in to Instagram in Chrome and open the post. With it open, type Instatheft in the address bar and tap the result that lists the bookmarks folder. Then tap Open in Instatheft.</string>
+    <string name="instagram_browser_copy">Copy bookmark</string>
+    <string name="instagram_browser_copied">Bookmark copied</string>
+    <string name="instagram_browser_open_chrome">Open in Chrome</string>
+    <string name="instagram_browser_chrome_missing">Chrome must be installed and enabled to use this shortcut.</string>
+    <string name="instagram_browser_imported">Received from Chrome</string>
+    <string name="instagram_browser_invalid_title">Files from Chrome unavailable</string>
+    <string name="instagram_browser_invalid_body">Open the post in Chrome and run the Instatheft bookmark again. If you have an old bookmark, copy the latest shortcut and replace its address.</string>
     <string name="err_ratelimit_title">Too many attempts</string>
     <string name="err_ratelimit_body">The social network is temporarily limiting requests. Wait a few minutes and try again.</string>
     <string name="err_network_title">No connection</string>
@@ -185,6 +196,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_8_0">
+        <item>Instagram in Chrome: import available photos and videos from posts your account can already open.</item>
+    </string-array>
     <string-array name="changelog_1_7_0">
         <item>Fixed: public Reels with protected music showed up as a private profile. The app now reads the video from the public post page when the embed does not include it.</item>
         <item>Instagram login was removed: Instagram blocks sign-ins inside apps, so it did not work. Any leftover cookies are deleted.</item>

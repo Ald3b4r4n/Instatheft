@@ -10,6 +10,7 @@ import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.data.DownloadState
 import br.com.antoniorafael.instatheft.data.ExtractionException
 import br.com.antoniorafael.instatheft.data.HistoryEntry
+import br.com.antoniorafael.instatheft.data.InstagramBrowserImport
 import br.com.antoniorafael.instatheft.data.InstagramPost
 import br.com.antoniorafael.instatheft.data.InstagramUrl
 import br.com.antoniorafael.instatheft.data.MediaItem
@@ -40,6 +41,7 @@ data class HomeUiState(
     val error: ExtractionException.Reason? = null,
     /** Detalhe técnico curto do erro (ex.: "HTTP 403"), útil para relatar problemas. */
     val errorDetail: String? = null,
+    val fromInstagramBrowser: Boolean = false,
     /** Estado de download por URL de mídia. */
     val downloads: Map<String, DownloadState> = emptyMap(),
 )
@@ -110,6 +112,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         fetch()
     }
 
+    fun onInstagramBrowserMedia(payload: String?) {
+        val post = InstagramBrowserImport.parse(payload)
+        _tab.value = AppTab.HOME
+        fetchJob?.cancel()
+        _home.update { state ->
+            HomeUiState(
+                input = post?.permalink.orEmpty(),
+                post = post,
+                error = if (post == null) ExtractionException.Reason.INSTAGRAM_BROWSER_IMPORT else null,
+                fromInstagramBrowser = post != null,
+                downloads = state.downloads,
+            )
+        }
+    }
+
     fun openFromHistory(entry: HistoryEntry) {
         _tab.value = AppTab.HOME
         val link = entry.link
@@ -137,7 +154,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         fetchJob?.cancel()
         fetchJob = viewModelScope.launch {
-            _home.update { it.copy(loading = true, error = null, errorDetail = null, post = null) }
+            _home.update { HomeUiState(input = it.input, loading = true, downloads = it.downloads) }
             try {
                 val post = if (parsed is InstagramUrl.Parsed.Profile) {
                     app.extractor.fetchProfile(parsed.username)
@@ -162,7 +179,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun fetchOther(load: suspend () -> InstagramPost) {
         fetchJob?.cancel()
         fetchJob = viewModelScope.launch {
-            _home.update { it.copy(loading = true, error = null, errorDetail = null, post = null) }
+            _home.update { HomeUiState(input = it.input, loading = true, downloads = it.downloads) }
             try {
                 val post = load()
                 _home.update { it.copy(loading = false, post = post) }

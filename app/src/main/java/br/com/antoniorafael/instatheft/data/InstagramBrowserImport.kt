@@ -1,0 +1,69 @@
+package br.com.antoniorafael.instatheft.data
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+
+/** Contrato entre o favorito do Instagram no Chrome e a prévia no app. */
+internal object InstagramBrowserImport {
+    const val ADDRESS = "instatheft://instagram-media"
+    const val EXTRA_MEDIA = "instagramBrowserMedia"
+
+    private const val MAX_PAYLOAD_LENGTH = 48_000
+    private const val MAX_ITEMS = 20
+    private val codePattern = Regex("[A-Za-z0-9_-]{5,64}")
+    private val kinds = setOf("p", "reel", "reels", "tv")
+    private val imageExtensions = setOf("jpg", "jpeg", "png", "webp", "avif", "heic")
+    private val rangeParameters = setOf("bytestart", "byteend", "range")
+
+    @Serializable
+    private data class Payload(val version: Int, val kind: String, val code: String, val items: List<Reference>)
+
+    @Serializable
+    private data class Reference(val type: String, val url: String, val thumbnail: String? = null)
+
+    fun parse(text: String?): InstagramPost? {
+        if (text.isNullOrEmpty() || text.length > MAX_PAYLOAD_LENGTH) return null
+        val payload = runCatching { Json.decodeFromString<Payload>(text) }.getOrNull() ?: return null
+        if (payload.version != 1 || payload.kind !in kinds || !codePattern.matches(payload.code)) return null
+        if (payload.items.size !in 1..MAX_ITEMS) return null
+
+        val items = payload.items.map { reference ->
+            val type = when (reference.type) {
+                "image" -> MediaType.IMAGE
+                "video" -> MediaType.VIDEO
+                else -> return null
+            }
+            val url = mediaUrl(reference.url, type) ?: return null
+            val thumbnail = reference.thumbnail?.let { mediaUrl(it, MediaType.IMAGE) ?: return null }
+            MediaItem(type, url, thumbnail ?: url)
+        }.distinctBy { it.url }
+
+        return InstagramPost(
+            shortcode = payload.code,
+            items = items,
+            sourceUrl = postUrl(payload.kind, payload.code),
+        )
+    }
+
+    fun postUrl(post: InstagramUrl.Parsed.Post): String = postUrl(post.kind, post.shortcode)
+
+    private fun postUrl(kind: String, code: String) = "https://www.instagram.com/$kind/$code/"
+
+    private fun mediaUrl(raw: String, type: MediaType): String? {
+        if (raw.length > 4096 || raw.any { it.isWhitespace() || it == '\\' }) return null
+        val url = raw.toHttpUrlOrNull() ?: return null
+        if (!url.isHttps || url.port != 443 || url.username.isNotEmpty() || url.password.isNotEmpty()) return null
+        if (url.fragment != null || url.queryParameterNames.any { it.lowercase() in rangeParameters }) return null
+        val allowedHost = listOf("cdninstagram.com", "fbcdn.net").any { url.host == it || url.host.endsWith(".$it") }
+        if (!allowedHost) return null
+        val extension = url.pathSegments.last().substringAfterLast('.', "").lowercase()
+        val allowedExtensions = if (type == MediaType.VIDEO) setOf("mp4") else imageExtensions
+        return url.toString().takeIf { extension in allowedExtensions }
+    }
+
+    // O editor de favoritos usa um campo de uma linha com limite de 5.000 caracteres no Android.
+    fun bookmarklet(script: String, applicationId: String): String =
+        "javascript:" + script.lineSequence().map(String::trim).filter(String::isNotEmpty).joinToString(" ")
+            .replace("__INSTATHEFT_PACKAGE__", applicationId)
+}

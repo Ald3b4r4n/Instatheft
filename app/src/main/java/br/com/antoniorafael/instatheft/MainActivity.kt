@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.com.antoniorafael.instatheft.data.InstagramBrowserImport
 import br.com.antoniorafael.instatheft.ui.InstatheftRoot
 import br.com.antoniorafael.instatheft.ui.MainViewModel
 import br.com.antoniorafael.instatheft.ui.theme.InstatheftTheme
@@ -39,7 +40,12 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         when (intent?.action) {
             Intent.ACTION_SEND -> viewModel.onSharedText(intent.getStringExtra(Intent.EXTRA_TEXT))
-            Intent.ACTION_VIEW -> viewModel.onSharedText(intent.dataString)
+            Intent.ACTION_VIEW -> if (intent.dataString == InstagramBrowserImport.ADDRESS) {
+                val payload = runCatching { intent.getStringExtra(InstagramBrowserImport.EXTRA_MEDIA) }.getOrNull()
+                viewModel.onInstagramBrowserMedia(payload)
+            } else {
+                viewModel.onSharedText(intent.dataString)
+            }
         }
     }
 }

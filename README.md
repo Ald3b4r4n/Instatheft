@@ -17,7 +17,7 @@
 
 ## 🇧🇷 Português
 
-**Instatheft** é um app Android, livre e de código aberto, para baixar **fotos, vídeos, Reels, IGTV e carrosséis** de **perfis públicos** do Instagram, além de vídeos do TikTok e do X. Sem login: tudo acontece **no seu aparelho**, sem servidor intermediário, sem anúncios e sem coleta de dados.
+**Instatheft** é um app Android, livre e de código aberto, para baixar **fotos, vídeos, Reels, IGTV e carrosséis** do Instagram, além de vídeos do TikTok e do X. Tudo acontece **no seu aparelho**, sem servidor intermediário, sem anúncios e sem coleta de dados.
 
 ### ⬇️ Download
 
@@ -69,9 +69,9 @@ A foto de perfil é pública no Instagram, mesmo em perfis privados. O app tenta
 
 O WhatsApp guarda no aparelho os status que você já viu, na pasta `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. O Android não deixa um app ler a pasta de outro, então na primeira vez o Instatheft abre o seletor de pastas do sistema já nessa pasta: você toca em **Usar esta pasta → Permitir**. O app só lê essa pasta e copia para `Imagens/Instatheft/Status` ou `Filmes/Instatheft/Status` o que você escolher salvar.
 
-#### Sem login
+#### Publicações privadas pelo Chrome
 
-Até a 1.6.0 havia um login opcional para perfis privados. O Instagram bloqueia login em navegadores embutidos em apps, então ele nunca funcionou direito e saiu na 1.7.0. O Instatheft baixa só conteúdo público, e os cookies que tenham ficado da versão antiga são apagados na primeira abertura.
+Abra **Instagram pelo Chrome** no Instatheft e siga as instruções para salvar o favorito. Entre no Instagram no Chrome para Android e abra uma publicação que sua conta já consegue ver. Digite **Instatheft** na barra de endereços, escolha o favorito e toque em **Abrir no Instatheft**. O app recebe os endereços temporários dos arquivos que a página disponibilizou. Vídeos sem arquivo MP4 direto podem ficar indisponíveis. As mídias importadas por esse fluxo não entram no histórico.
 
 > ⚠️ Use com moderação: muitas buscas seguidas podem fazer o Instagram limitar temporariamente as consultas. Stories não são suportados.
 
@@ -163,7 +163,7 @@ O Instatheft é um projeto independente, **sem afiliação ao Instagram, à Meta
 
 ## 🇺🇸 English
 
-**Instatheft** is a free and open-source Android app for downloading **photos, videos, Reels, IGTV and carousels** from **public** Instagram profiles, plus TikTok and X videos. No login: everything runs **on your device**, with no middleman server, no ads and no data collection.
+**Instatheft** is a free and open-source Android app for downloading **photos, videos, Reels, IGTV and carousels** from Instagram, plus TikTok and X videos. Everything runs **on your device**, with no middleman server, no ads and no data collection.
 
 ### ⬇️ Download
 
@@ -215,9 +215,9 @@ Profile pictures are public on Instagram, even for private profiles. The app tri
 
 WhatsApp keeps the statuses you have viewed on the device, in `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. Android does not let one app read another app's folder, so the first time Instatheft opens the system folder picker already in that folder: tap **Use this folder → Allow**. The app only reads that folder and copies whatever you choose to save to `Pictures/Instatheft/Status` or `Movies/Instatheft/Status`.
 
-#### No login
+#### Private posts in Chrome
 
-Up to 1.6.0 there was an optional login for private profiles. Instagram blocks sign-ins in browsers embedded in apps, so it never worked properly and was removed in 1.7.0. Instatheft only downloads public content, and any cookies left over from the old version are deleted on first launch.
+Open **Instagram in Chrome** in Instatheft and follow the instructions to save the bookmark. Sign in to Instagram in Chrome for Android and open a post your account can already see. Type **Instatheft** in the address bar, select the bookmark and tap **Open in Instatheft**. The app receives the temporary addresses of files exposed by the page. Videos without a direct MP4 file may be unavailable. Media imported this way stays out of the history.
 
 > ⚠️ Use in moderation: many searches in a row can make Instagram temporarily limit requests. Stories are not supported.
 
