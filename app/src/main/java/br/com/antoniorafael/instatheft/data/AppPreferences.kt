@@ -23,6 +23,8 @@ data class HistoryEntry(
     val hasVideo: Boolean = false,
     val savedAt: Long,
     val isProfile: Boolean = false,
+    /** Link do post quando não é do Instagram (ex.: TikTok). */
+    val link: String? = null,
 )
 
 /** Histórico de buscas e preferências, persistidos localmente (nada sai do aparelho). */
@@ -58,6 +60,7 @@ class AppPreferences(private val context: Context) {
             hasVideo = post.items.any { it.isVideo },
             savedAt = System.currentTimeMillis(),
             isProfile = post.isProfile,
+            link = post.sourceUrl,
         )
         context.dataStore.edit { prefs ->
             val current = prefs[historyKey]?.let { runCatching { json.decodeFromString<List<HistoryEntry>>(it) }.getOrNull() }.orEmpty()

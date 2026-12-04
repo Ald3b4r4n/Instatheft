@@ -16,6 +16,7 @@ import br.com.antoniorafael.instatheft.data.MediaItem
 import br.com.antoniorafael.instatheft.data.ReleaseInfo
 import br.com.antoniorafael.instatheft.data.SemVer
 import br.com.antoniorafael.instatheft.data.SessionState
+import br.com.antoniorafael.instatheft.data.TikTokUrl
 import kotlinx.coroutines.flow.first
 import br.com.antoniorafael.instatheft.data.ThemeMode
 import kotlinx.coroutines.Job
@@ -198,7 +199,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Texto recebido via "Compartilhar" ou link aberto com o app. */
     fun onSharedText(text: String?) {
-        val link = InstagramUrl.extractLink(text) ?: return
+        val link = TikTokUrl.extractLink(text) ?: InstagramUrl.extractLink(text) ?: return
         _tab.value = AppTab.HOME
         _home.update { it.copy(input = link, error = null) }
         fetch()
@@ -206,8 +207,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openFromHistory(entry: HistoryEntry) {
         _tab.value = AppTab.HOME
-        val link = if (entry.isProfile && entry.ownerUsername != null) InstagramUrl.profileUrl(entry.ownerUsername)
-        else "https://www.instagram.com/p/${entry.shortcode}/"
+        val link = entry.link
+            ?: if (entry.isProfile && entry.ownerUsername != null) InstagramUrl.profileUrl(entry.ownerUsername)
+            else "https://www.instagram.com/p/${entry.shortcode}/"
         _home.update { it.copy(input = link, error = null) }
         fetch()
     }
@@ -218,6 +220,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun fetch() {
+        val tiktok = TikTokUrl.parse(_home.value.input)
+        if (tiktok != TikTokUrl.Parsed.Invalid) return fetchTikTok(tiktok)
         val parsed = InstagramUrl.parse(_home.value.input)
         val shortcode = when (parsed) {
             is InstagramUrl.Parsed.Post -> parsed.shortcode
@@ -235,6 +239,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     app.extractor.fetch(requireNotNull(shortcode), credentials)
                 }
+                _home.update { it.copy(loading = false, post = post) }
+                app.preferences.addToHistory(post)
+            } catch (e: ExtractionException) {
+                fail(e.reason, e.message?.takeUnless { it == e.reason.name })
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                fail(ExtractionException.Reason.NETWORK, e.javaClass.simpleName)
+            }
+        }
+    }
+
+    private fun fetchTikTok(parsed: TikTokUrl.Parsed) {
+        fetchJob?.cancel()
+        fetchJob = viewModelScope.launch {
+            _home.update { it.copy(loading = true, error = null, errorDetail = null, post = null) }
+            try {
+                val post = app.tiktok.fetch(parsed)
                 _home.update { it.copy(loading = false, post = post) }
                 app.preferences.addToHistory(post)
             } catch (e: ExtractionException) {

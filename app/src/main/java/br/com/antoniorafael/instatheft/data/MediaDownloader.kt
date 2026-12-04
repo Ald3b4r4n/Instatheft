@@ -25,14 +25,24 @@ class MediaDownloader(context: Context) {
 
     fun enqueue(post: InstagramPost, item: MediaItem, index: Int): Long {
         val fileName = fileName(post, item, index)
-        val dir = if (item.isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES
+        val dir = when (item.type) {
+            MediaType.VIDEO -> Environment.DIRECTORY_MOVIES
+            MediaType.AUDIO -> Environment.DIRECTORY_MUSIC
+            MediaType.IMAGE -> Environment.DIRECTORY_PICTURES
+        }
+        val mime = when (item.type) {
+            MediaType.VIDEO -> "video/mp4"
+            MediaType.AUDIO -> "audio/mpeg"
+            MediaType.IMAGE -> mimeFor(item.url)
+        }
         val request = DownloadManager.Request(Uri.parse(item.url))
             .setTitle(fileName)
             .setDescription(post.ownerUsername?.let { "@$it" } ?: "Instatheft")
-            .setMimeType(if (item.isVideo) "video/mp4" else mimeFor(item.url))
-            .addRequestHeader("User-Agent", InstagramExtractor.DESKTOP_UA)
+            .setMimeType(mime)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationInExternalPublicDir(dir, "$FOLDER/$fileName")
+        val headers = post.downloadHeaders.ifEmpty { mapOf("User-Agent" to InstagramExtractor.DESKTOP_UA) }
+        headers.forEach { (name, value) -> request.addRequestHeader(name, value) }
         return manager.enqueue(request)
     }
 
@@ -65,9 +75,21 @@ class MediaDownloader(context: Context) {
         const val FOLDER = "Instatheft"
 
         internal fun fileName(post: InstagramPost, item: MediaItem, index: Int): String {
-            val owner = post.ownerUsername?.replace(Regex("[^A-Za-z0-9._]"), "")?.takeIf { it.isNotEmpty() } ?: "instagram"
-            val ext = if (item.isVideo) "mp4" else extensionFor(item.url)
+            val fallback = if (post.platform == Platform.TIKTOK) "tiktok" else "instagram"
+            val owner = post.ownerUsername?.replace(Regex("[^A-Za-z0-9._]"), "")?.takeIf { it.isNotEmpty() } ?: fallback
+            val ext = when (item.type) {
+                MediaType.VIDEO -> "mp4"
+                MediaType.AUDIO -> "mp3"
+                MediaType.IMAGE -> extensionFor(item.url)
+            }
             if (post.isProfile) return "${owner}_foto_perfil.$ext"
+            if (post.platform == Platform.TIKTOK) {
+                val id = post.shortcode.removePrefix(InstagramPost.TIKTOK_PREFIX)
+                if (item.isAudio) return "${owner}_tiktok_${id}_audio.$ext"
+                val visual = post.items.filterNot { it.isAudio }
+                val suffix = if (visual.size > 1) "_${visual.indexOf(item) + 1}" else ""
+                return "${owner}_tiktok_$id$suffix.$ext"
+            }
             val suffix = if (post.items.size > 1) "_${index + 1}" else ""
             return "${owner}_${post.shortcode}$suffix.$ext"
         }
@@ -78,6 +100,7 @@ class MediaDownloader(context: Context) {
                 path.endsWith(".webp") -> "webp"
                 path.endsWith(".png") -> "png"
                 path.endsWith(".heic") -> "heic"
+                path.endsWith(".avif") -> "avif"
                 else -> "jpg"
             }
         }
@@ -86,6 +109,7 @@ class MediaDownloader(context: Context) {
             "webp" -> "image/webp"
             "png" -> "image/png"
             "heic" -> "image/heic"
+            "avif" -> "image/avif"
             else -> "image/jpeg"
         }
     }

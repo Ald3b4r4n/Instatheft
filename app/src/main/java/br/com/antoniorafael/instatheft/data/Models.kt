@@ -1,9 +1,14 @@
 package br.com.antoniorafael.instatheft.data
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
-enum class MediaType { IMAGE, VIDEO }
+enum class MediaType { IMAGE, VIDEO, AUDIO }
+
+/** Rede social de origem do post. */
+@Serializable
+enum class Platform { INSTAGRAM, TIKTOK }
 
 @Serializable
 data class MediaItem(
@@ -14,6 +19,7 @@ data class MediaItem(
     val height: Int = 0,
 ) {
     val isVideo: Boolean get() = type == MediaType.VIDEO
+    val isAudio: Boolean get() = type == MediaType.AUDIO
 
     /** Proporção largura/altura, limitada para manter a grade agradável. */
     val aspectRatio: Float
@@ -30,13 +36,25 @@ data class InstagramPost(
     val items: List<MediaItem>,
     /** Foto de perfil (shortcode = "profile:usuario"), não um post. */
     val isProfile: Boolean = false,
+    val platform: Platform = Platform.INSTAGRAM,
+    /** Endereço canônico do post quando não é do Instagram. */
+    val sourceUrl: String? = null,
+    /**
+     * Cabeçalhos exigidos pelo servidor da mídia (o TikTok só entrega o vídeo com os cookies
+     * da página). Ficam só na memória, nunca no histórico.
+     */
+    @Transient val downloadHeaders: Map<String, String> = emptyMap(),
 ) {
     val permalink: String
-        get() = if (isProfile && ownerUsername != null) InstagramUrl.profileUrl(ownerUsername)
-        else "https://www.instagram.com/p/$shortcode/"
+        get() = when {
+            sourceUrl != null -> sourceUrl
+            isProfile && ownerUsername != null -> InstagramUrl.profileUrl(ownerUsername)
+            else -> "https://www.instagram.com/p/$shortcode/"
+        }
 
     companion object {
         const val PROFILE_PREFIX = "profile:"
+        const val TIKTOK_PREFIX = "tiktok:"
     }
 
     /** Falso quando algum vídeo veio sem URL (ex.: página de incorporação). */
@@ -59,5 +77,8 @@ class ExtractionException(val reason: Reason, message: String? = null, cause: Th
 
         /** Com login: os cookies da sessão não valem mais. */
         SESSION_EXPIRED,
+
+        /** TikTok: vídeo privado ou só para amigos. */
+        TIKTOK_PRIVATE,
     }
 }

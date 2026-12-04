@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.automirrored.rounded.Login
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
@@ -349,6 +350,7 @@ private fun ErrorCard(reason: Reason, detail: String?, onRetry: () -> Unit, onLo
         Reason.RATE_LIMITED -> R.string.err_ratelimit_title to R.string.err_ratelimit_body
         Reason.NETWORK -> R.string.err_network_title to R.string.err_network_body
         Reason.PARSE -> R.string.err_parse_title to R.string.err_parse_body
+        Reason.TIKTOK_PRIVATE -> R.string.err_tiktok_private_title to R.string.err_tiktok_private_body
     }
     val canLogin = reason == Reason.PRIVATE || reason == Reason.SESSION_EXPIRED
     val retryable = reason == Reason.NETWORK || reason == Reason.RATE_LIMITED || reason == Reason.PARSE ||
@@ -460,7 +462,13 @@ private fun PostHeader(post: InstagramPost, downloads: Map<String, DownloadState
                     )
                 }
                 IconButton(onClick = { uriHandler.openUri(post.permalink) }) {
-                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = stringResource(R.string.action_open_instagram))
+                    Icon(
+                        Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = stringResource(
+                            if (post.platform == br.com.antoniorafael.instatheft.data.Platform.TIKTOK) R.string.action_open_tiktok
+                            else R.string.action_open_instagram,
+                        ),
+                    )
                 }
             }
             if (!post.caption.isNullOrBlank()) {
@@ -506,10 +514,12 @@ private fun PostHeader(post: InstagramPost, downloads: Map<String, DownloadState
 @Composable
 private fun pluralCount(post: InstagramPost): String {
     val videos = post.items.count { it.isVideo }
-    val photos = post.items.size - videos
+    val audios = post.items.count { it.isAudio }
+    val photos = post.items.size - videos - audios
     val parts = buildList {
         if (photos > 0) add(androidx.compose.ui.res.pluralStringResource(R.plurals.count_photos, photos, photos))
         if (videos > 0) add(androidx.compose.ui.res.pluralStringResource(R.plurals.count_videos, videos, videos))
+        if (audios > 0) add(androidx.compose.ui.res.pluralStringResource(R.plurals.count_audios, audios, audios))
     }
     return parts.joinToString(" · ")
 }
@@ -551,12 +561,22 @@ private fun MediaCard(
                 )
                 Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Pill(
-                        text = stringResource(if (item.isVideo) R.string.badge_video else R.string.badge_photo),
-                        icon = if (item.isVideo) Icons.Rounded.Videocam else Icons.Rounded.Image,
+                        text = stringResource(
+                            when {
+                                item.isVideo -> R.string.badge_video
+                                item.isAudio -> R.string.badge_audio
+                                else -> R.string.badge_photo
+                            },
+                        ),
+                        icon = when {
+                            item.isVideo -> Icons.Rounded.Videocam
+                            item.isAudio -> Icons.Rounded.MusicNote
+                            else -> Icons.Rounded.Image
+                        },
                     )
                     if (total > 1) Pill(text = "${index + 1}/$total")
                 }
-                if (item.isVideo) {
+                if (item.isVideo || item.isAudio) {
                     Box(
                         Modifier
                             .align(Alignment.Center)
@@ -565,7 +585,12 @@ private fun MediaCard(
                             .background(Color.Black.copy(alpha = 0.45f)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+                        Icon(
+                            if (item.isAudio) Icons.Rounded.MusicNote else Icons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(32.dp),
+                        )
                     }
                 }
             }

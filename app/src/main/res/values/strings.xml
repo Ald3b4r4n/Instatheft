@@ -55,10 +55,10 @@
     <string name="tab_about">Sobre</string>
 
     <!-- Início -->
-    <string name="home_tagline">Fotos, vídeos e Reels em alta qualidade</string>
-    <string name="home_input_title">Cole o link do post ou perfil</string>
-    <string name="home_input_subtitle">Funciona com posts, Reels, IGTV e carrosséis. Para a foto de perfil, cole o link do perfil ou o @usuário.</string>
-    <string name="home_input_placeholder">https://www.instagram.com/p/…</string>
+    <string name="home_tagline">Fotos, vídeos e Reels do Instagram e do TikTok</string>
+    <string name="home_input_title">Cole o link do Instagram ou do TikTok</string>
+    <string name="home_input_subtitle">Instagram: posts, Reels, IGTV, carrosséis e foto de perfil (link do perfil ou @usuário). TikTok: vídeos, fotos e o áudio.</string>
+    <string name="home_input_placeholder">instagram.com/p/… ou tiktok.com/@…</string>
     <string name="home_searching">Buscando…</string>
     <string name="chip_photos">Fotos</string>
     <string name="chip_reels">Reels</string>
@@ -66,14 +66,14 @@
     <string name="chip_carousel">Carrossel</string>
 
     <string name="howto_title">Como usar</string>
-    <string name="howto_step1">No Instagram, toque em ⋯ ou em Compartilhar e copie o link.</string>
+    <string name="howto_step1">No Instagram ou no TikTok, toque em Compartilhar e copie o link.</string>
     <string name="howto_step2">Cole o link aqui e toque em Buscar.</string>
     <string name="howto_step3">Escolha o que baixar — tudo vai para a sua galeria.</string>
-    <string name="howto_share_tip">Dica: no Instagram, use Compartilhar → Instatheft para ir direto.</string>
+    <string name="howto_share_tip">Dica: no Instagram ou no TikTok, use Compartilhar → Instatheft para ir direto.</string>
 
     <!-- Erros -->
     <string name="err_invalid_title">Link não reconhecido</string>
-    <string name="err_invalid_body">Cole um link de post, Reel ou IGTV (instagram.com/p/…, instagram.com/reel/…) ou um perfil (instagram.com/usuario ou @usuario).</string>
+    <string name="err_invalid_body">Cole um link de post, Reel ou IGTV (instagram.com/p/…, instagram.com/reel/…), um perfil do Instagram (@usuario) ou um vídeo do TikTok (tiktok.com/@usuario/video/…, vm.tiktok.com/…).</string>
     <string name="err_story_title">Stories não são suportados</string>
     <string name="err_story_body">Stories ainda não são suportados. Use links de posts, Reels ou IGTV.</string>
     <string name="err_notfound_title">Post não encontrado</string>
@@ -85,14 +85,16 @@
     <string name="err_session_title">Sessão expirada</string>
     <string name="err_session_body">Sua sessão do Instagram não é mais válida. Entre de novo para continuar baixando de perfis privados.</string>
     <string name="err_ratelimit_title">Muitas tentativas</string>
-    <string name="err_ratelimit_body">O Instagram limitou as consultas temporariamente. Aguarde alguns minutos e tente de novo.</string>
+    <string name="err_ratelimit_body">O Instagram ou o TikTok limitou as consultas temporariamente. Aguarde alguns minutos e tente de novo.</string>
     <string name="err_network_title">Sem conexão</string>
-    <string name="err_network_body">Não foi possível falar com o Instagram. Verifique sua internet e tente novamente.</string>
+    <string name="err_network_body">Não foi possível falar com o servidor. Verifique sua internet e tente novamente.</string>
     <string name="err_parse_title">Formato inesperado</string>
-    <string name="err_parse_body">O Instagram mudou algo na página. Tente novamente ou procure uma atualização do app em Sobre.</string>
+    <string name="err_parse_body">O site mudou algo na página. Tente novamente ou procure uma atualização do app em Sobre.</string>
+    <string name="err_tiktok_private_title">Vídeo privado do TikTok</string>
+    <string name="err_tiktok_private_body">Este vídeo é privado ou só para amigos. O Instatheft baixa apenas vídeos públicos do TikTok.</string>
 
     <!-- Resultado -->
-    <string name="post_unknown_owner">Post do Instagram</string>
+    <string name="post_unknown_owner">Post</string>
     <string name="post_download_all">Baixar tudo (%d)</string>
     <string name="post_all_saved">Tudo salvo (%d)</string>
     <plurals name="count_photos">
@@ -103,8 +105,13 @@
         <item quantity="one">%d vídeo</item>
         <item quantity="other">%d vídeos</item>
     </plurals>
+    <plurals name="count_audios">
+        <item quantity="one">%d áudio</item>
+        <item quantity="other">%d áudios</item>
+    </plurals>
     <string name="badge_video">Vídeo</string>
     <string name="badge_photo">Foto</string>
+    <string name="badge_audio">Áudio</string>
     <string name="dl_queued">Na fila</string>
     <string name="dl_saved">Salvo</string>
 
@@ -115,6 +122,7 @@
     <string name="action_retry">Tentar de novo</string>
     <string name="action_download">Baixar</string>
     <string name="action_open_instagram">Abrir no Instagram</string>
+    <string name="action_open_tiktok">Abrir no TikTok</string>
     <string name="action_copy_caption">Legenda</string>
     <string name="action_close">Fechar</string>
     <string name="action_cancel">Cancelar</string>
@@ -200,6 +208,11 @@
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram ou à Meta. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: não repasse nem republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
+
+    <string-array name="changelog_1_4_0">
+        <item>TikTok: baixe vídeos públicos, postagens de fotos e o áudio (MP3). Cole o link ou use Compartilhar → Instatheft no TikTok. Links curtos vm.tiktok.com também funcionam.</item>
+        <item>Os vídeos do TikTok vão para Filmes/Instatheft, as fotos para Imagens/Instatheft e os áudios para Música/Instatheft.</item>
+    </string-array>
 
     <string-array name="changelog_1_3_6">
         <item>Foto do WhatsApp Web: novo botão Salvar, que grava em Imagens/Instatheft/WhatsApp. Copiar e Salvar agora sempre mostram uma confirmação ou um erro.</item>

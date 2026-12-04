@@ -28,6 +28,7 @@ class InstatheftApp : Application(), SingletonImageLoader.Factory {
     }
 
     val extractor by lazy { InstagramExtractor(httpClient) }
+    val tiktok by lazy { br.com.antoniorafael.instatheft.data.TikTokExtractor(httpClient) }
     val downloader by lazy { MediaDownloader(this) }
     val preferences by lazy { AppPreferences(this) }
     val session by lazy { InstagramSession(this) }

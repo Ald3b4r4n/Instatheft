@@ -28,6 +28,7 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft
 ### ✨ Recursos
 
 - 📸 Fotos, 🎬 vídeos, 🎞️ Reels, 📺 IGTV e 🗂️ carrosséis (todos os itens de uma vez ou um por um)
+- 🎵 **TikTok**: vídeos públicos, postagens de fotos e o áudio (MP3). Cole o link ou use *Compartilhar → Instatheft* no TikTok, inclusive links curtos `vm.tiktok.com`
 - 👤 **Foto de perfil** em alta resolução: cole o link do perfil ou o `@usuario` (funciona até com perfis privados)
 - 🟢 **Status do WhatsApp e WhatsApp Business**: salve na galeria as fotos e vídeos de status que você já viu (aba Status)
 - 🔐 **Perfis privados que você segue**: entre com sua conta do Instagram (opcional) no site oficial, dentro do app; a senha nunca passa pelo Instatheft
@@ -49,6 +50,10 @@ Antes de escrever o app, analisamos com o **REA** (engenharia reversa) como os s
 2. **Consulta GraphQL pública da web**: usada pelo próprio Instagram para visitantes sem login. Só entra quando a incorporação não traz a URL do vídeo.
 
 O parser aceita os dois formatos que o Instagram usa (`shortcode_media` e `items[]` da API v1) e procura o nó de mídia de forma recursiva, o que o torna resistente a mudanças de estrutura. Os downloads usam o `DownloadManager` do Android, então continuam em segundo plano.
+
+#### TikTok
+
+O app abre a página pública do vídeo (versão para celular) e lê o JSON que ela já traz (`api-data` → `videoDetail.itemInfo.itemStruct`): endereço do vídeo, fotos do carrossel, música, capa e autor. O servidor de vídeo do TikTok só entrega o arquivo com os cookies que essa mesma página criou, então eles vão junto com o download e ficam apenas na memória. Links curtos (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`) são resolvidos antes. Vídeos privados ou só para amigos não são baixados. Se o TikTok mostrar a verificação anti-robô, o app avisa e não tenta contorná-la.
 
 #### Foto de perfil
 
@@ -125,6 +130,9 @@ app/src/main/java/br/com/antoniorafael/instatheft/
 │   ├── InstagramExtractor.kt  # incorporação → GraphQL → (com sessão) GraphQL/API v1
 │   ├── InstagramSession.kt    # sessão opcional via WebView (cookies, nunca a senha)
 │   ├── MediaParser.kt         # JSON/HTML → InstagramPost (puro, testado)
+│   ├── TikTokUrl.kt           # links do TikTok (completos, embed e curtos)
+│   ├── TikTokExtractor.kt     # página pública → post + cookies do download
+│   ├── TikTokParser.kt        # JSON da página do TikTok → InstagramPost (puro, testado)
 │   ├── MediaDownloader.kt     # DownloadManager + progresso
 │   ├── AppPreferences.kt      # histórico e tema (DataStore)
 │   └── UpdateChecker.kt       # última release no GitHub + SemVer
@@ -146,7 +154,7 @@ Criado por **Antônio Rafael**, desenvolvedor Full Stack e fundador da **AR Soft
 
 ### ⚖️ Uso responsável
 
-O Instatheft é um projeto independente, **sem afiliação ao Instagram ou à Meta**. Baixe apenas para **uso pessoal** e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: **não repasse nem republique sem autorização**. O uso é de responsabilidade de cada usuário.
+O Instatheft é um projeto independente, **sem afiliação ao Instagram, à Meta ou ao TikTok**. Baixe apenas para **uso pessoal** e respeite os direitos autorais e a privacidade de quem publicou. Conteúdo de perfis privados foi compartilhado só com os seguidores: **não repasse nem republique sem autorização**. O uso é de responsabilidade de cada usuário.
 
 ---
 
@@ -163,6 +171,7 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/re
 ### ✨ Features
 
 - 📸 Photos, 🎬 videos, 🎞️ Reels, 📺 IGTV and 🗂️ carousels (all items at once or one by one)
+- 🎵 **TikTok**: public videos, photo posts and the audio (MP3). Paste the link or use *Share → Instatheft* in TikTok, short `vm.tiktok.com` links included
 - 👤 **Profile pictures** in high resolution: paste the profile link or the `@username` (works even with private profiles)
 - 🟢 **WhatsApp and WhatsApp Business statuses**: save photos and videos from statuses you have already viewed to your gallery (Status tab)
 - 🔐 **Private profiles you follow**: sign in with your Instagram account (optional) on the official site, inside the app; your password never goes through Instatheft
@@ -184,6 +193,10 @@ Before writing the app, we used **REA** (reverse engineering) to study how popul
 2. **Public web GraphQL query**: used by Instagram itself for logged-out visitors. It only runs when the embed page does not include the video URL.
 
 The parser accepts both formats Instagram uses (`shortcode_media` and API v1 `items[]`) and searches for the media node recursively, so it survives structural changes. Downloads use Android's `DownloadManager`, so they keep going in the background.
+
+#### TikTok
+
+The app opens the video's public page (mobile version) and reads the JSON it already includes (`api-data` → `videoDetail.itemInfo.itemStruct`): video URL, carousel photos, music, cover and author. TikTok's video server only serves the file with the cookies that same page created, so they go along with the download and stay in memory only. Short links (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`) are resolved first. Private and friends-only videos are not downloaded. If TikTok shows its anti-bot check, the app says so and does not try to get around it.
 
 #### Profile pictures
 
@@ -242,7 +255,7 @@ Built by **Antônio Rafael**, Full Stack developer and founder of **AR Software 
 
 ### ⚖️ Responsible use
 
-Instatheft is an independent project, **not affiliated with Instagram or Meta**. Only download for **personal use** and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: **do not pass it on or repost it without permission**. Each user is responsible for how they use the app.
+Instatheft is an independent project, **not affiliated with Instagram, Meta or TikTok**. Only download for **personal use** and respect the copyright and privacy of whoever posted it. Content from private profiles was shared only with followers: **do not pass it on or repost it without permission**. Each user is responsible for how they use the app.
 
 ---
 

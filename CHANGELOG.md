@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.4.0] - 2026-12-04
+
+### Adicionado
+- **TikTok**: vídeos públicos, postagens de fotos (carrossel) e o áudio em MP3. Cole o link (`tiktok.com/@usuario/video/…`, `/photo/…`, `embed`) ou um link curto (`vm.tiktok.com`, `vt.tiktok.com`, `tiktok.com/t/`), ou use *Compartilhar → Instatheft* e *Abrir com* no TikTok.
+- O app lê o JSON da página pública para celular (`api-data`) e baixa com os cookies que a própria página criou, porque o servidor de vídeo exige esses cookies. Eles ficam só na memória.
+- Vídeos privados ou só para amigos mostram "Vídeo privado do TikTok". A verificação anti-robô do TikTok aparece como "Muitas tentativas", e o app não tenta contorná-la.
+- Destinos: `Filmes/Instatheft` (vídeo), `Imagens/Instatheft` (fotos) e `Música/Instatheft` (áudio).
+
 ## [1.3.6] - 2026-12-03
 
 ### Adicionado
@@ -136,6 +144,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.4.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.4.0
 [1.3.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.6
 [1.3.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.5
 [1.3.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.3.4
