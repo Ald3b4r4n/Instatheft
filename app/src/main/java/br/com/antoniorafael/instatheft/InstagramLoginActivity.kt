@@ -1,5 +1,6 @@
 package br.com.antoniorafael.instatheft
 
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -24,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +44,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import br.com.antoniorafael.instatheft.data.InstagramBrowserImport
+import br.com.antoniorafael.instatheft.data.InstagramEmailLink
 import br.com.antoniorafael.instatheft.data.InstagramLoginDiagnostics
 import br.com.antoniorafael.instatheft.data.InstagramUrl
 import br.com.antoniorafael.instatheft.data.ThemeMode
@@ -113,6 +117,17 @@ class InstagramLoginActivity : ComponentActivity() {
             .newBuilder().addQueryParameter("next", target).build()
         session.loadUri(loginUrl.toString())
     }
+
+    /** Abre aqui o link "Entrar como…" que o Instagram manda por email. */
+    private fun openEmailLink(link: String) {
+        diagnostics.note("open email sign-in link")
+        session.loadUri(link)
+    }
+
+    private fun clipboardText(): String? = runCatching {
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+    }.getOrNull()
 
     private fun changeBrowserMode() {
         desktop = !desktop
@@ -255,6 +270,7 @@ class InstagramLoginActivity : ComponentActivity() {
         val currentPost = InstagramBrowserImport.postAt(page)
         var options by remember { mutableStateOf(false) }
         var showDiagnostics by remember { mutableStateOf(false) }
+        var showEmailLink by remember { mutableStateOf(false) }
         BackHandler(canGoBack) { session.goBack() }
         Scaffold { padding ->
             Column(Modifier.fillMaxSize().padding(padding)) {
@@ -281,6 +297,14 @@ class InstagramLoginActivity : ComponentActivity() {
                             onClick = {
                                 options = false
                                 changeBrowserMode()
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.instagram_browser_email_link)) },
+                            enabled = session.isOpen,
+                            onClick = {
+                                options = false
+                                showEmailLink = true
                             },
                         )
                         DropdownMenuItem(
@@ -331,6 +355,13 @@ class InstagramLoginActivity : ComponentActivity() {
                 }
             }
         }
+        if (showEmailLink) EmailLinkDialog(
+            onOpen = { link ->
+                showEmailLink = false
+                openEmailLink(link)
+            },
+            onDismiss = { showEmailLink = false },
+        )
         if (showDiagnostics) InstagramLoginDiagnosticDialog(
             diagnostics,
             onStart = {
@@ -338,6 +369,48 @@ class InstagramLoginActivity : ComponentActivity() {
                 showDiagnostics = false
             },
             onDismiss = { showDiagnostics = false },
+        )
+    }
+
+    @Composable
+    private fun EmailLinkDialog(onOpen: (String) -> Unit, onDismiss: () -> Unit) {
+        var text by remember { mutableStateOf(clipboardText()?.takeIf { InstagramEmailLink.parse(it) != null }.orEmpty()) }
+        var invalid by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(stringResource(R.string.instagram_browser_email_link)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.instagram_browser_email_link_help), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = {
+                            text = it
+                            invalid = false
+                        },
+                        label = { Text(stringResource(R.string.instagram_browser_email_link_field)) },
+                        isError = invalid,
+                        supportingText = if (invalid) {
+                            { Text(stringResource(R.string.instagram_browser_email_link_invalid)) }
+                        } else null,
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TextButton(onClick = {
+                        text = clipboardText().orEmpty()
+                        invalid = false
+                    }) { Text(stringResource(R.string.instagram_browser_email_link_paste)) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val link = InstagramEmailLink.parse(text)
+                    if (link == null) invalid = true else onOpen(link)
+                }) { Text(stringResource(R.string.instagram_browser_email_link_open)) }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            },
         )
     }
 

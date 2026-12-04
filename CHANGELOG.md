@@ -3,6 +3,11 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.10.0] - 2026-12-04
+
+### Adicionado
+- **Entrar com link do email** nas opções do navegador do Instagram. Em algumas contas, o login pelo site no celular fica voltando para o começo, inclusive no Chrome. O link "Entrar como…" que o Instagram envia por email resolve. Agora dá para colar esse link no Instatheft, e ele abre no navegador interno, onde o Instagram pode pedir um código. O app só aceita links HTTPS do instagram.com, e o link não entra no diagnóstico.
+
 ## [1.9.1] - 2026-12-04
 
 ### Alterado
@@ -193,6 +198,10 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.10.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.0
+[1.9.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.9.1
+[1.9.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.9.0
+[1.8.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.8.0
 [1.7.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.7.0
 [1.6.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.6.0
 [1.5.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.5.0

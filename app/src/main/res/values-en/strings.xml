@@ -82,6 +82,12 @@
     <string name="instagram_browser_desktop">Try the desktop site</string>
     <string name="instagram_browser_mobile">Return to the mobile site</string>
     <string name="instagram_browser_check_session">Check session</string>
+    <string name="instagram_browser_email_link">Sign in with email link</string>
+    <string name="instagram_browser_email_link_help">If signing in keeps going back to the start, ask Instagram for a login link by email (under "Forgot password?" or in the "trouble logging in" email). In the email, long-press the "Log in as…" button, copy the link and paste it here. The link opens in this browser, and Instagram may ask for a code. It gives access to your account, so do not send it to anyone.</string>
+    <string name="instagram_browser_email_link_field">Email link</string>
+    <string name="instagram_browser_email_link_paste">Paste from clipboard</string>
+    <string name="instagram_browser_email_link_open">Open</string>
+    <string name="instagram_browser_email_link_invalid">Paste an Instagram link (https://…instagram.com/…).</string>
     <string name="instagram_browser_diagnostic_title">Sign-in diagnostics</string>
     <string name="instagram_browser_diagnostic_help">Start diagnostics and try to sign in. If you are sent back to sign-in, open this panel and copy the report. It records steps and HTTP results without saving passwords, cookies, codes, or full addresses.</string>
     <string name="instagram_browser_diagnostic_start">Start diagnostics</string>
@@ -205,6 +211,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_10_0">
+        <item>Instagram in Instatheft: new "Sign in with email link" in the browser options. When signing in keeps going back to the start, paste the "Log in as…" link Instagram sends by email and sign in through it.</item>
+    </string-array>
     <string-array name="changelog_1_9_1">
         <item>Sign-in preserves the requested post. Browser options include desktop mode, a session check, and a copyable diagnostics report.</item>
     </string-array>

@@ -86,6 +86,12 @@
     <string name="instagram_browser_desktop">Tentar na versão para computador</string>
     <string name="instagram_browser_mobile">Voltar à versão móvel</string>
     <string name="instagram_browser_check_session">Verificar sessão</string>
+    <string name="instagram_browser_email_link">Entrar com link do email</string>
+    <string name="instagram_browser_email_link_help">Se o login voltar sempre para o começo, peça ao Instagram um link de login por email (em "Esqueceu a senha?" ou no email de "problemas para entrar"). No email, segure o botão "Entrar como…" ("Log in as…"), copie o link e cole aqui. O link abre neste navegador, e o Instagram pode pedir um código. Ele dá acesso à sua conta: não o envie a ninguém.</string>
+    <string name="instagram_browser_email_link_field">Link do email</string>
+    <string name="instagram_browser_email_link_paste">Colar da área de transferência</string>
+    <string name="instagram_browser_email_link_open">Abrir</string>
+    <string name="instagram_browser_email_link_invalid">Cole um link do Instagram (https://…instagram.com/…).</string>
     <string name="instagram_browser_diagnostic_title">Diagnóstico do login</string>
     <string name="instagram_browser_diagnostic_help">Inicie o diagnóstico e tente entrar. Se voltar ao login, abra este painel e copie o relatório. Ele registra etapas e respostas HTTP sem guardar senhas, cookies, códigos ou endereços completos.</string>
     <string name="instagram_browser_diagnostic_start">Iniciar diagnóstico</string>
@@ -214,6 +220,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_10_0">
+        <item>Instagram no Instatheft: novo "Entrar com link do email" nas opções do navegador. Quando o login fica voltando para o começo, cole o link "Entrar como…" que o Instagram manda por email e entre por ele.</item>
+    </string-array>
     <string-array name="changelog_1_9_1">
         <item>O login preserva o destino da publicação. As opções do navegador incluem versão para computador, verificação da sessão e diagnóstico copiável.</item>
     </string-array>
