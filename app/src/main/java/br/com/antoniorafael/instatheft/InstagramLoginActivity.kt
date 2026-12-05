@@ -260,7 +260,7 @@ class InstagramLoginActivity : ComponentActivity() {
         messageId = null
         connected.postMessage(JSONObject().put("action", "import").put("id", request.id))
         importTimeout = lifecycleScope.launch {
-            delay(10_000)
+            delay(25_000)
             if (pending == request) {
                 pending = null
                 messageId = R.string.instagram_browser_no_media

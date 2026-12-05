@@ -92,6 +92,7 @@
     <string name="instagram_browser_diagnostic_help">Start diagnostics and try to sign in. If you are sent back to sign-in, open this panel and copy the report. It records steps and HTTP results without saving passwords, cookies, codes, or full addresses.</string>
     <string name="instagram_browser_diagnostic_start">Start diagnostics</string>
     <string name="instagram_browser_diagnostic_copied">Report copied</string>
+    <string name="instagram_browser_open_this_post">Open this post in Instagram in Instatheft</string>
     <string name="instagram_browser_open_post">Open post</string>
     <string name="instagram_browser_import">Download media</string>
     <string name="instagram_browser_hint">Sign in on the Instagram website and open the post you want to download.</string>
@@ -210,6 +211,10 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_10_3">
+        <item>Fixed: when signed in, "Download media" did not find the video, because the signed-in post page no longer includes the data. The app now asks the Instagram web API for the post with your session, the same way the website does.</item>
+        <item>With an Instagram link in the field, the button becomes "Open this post in Instagram in Instatheft".</item>
+    </string-array>
     <string-array name="changelog_1_10_2">
         <item>Much smaller APK: there is now one file per processor type, and the in-app update downloads only the one for your phone.</item>
     </string-array>

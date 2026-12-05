@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.10.3] - 2026-12-04
+
+### Corrigido
+- Com login, **Baixar mídias** recarregava a página e não encontrava nada. A página do post logado não traz mais os dados no HTML, porque o site busca a mídia depois, na API web. A extensão agora faz a mesma consulta (`/api/v1/media/{id}/info/`) com a sessão da conta, só para o post aberto, antes de tentar o HTML e o player.
+- Vídeos com endereço assinado sem extensão `.mp4` passam a ser aceitos. Segmentos de streaming (`.m4s`, `.mpd`) e trechos com `bytestart`/`byteend` continuam recusados.
+
+### Alterado
+- Com um link de post do Instagram no campo, o botão passa a dizer **Abrir este post no Instagram no Instatheft**. É o caminho quando a busca sem login responde "Conteúdo indisponível".
+
 ## [1.10.2] - 2026-12-04
 
 ### Alterado
@@ -209,6 +218,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.10.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.3
 [1.10.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.2
 [1.10.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.1
 [1.10.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.0

@@ -39,6 +39,15 @@ class InstagramBrowserImportTest {
     }
 
     @Test
+    fun `accepts signed videos without extension but not stream segments`() {
+        val signed = "https://scontent.cdninstagram.com/o1/v/t2/f2/m86/AQOabc?efg=x&oh=y"
+        assertEquals(signed, InstagramBrowserImport.parse(payload("""{"type":"video","url":"$signed"}"""))?.items?.single()?.url)
+        assertNull(InstagramBrowserImport.parse(payload("""{"type":"video","url":"https://video.fbcdn.net/v/t50/seg.m4s"}""")))
+        assertNull(InstagramBrowserImport.parse(payload("""{"type":"video","url":"https://video.fbcdn.net/v/t50/manifest.mpd"}""")))
+        assertNull(InstagramBrowserImport.parse(payload("""{"type":"image","url":"https://scontent.cdninstagram.com/o1/v/noext"}""")))
+    }
+
+    @Test
     fun `rejects unsupported payload versions extra fields and path content`() {
         val items = """{"type":"image","url":"$photo"}"""
         assertNotNull(InstagramBrowserImport.parse(payload(items)))

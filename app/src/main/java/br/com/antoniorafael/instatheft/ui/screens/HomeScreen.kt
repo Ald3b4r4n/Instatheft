@@ -152,7 +152,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.instagram_browser_title))
+                    Text(stringResource(if (instagramPost != null) R.string.instagram_browser_open_this_post else R.string.instagram_browser_title))
                 }
             }
         }

@@ -96,6 +96,7 @@
     <string name="instagram_browser_diagnostic_help">Inicie o diagnóstico e tente entrar. Se voltar ao login, abra este painel e copie o relatório. Ele registra etapas e respostas HTTP sem guardar senhas, cookies, códigos ou endereços completos.</string>
     <string name="instagram_browser_diagnostic_start">Iniciar diagnóstico</string>
     <string name="instagram_browser_diagnostic_copied">Relatório copiado</string>
+    <string name="instagram_browser_open_this_post">Abrir este post no Instagram no Instatheft</string>
     <string name="instagram_browser_open_post">Abrir publicação</string>
     <string name="instagram_browser_import">Baixar mídias</string>
     <string name="instagram_browser_hint">Entre pelo site do Instagram e abra a publicação que quer baixar.</string>
@@ -219,6 +220,10 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_10_3">
+        <item>Corrigido: com login, "Baixar mídias" não encontrava o vídeo, porque a página do post logado não traz mais os dados. Agora o app pede o post à API web do Instagram com a sua sessão, como o próprio site faz.</item>
+        <item>Com um link do Instagram no campo, o botão vira "Abrir este post no Instagram no Instatheft".</item>
+    </string-array>
     <string-array name="changelog_1_10_2">
         <item>APK bem menor: agora há um arquivo para cada tipo de processador, e a atualização pelo app baixa só o do seu celular.</item>
     </string-array>

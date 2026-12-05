@@ -76,9 +76,12 @@ internal object InstagramBrowserImport {
         if (url.fragment != null || url.queryParameterNames.any { it.lowercase() in rangeParameters }) return null
         val allowedHost = listOf("cdninstagram.com", "fbcdn.net").any { url.host == it || url.host.endsWith(".$it") }
         if (!allowedHost) return null
-        val extension = url.pathSegments.last().substringAfterLast('.', "").lowercase()
-        val allowedExtensions = if (type == MediaType.VIDEO) setOf("mp4") else imageExtensions
-        return url.toString().takeIf { extension in allowedExtensions }
+        val segment = url.pathSegments.last()
+        val extension = segment.substringAfterLast('.', "").lowercase()
+        // Vídeo: MP4 ou endereço assinado sem extensão (a API web às vezes entrega assim); nunca .m4s/.mpd.
+        val allowed = if (type == MediaType.VIDEO) extension == "mp4" || (segment.isNotEmpty() && '.' !in segment)
+        else extension in imageExtensions
+        return url.toString().takeIf { allowed }
     }
 
 }
