@@ -44,6 +44,8 @@ data class HomeUiState(
     val fromInstagramBrowser: Boolean = false,
     /** Estado de download por URL de mídia. */
     val downloads: Map<String, DownloadState> = emptyMap(),
+    /** Mídias sendo copiadas para a área de transferência (por URL). */
+    val copying: Set<String> = emptySet(),
 )
 
 sealed interface UpdateUiState {
@@ -149,7 +151,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val shortcode = when (parsed) {
             is InstagramUrl.Parsed.Post -> parsed.shortcode
             is InstagramUrl.Parsed.Profile -> null
-            InstagramUrl.Parsed.Story -> return fail(ExtractionException.Reason.STORY_UNSUPPORTED)
+            is InstagramUrl.Parsed.Story -> return fail(ExtractionException.Reason.STORY_UNSUPPORTED)
             InstagramUrl.Parsed.Invalid -> return fail(ExtractionException.Reason.INVALID_LINK)
         }
         fetchJob?.cancel()
@@ -212,6 +214,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: Exception) {
             setDownloadState(item.url, DownloadState.Failed)
             _messages.tryEmit(UiMessage(R.string.msg_download_failed))
+        }
+    }
+
+    /** Copia a foto ou o vídeo para a área de transferência, para colar em outro app. */
+    fun copy(item: MediaItem) {
+        val post = _home.value.post ?: return
+        if (item.url in _home.value.copying) return
+        _home.update { it.copy(copying = it.copying + item.url) }
+        viewModelScope.launch {
+            try {
+                app.clipboard.copy(post, item, post.items.indexOf(item))
+                _messages.tryEmit(UiMessage(R.string.msg_copied))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _messages.tryEmit(UiMessage(R.string.msg_copy_failed))
+            } finally {
+                _home.update { it.copy(copying = it.copying - item.url) }
+            }
         }
     }
 

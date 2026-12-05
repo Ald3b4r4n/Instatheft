@@ -5,7 +5,8 @@ object InstagramUrl {
 
     sealed interface Parsed {
         data class Post(val shortcode: String, val kind: String) : Parsed
-        data object Story : Parsed
+        /** Story de um usuário ou destaque; os campos ficam nulos quando o link não diz de quem é. */
+        data class Story(val username: String? = null, val highlightId: String? = null) : Parsed
         data class Profile(val username: String) : Parsed
         data object Invalid : Parsed
     }
@@ -15,6 +16,10 @@ object InstagramUrl {
         RegexOption.IGNORE_CASE,
     )
     private val STORY = Regex("""instagram\.com/(?:stories|s)/""", RegexOption.IGNORE_CASE)
+    private val HIGHLIGHT = Regex("""instagram\.com/stories/highlights/([0-9]{1,25})""", RegexOption.IGNORE_CASE)
+    private val USER_STORY = Regex("""instagram\.com/stories/([A-Za-z0-9._]{1,30})(?=[/?#\s]|$)""", RegexOption.IGNORE_CASE)
+    // Link curto de destaque: instagram.com/s/<base64 de "highlight:ID">
+    private val SHORT_STORY = Regex("""instagram\.com/s/([A-Za-z0-9_=-]{8,80})""", RegexOption.IGNORE_CASE)
     private val ANY_URL = Regex("""https?://\S+""")
     private val PROFILE_URL = Regex(
         """(?:https?://)?(?:www\.|m\.)?instagram\.com/([A-Za-z0-9._]{1,30})/?(?=[?#\s]|$)""",
@@ -35,7 +40,7 @@ object InstagramUrl {
         POST.find(text)?.let { m ->
             return Parsed.Post(shortcode = m.groupValues[2], kind = m.groupValues[1].lowercase())
         }
-        if (STORY.containsMatchIn(text)) return Parsed.Story
+        if (STORY.containsMatchIn(text)) return parseStory(text)
         PROFILE_URL.find(text)?.let { m ->
             val user = m.groupValues[1]
             if (user.lowercase() !in RESERVED) return Parsed.Profile(user.lowercase())
@@ -48,6 +53,23 @@ object InstagramUrl {
             }
         }
         return Parsed.Invalid
+    }
+
+    private fun parseStory(text: String): Parsed.Story {
+        HIGHLIGHT.find(text)?.let { return Parsed.Story(highlightId = it.groupValues[1]) }
+        USER_STORY.find(text)?.let { m ->
+            val user = m.groupValues[1]
+            if (user.lowercase() != "highlights") return Parsed.Story(username = user.lowercase())
+        }
+        SHORT_STORY.find(text)?.let { m ->
+            val decoded = runCatching {
+                String(java.util.Base64.getUrlDecoder().decode(m.groupValues[1].trimEnd('=')), Charsets.UTF_8)
+            }.getOrNull()
+            Regex("""^highlight:([0-9]{1,25})$""").matchEntire(decoded.orEmpty())?.let {
+                return Parsed.Story(highlightId = it.groupValues[1])
+            }
+        }
+        return Parsed.Story()
     }
 
     fun profileUrl(username: String) = "https://www.instagram.com/$username/"

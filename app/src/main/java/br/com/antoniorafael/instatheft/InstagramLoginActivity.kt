@@ -80,10 +80,10 @@ class InstagramLoginActivity : ComponentActivity() {
     private var importTimeout: Job? = null
     /** Tocou em Baixar sem a extensão conectada: recarrega a página e importa assim que ela conectar. */
     private var importWhenReady by mutableStateOf(false)
-    private var readyPost: InstagramUrl.Parsed.Post? = null
+    private var readyPost: InstagramBrowserImport.Target? = null
     private var readyTimeout: Job? = null
     private var view: GeckoView? = null
-    private val requestedPost by lazy { InstagramBrowserImport.postAt(intent.getStringExtra(EXTRA_POST)) }
+    private val requestedTarget by lazy { InstagramBrowserImport.targetAt(intent.getStringExtra(EXTRA_POST)) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,13 +111,13 @@ class InstagramLoginActivity : ComponentActivity() {
             messageId = R.string.instagram_browser_unavailable
         }
         session.open((application as InstatheftApp).instagramRuntime)
-        session.loadUri(requestedPost?.let(InstagramBrowserImport::postUrl) ?: INSTAGRAM_HOME)
+        session.loadUri(requestedTarget?.let(InstagramBrowserImport::targetUrl) ?: INSTAGRAM_HOME)
     }
 
     private fun signIn() {
         diagnostics.note("open sign-in")
-        val post = requestedPost ?: InstagramBrowserImport.postAt(page)
-        val target = post?.let(InstagramBrowserImport::postUrl)?.toHttpUrlOrNull()?.encodedPath ?: "/"
+        val current = requestedTarget ?: InstagramBrowserImport.targetAt(page)
+        val target = current?.let(InstagramBrowserImport::targetUrl)?.toHttpUrlOrNull()?.encodedPath ?: "/"
         val loginUrl = requireNotNull("${INSTAGRAM_HOME}accounts/login/".toHttpUrlOrNull())
             .newBuilder().addQueryParameter("next", target).build()
         session.loadUri(loginUrl.toString())
@@ -156,10 +156,12 @@ class InstagramLoginActivity : ComponentActivity() {
                 hasUserGesture: Boolean,
             ) {
                 if (page != url) {
+                    val sameTarget = InstagramBrowserImport.targetAt(url).let { it != null && it == InstagramBrowserImport.targetAt(page) }
                     page = url
                     diagnostics.note("page ${instagramLoginRoute(url)}")
-                    clearImport()
-                    if (InstagramBrowserImport.postAt(url) != readyPost) cancelImportWhenReady()
+                    // Nos stories o endereço muda sozinho a cada story; a importação do mesmo usuário continua.
+                    if (!sameTarget) clearImport()
+                    if (InstagramBrowserImport.targetAt(url) != readyPost) cancelImportWhenReady()
                     if (extension != null) messageId = null
                 }
             }
@@ -236,8 +238,8 @@ class InstagramLoginActivity : ComponentActivity() {
                     }
                     diagnostics.note(if (raw == null) "import found no media" else "import returned media")
                     val post = InstagramBrowserImport.parse(raw)
-                    if (post == null || InstagramBrowserImport.postAt(page) != request.post ||
-                        !InstagramBrowserImport.matchesPost(post, request.post)
+                    if (post == null || InstagramBrowserImport.targetAt(page) != request.post ||
+                        !InstagramBrowserImport.matches(post, request.post)
                     ) {
                         messageId = R.string.instagram_browser_no_media
                         return
@@ -258,7 +260,7 @@ class InstagramLoginActivity : ComponentActivity() {
 
     private fun importPost() {
         val connected = port ?: return
-        val post = InstagramBrowserImport.postAt(page) ?: return
+        val post = InstagramBrowserImport.targetAt(page) ?: return
         if (pending != null) return
         val request = ImportRequest(++sequence, post)
         pending = request
@@ -279,7 +281,7 @@ class InstagramLoginActivity : ComponentActivity() {
      */
     private fun downloadPost() {
         if (port != null) return importPost()
-        val post = InstagramBrowserImport.postAt(page) ?: return
+        val post = InstagramBrowserImport.targetAt(page) ?: return
         if (importWhenReady) return
         diagnostics.note("reload before import")
         importWhenReady = true
@@ -310,7 +312,7 @@ class InstagramLoginActivity : ComponentActivity() {
 
     @Composable
     private fun BrowserScreen() {
-        val currentPost = InstagramBrowserImport.postAt(page)
+        val currentPost = InstagramBrowserImport.targetAt(page)
         var options by remember { mutableStateOf(false) }
         var showDiagnostics by remember { mutableStateOf(false) }
         var showEmailLink by remember { mutableStateOf(false) }
@@ -387,9 +389,16 @@ class InstagramLoginActivity : ComponentActivity() {
                             onClick = ::downloadPost,
                             enabled = extension != null && pending == null && !importWhenReady && (port != null || !loading),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(R.string.instagram_browser_import)) }
-                        requestedPost != null -> Button(
-                            onClick = { session.loadUri(InstagramBrowserImport.postUrl(requireNotNull(requestedPost))) },
+                        ) {
+                            Text(stringResource(when (currentPost.kind) {
+                                "story" -> R.string.instagram_browser_import_story
+                                "highlight" -> R.string.instagram_browser_import_highlight
+                                "profile" -> R.string.instagram_browser_import_profile
+                                else -> R.string.instagram_browser_import
+                            }))
+                        }
+                        requestedTarget != null -> Button(
+                            onClick = { session.loadUri(InstagramBrowserImport.targetUrl(requireNotNull(requestedTarget))) },
                             enabled = session.isOpen && !loading,
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(stringResource(R.string.instagram_browser_open_post)) }
@@ -468,7 +477,7 @@ class InstagramLoginActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private data class ImportRequest(val id: Int, val post: InstagramUrl.Parsed.Post)
+    private data class ImportRequest(val id: Int, val post: InstagramBrowserImport.Target)
 
     companion object {
         private const val EXTRA_POST = "instagramPost"
@@ -480,8 +489,8 @@ class InstagramLoginActivity : ComponentActivity() {
         private const val DIAGNOSTIC_APP = "instatheftInstagramDiagnostics"
         private val authDomains = setOf("instagram.com", "facebook.com", "meta.com", "recaptcha.net")
 
-        internal fun intent(context: Context, post: InstagramUrl.Parsed.Post?): Intent =
+        internal fun intent(context: Context, target: InstagramBrowserImport.Target?): Intent =
             Intent(context, InstagramLoginActivity::class.java)
-                .putExtra(EXTRA_POST, post?.let(InstagramBrowserImport::postUrl))
+                .putExtra(EXTRA_POST, target?.let(InstagramBrowserImport::targetUrl))
     }
 }

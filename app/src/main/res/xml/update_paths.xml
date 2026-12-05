@@ -2,4 +2,6 @@
 <paths>
     <cache-path name="updates" path="updates/" />
     <external-files-path name="update_downloads" path="updates/" />
+    <!-- Foto ou vídeo copiado para a área de transferência (Copiar). -->
+    <cache-path name="clipboard" path="clipboard/" />
 </paths>

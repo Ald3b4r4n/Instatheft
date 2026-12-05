@@ -59,15 +59,60 @@ class InstagramBrowserImportTest {
 
     @Test
     fun `only imports the post currently open on an Instagram HTTPS origin`() {
-        val expected = requireNotNull(InstagramBrowserImport.postAt("https://www.instagram.com/someone/reel/ExampleCode/?x=1"))
+        val expected = requireNotNull(InstagramBrowserImport.targetAt("https://www.instagram.com/someone/reel/ExampleCode/?x=1"))
         val post = requireNotNull(InstagramBrowserImport.parse(payload("""{"type":"image","url":"$photo"}""")))
-        assertTrue(InstagramBrowserImport.matchesPost(post, expected))
-        assertNull(InstagramBrowserImport.postAt("https://www.instagram.com.evil.test/reel/ExampleCode/"))
-        assertNull(InstagramBrowserImport.postAt("https://www.instagram.com:8443/reel/ExampleCode/"))
-        assertNull(InstagramBrowserImport.postAt("https://www.instagram.com/accounts/login/?next=/reel/ExampleCode/"))
-        assertNull(InstagramBrowserImport.postAt("http://www.instagram.com/reel/ExampleCode/"))
-        assertTrue(!InstagramBrowserImport.matchesPost(post, expected.copy(shortcode = "OtherCode")))
+        assertTrue(InstagramBrowserImport.matches(post, expected))
+        assertNull(InstagramBrowserImport.targetAt("https://www.instagram.com.evil.test/reel/ExampleCode/"))
+        assertNull(InstagramBrowserImport.targetAt("https://www.instagram.com:8443/reel/ExampleCode/"))
+        assertNull(InstagramBrowserImport.targetAt("https://www.instagram.com/accounts/login/?next=/reel/ExampleCode/"))
+        assertNull(InstagramBrowserImport.targetAt("http://www.instagram.com/reel/ExampleCode/"))
+        assertTrue(!InstagramBrowserImport.matches(post, expected.copy(code = "OtherCode")))
     }
+
+    @Test
+    fun `imports stories highlights and profile pictures of the page that is open`() {
+        val item = """{"type":"image","url":"$photo"},{"type":"video","url":"$video"}"""
+        val story = requireNotNull(InstagramBrowserImport.parse(payload(item, "story", "someone.here"), now = 1700000000))
+        assertEquals("story_1700000000", story.shortcode)
+        assertEquals("someone.here", story.ownerUsername)
+        assertEquals(2, story.items.size)
+        assertTrue(InstagramBrowserImport.matches(story, requireNotNull(InstagramBrowserImport.targetAt("https://www.instagram.com/stories/someone.here/3456789012345678901/"))))
+
+        val highlight = requireNotNull(InstagramBrowserImport.parse(payload(item, "highlight", "17912345678901234")))
+        assertEquals("destaque_17912345678901234", highlight.shortcode)
+        assertEquals(InstagramBrowserImport.Target("highlight", "17912345678901234"), InstagramBrowserImport.targetAt(highlight.sourceUrl))
+
+        val profile = requireNotNull(InstagramBrowserImport.parse(payload(item, "profile", "someone")))
+        assertTrue(profile.isProfile)
+        assertEquals("profile:someone", profile.shortcode)
+        assertEquals(1, profile.items.size)
+
+        assertNull(InstagramBrowserImport.parse(payload(item, "story", "../direct")))
+        assertNull(InstagramBrowserImport.parse(payload(item, "highlight", "abc")))
+        assertNull(InstagramBrowserImport.parse(payload(item, "profile", "explore")))
+        assertNull(InstagramBrowserImport.parse(payload(item, "direct", "someone")))
+    }
+
+    @Test
+    fun `recognizes the page open in the browser`() {
+        assertEquals(InstagramBrowserImport.Target("story", "someone"), InstagramBrowserImport.targetAt("https://www.instagram.com/stories/Someone/"))
+        assertEquals(InstagramBrowserImport.Target("profile", "someone"), InstagramBrowserImport.targetAt("https://www.instagram.com/someone/?hl=pt"))
+        assertNull(InstagramBrowserImport.targetAt("https://www.instagram.com/explore/"))
+        assertNull(InstagramBrowserImport.targetAt("https://www.instagram.com/direct/inbox/"))
+        assertNull(InstagramBrowserImport.targetAt("https://www.instagram.com/"))
+        assertEquals(
+            InstagramBrowserImport.Target("highlight", "1791"),
+            InstagramBrowserImport.targetFor(InstagramUrl.parse("https://www.instagram.com/stories/highlights/1791/")),
+        )
+        assertEquals(
+            InstagramBrowserImport.Target("story", "nasa"),
+            InstagramBrowserImport.targetFor(InstagramUrl.parse("https://www.instagram.com/stories/nasa/123/")),
+        )
+        assertNull(InstagramBrowserImport.targetFor(InstagramUrl.Parsed.Story()))
+    }
+
+    private fun payload(items: String, kind: String, code: String) =
+        """{"version":1,"kind":"$kind","code":"$code","items":[$items]}"""
 
     private fun payload(items: String) = """{"version":1,"kind":"reel","code":"ExampleCode","items":[$items]}"""
 }

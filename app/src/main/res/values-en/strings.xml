@@ -70,8 +70,8 @@
 
     <string name="err_invalid_title">Link not recognized</string>
     <string name="err_invalid_body">Paste a post, Reel or IGTV link (instagram.com/p/…, instagram.com/reel/…), an Instagram profile (@username), a TikTok video (tiktok.com/@username/video/…, vm.tiktok.com/…) or an X post (x.com/username/status/…).</string>
-    <string name="err_story_title">Stories are not supported</string>
-    <string name="err_story_body">Stories are not supported yet. Use post, Reel or IGTV links.</string>
+    <string name="err_story_title">Stories need you to sign in</string>
+    <string name="err_story_body">Instagram only shows stories to signed-in users. Tap "Open this story in Instagram in Instatheft" and then Download stories.</string>
     <string name="err_notfound_title">Post not found</string>
     <string name="err_notfound_body">The post or profile may have been deleted, or the link is incomplete.</string>
     <string name="err_private_title">Content unavailable</string>
@@ -92,10 +92,15 @@
     <string name="instagram_browser_diagnostic_help">Start diagnostics and try to sign in. If you are sent back to sign-in, open this panel and copy the report. It records steps and HTTP results without saving passwords, cookies, codes, or full addresses.</string>
     <string name="instagram_browser_diagnostic_start">Start diagnostics</string>
     <string name="instagram_browser_diagnostic_copied">Report copied</string>
+    <string name="instagram_browser_open_this_story">Open this story in Instagram in Instatheft</string>
+    <string name="instagram_browser_open_this_profile">Open this profile in Instagram in Instatheft</string>
+    <string name="instagram_browser_import_story">Download stories</string>
+    <string name="instagram_browser_import_highlight">Download highlight</string>
+    <string name="instagram_browser_import_profile">Download profile picture</string>
     <string name="instagram_browser_open_this_post">Open this post in Instagram in Instatheft</string>
     <string name="instagram_browser_open_post">Open post</string>
     <string name="instagram_browser_import">Download media</string>
-    <string name="instagram_browser_hint">Sign in on the Instagram website and open the post you want to download.</string>
+    <string name="instagram_browser_hint">Sign in on the Instagram website and open the post, story or profile you want to download.</string>
     <string name="instagram_browser_load_failed">The Instagram page failed to load. Tap Sign in or try opening the post again.</string>
     <string name="instagram_browser_unavailable">Could not start importing media from Instagram.</string>
     <string name="instagram_browser_no_media">No downloadable files. Check that your account can open this post. Stream-only videos may be unavailable.</string>
@@ -152,6 +157,9 @@
     <string name="action_delete">Remove</string>
 
     <string name="msg_download_failed">Could not start the download.</string>
+    <string name="action_copy">Copy</string>
+    <string name="msg_copied">Copied. Paste it in another app.</string>
+    <string name="msg_copy_failed">Could not copy. Try downloading it.</string>
     <string name="msg_downloads_started">%d downloads started</string>
     <string name="msg_saved_to_gallery">Saved to your gallery (Instatheft folder)</string>
 
@@ -216,6 +224,12 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_11_0">
+        <item>Stories and highlights: when signed in, open the story (or paste its link) in Instagram in Instatheft and tap Download stories. You get all of that person current stories that your account can see.</item>
+        <item>Full-size profile picture of private accounts you follow: open the profile in the app browser and tap Download profile picture.</item>
+        <item>Photos and carousels from private profiles download with the same Download media.</item>
+        <item>New Copy button on each photo and video, to paste straight into another app.</item>
+    </string-array>
     <string-array name="changelog_1_10_6">
         <item>Fixed: "Download media" rejected every signed-in Instagram video and photo. The address check failed inside the app browser.</item>
         <item>Shorter changelog: each version opens and closes with a tap, only the current one starts open, and older ones sit under "Show older versions".</item>

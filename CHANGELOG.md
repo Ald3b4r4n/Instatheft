@@ -3,6 +3,17 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.0] - 2026-12-04
+
+### Adicionado
+- **Stories e destaques** pelo navegador logado. Links `instagram.com/stories/usuario/…`, `…/stories/highlights/ID/` e os curtos `instagram.com/s/…` de destaque passam a abrir no **Instagram no Instatheft**. Lá, **Baixar stories** ou **Baixar destaque** traz todos os itens atuais, consultando a API web (`web_profile_info` → `feed/reels_media`) com a sessão da conta. O alvo é o usuário, não o story da vez, então o avanço automático dos stories não cancela a importação.
+- **Foto de perfil** de contas fechadas que você segue: no perfil aberto no navegador, **Baixar foto de perfil** usa a versão em alta (`hd_profile_pic_url_info`), com a foto comum como reserva.
+- **Copiar** em cada foto e vídeo: o arquivo vai para a área de transferência (`content://` do próprio app) para colar em outro app. Só o último item copiado fica no cache.
+
+### Alterado
+- Fotos e carrosséis de perfis fechados usam o mesmo **Baixar mídias** dos vídeos, já corrigido na 1.10.6.
+- O aviso de story sem login agora explica o caminho pelo navegador do app.
+
 ## [1.10.6] - 2026-12-04
 
 ### Corrigido
@@ -245,6 +256,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.0
 [1.10.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.6
 [1.10.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.5
 [1.10.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.4

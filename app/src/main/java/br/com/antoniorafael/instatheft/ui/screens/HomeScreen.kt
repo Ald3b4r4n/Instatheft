@@ -125,7 +125,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             viewModel.onInstagramBrowserMedia(result.data?.getStringExtra(InstagramBrowserImport.EXTRA_MEDIA))
         }
     }
-    val instagramPost = InstagramUrl.parse(state.input) as? InstagramUrl.Parsed.Post
+    val instagramTarget = InstagramBrowserImport.targetFor(InstagramUrl.parse(state.input))
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 168.dp),
@@ -144,15 +144,20 @@ fun HomeScreen(viewModel: MainViewModel) {
                 onClear = viewModel::clear,
             )
         }
-        if (state.input.isBlank() || instagramPost != null || state.error == Reason.INSTAGRAM_BROWSER_IMPORT) {
+        if (state.input.isBlank() || instagramTarget != null || state.error == Reason.INSTAGRAM_BROWSER_IMPORT) {
             fullLine("instagram-browser") {
                 OutlinedButton(
-                    onClick = { instagramLogin.launch(InstagramLoginActivity.intent(context, instagramPost)) },
+                    onClick = { instagramLogin.launch(InstagramLoginActivity.intent(context, instagramTarget)) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(if (instagramPost != null) R.string.instagram_browser_open_this_post else R.string.instagram_browser_title))
+                    Text(stringResource(when (instagramTarget?.kind) {
+                        null -> R.string.instagram_browser_title
+                        "story", "highlight" -> R.string.instagram_browser_open_this_story
+                        "profile" -> R.string.instagram_browser_open_this_profile
+                        else -> R.string.instagram_browser_open_this_post
+                    }))
                 }
             }
         }
@@ -178,7 +183,9 @@ fun HomeScreen(viewModel: MainViewModel) {
                         total = post.items.size,
                         state = state.downloads[item.url] ?: DownloadState.Idle,
                         fromInstagramBrowser = state.fromInstagramBrowser,
+                        copying = item.url in state.copying,
                         onDownload = { viewModel.download(item) },
+                        onCopy = { viewModel.copy(item) },
                         onPreview = { preview = item },
                     )
                 }
@@ -558,7 +565,9 @@ private fun MediaCard(
     total: Int,
     state: DownloadState,
     fromInstagramBrowser: Boolean,
+    copying: Boolean,
     onDownload: () -> Unit,
+    onCopy: () -> Unit,
     onPreview: () -> Unit,
 ) {
     Surface(
@@ -623,6 +632,21 @@ private fun MediaCard(
                 }
             }
             DownloadAction(state, onDownload)
+            if (!item.isAudio) {
+                TextButton(
+                    onClick = onCopy,
+                    enabled = !copying,
+                    modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 6.dp),
+                ) {
+                    if (copying) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Rounded.ContentCopy, contentDescription = null, Modifier.size(16.dp))
+                    }
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.action_copy))
+                }
+            }
         }
     }
 }

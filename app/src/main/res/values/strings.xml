@@ -74,8 +74,8 @@
     <!-- Erros -->
     <string name="err_invalid_title">Link não reconhecido</string>
     <string name="err_invalid_body">Cole um link de post, Reel ou IGTV (instagram.com/p/…, instagram.com/reel/…), um perfil do Instagram (@usuario), um vídeo do TikTok (tiktok.com/@usuario/video/…, vm.tiktok.com/…) ou um post do X (x.com/usuario/status/…).</string>
-    <string name="err_story_title">Stories não são suportados</string>
-    <string name="err_story_body">Stories ainda não são suportados. Use links de posts, Reels ou IGTV.</string>
+    <string name="err_story_title">Stories precisam de login</string>
+    <string name="err_story_body">O Instagram só mostra stories para quem está logado. Toque em "Abrir este story no Instagram no Instatheft" e depois em Baixar stories.</string>
     <string name="err_notfound_title">Post não encontrado</string>
     <string name="err_notfound_body">O post ou perfil pode ter sido apagado, ou o link está incompleto.</string>
     <string name="err_private_title">Conteúdo indisponível</string>
@@ -96,10 +96,15 @@
     <string name="instagram_browser_diagnostic_help">Inicie o diagnóstico e tente entrar. Se voltar ao login, abra este painel e copie o relatório. Ele registra etapas e respostas HTTP sem guardar senhas, cookies, códigos ou endereços completos.</string>
     <string name="instagram_browser_diagnostic_start">Iniciar diagnóstico</string>
     <string name="instagram_browser_diagnostic_copied">Relatório copiado</string>
+    <string name="instagram_browser_open_this_story">Abrir este story no Instagram no Instatheft</string>
+    <string name="instagram_browser_open_this_profile">Abrir este perfil no Instagram no Instatheft</string>
+    <string name="instagram_browser_import_story">Baixar stories</string>
+    <string name="instagram_browser_import_highlight">Baixar destaque</string>
+    <string name="instagram_browser_import_profile">Baixar foto de perfil</string>
     <string name="instagram_browser_open_this_post">Abrir este post no Instagram no Instatheft</string>
     <string name="instagram_browser_open_post">Abrir publicação</string>
     <string name="instagram_browser_import">Baixar mídias</string>
-    <string name="instagram_browser_hint">Entre pelo site do Instagram e abra a publicação que quer baixar.</string>
+    <string name="instagram_browser_hint">Entre pelo site do Instagram e abra a publicação, o story ou o perfil que quer baixar.</string>
     <string name="instagram_browser_load_failed">A página do Instagram falhou ao carregar. Toque em Entrar ou tente abrir a publicação novamente.</string>
     <string name="instagram_browser_unavailable">Não foi possível iniciar a importação do Instagram.</string>
     <string name="instagram_browser_no_media">Nenhuma mídia disponível. Confira se sua conta consegue abrir a publicação. Vídeos disponíveis apenas por streaming podem ficar de fora.</string>
@@ -159,6 +164,9 @@
 
     <!-- Mensagens -->
     <string name="msg_download_failed">Não foi possível iniciar o download.</string>
+    <string name="action_copy">Copiar</string>
+    <string name="msg_copied">Copiado. É só colar em outro app.</string>
+    <string name="msg_copy_failed">Não foi possível copiar. Tente baixar.</string>
     <string name="msg_downloads_started">%d downloads iniciados</string>
     <string name="msg_saved_to_gallery">Salvo na galeria (pasta Instatheft)</string>
 
@@ -225,6 +233,12 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_11_0">
+        <item>Stories e destaques: com login, abra o story (ou cole o link) no Instagram no Instatheft e toque em Baixar stories. Vêm todos os stories atuais da pessoa, de quem sua conta pode ver.</item>
+        <item>Foto de perfil em alta de contas fechadas que você segue: abra o perfil no navegador do app e toque em Baixar foto de perfil.</item>
+        <item>Fotos e carrosséis de perfis fechados baixam pelo mesmo Baixar mídias.</item>
+        <item>Novo botão Copiar em cada foto e vídeo, para colar direto em outro app.</item>
+    </string-array>
     <string-array name="changelog_1_10_6">
         <item>Corrigido: "Baixar mídias" recusava todo vídeo e foto do Instagram com login. A conferência dos endereços falhava dentro do navegador do app.</item>
         <item>Novidades mais curtas: cada versão abre e fecha ao tocar, só a atual começa aberta e as antigas ficam em "Mostrar versões anteriores".</item>

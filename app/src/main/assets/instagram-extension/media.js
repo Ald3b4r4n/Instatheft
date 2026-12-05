@@ -91,6 +91,28 @@ void (() => {
             .map(url => ({ type: 'image', url }));
     }
 
+    const highlightPath = /^\/stories\/highlights\/(\d{1,25})\/?$/;
+    const storyPath = /^\/stories\/([A-Za-z0-9._]{1,30})(?:\/\d{1,25})?\/?$/;
+    const profilePath = /^\/([A-Za-z0-9._]{1,30})\/?$/;
+    const reserved = new Set(['p', 'reel', 'reels', 'tv', 'stories', 's', 'explore', 'accounts', 'direct', 'about',
+        'developer', 'legal', 'web', 'api', 'graphql', 'emails', 'challenge', 'privacy', 'terms', 'ajax', 'static',
+        'oauth', 'session', 'nametag', 'directory', 'topics', 'locations', 'popular', 'lite', 'meta', 'auth_platform',
+        'help', 'press', 'jobs', 'blog', 'download', 'contact', 'your_activity', 'highlights']);
+
+    // O que está aberto: post, stories de um usuário, destaque ou perfil. Nos stories o endereço muda
+    // a cada story que passa, então o alvo é o usuário (todos os stories dele).
+    function targetAt(pathname) {
+        let match = postPath.exec(pathname);
+        if (match) return { kind: match[1], code: match[2] };
+        match = highlightPath.exec(pathname);
+        if (match) return { kind: 'highlight', code: match[1] };
+        match = storyPath.exec(pathname);
+        if (match && match[1].toLowerCase() !== 'highlights') return { kind: 'story', code: match[1].toLowerCase() };
+        match = profilePath.exec(pathname);
+        if (match && !reserved.has(match[1].toLowerCase())) return { kind: 'profile', code: match[1].toLowerCase() };
+        return null;
+    }
+
     // O código do post (até 11 caracteres) é o id numérico da mídia em base 64 do Instagram.
     function mediaId(code) {
         const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -108,11 +130,9 @@ void (() => {
         return entry ? decodeURIComponent(entry.slice(name.length + 1)) : null;
     }
 
-    // Logado, a página do post não traz mais os dados no HTML: o site do Instagram busca a mídia
-    // na própria API web com a sessão da conta. Faz a mesma consulta, só para o post aberto.
-    async function fromApi(code) {
-        const id = mediaId(code);
-        if (!id) return [];
+    // Logado, o site do Instagram busca posts, stories e perfis na própria API web, com a sessão da
+    // conta. A extensão faz as mesmas consultas, só para a página aberta.
+    async function apiJson(path, label) {
         const headers = { 'X-IG-App-ID': '936619743392459', 'X-Requested-With': 'XMLHttpRequest' };
         const csrf = cookie('csrftoken');
         if (csrf) headers['X-CSRFToken'] = csrf;
@@ -121,42 +141,80 @@ void (() => {
             if (claim) headers['X-IG-WWW-Claim'] = claim;
         } catch {}
         try {
-            const response = await content.fetch('/api/v1/media/' + id + '/info/', {
+            const response = await content.fetch(path, {
                 credentials: 'same-origin', redirect: 'error', headers, signal: AbortSignal.timeout(8000),
             });
-            note('api status ' + response.status);
-            if (!response.ok) return [];
+            note(label + ' status ' + response.status);
+            if (!response.ok) return null;
             // JSON.parse aqui (e não response.json()) cria os objetos no contexto da extensão,
             // sem os wrappers que o Firefox põe em objetos vindos da página.
             const text = await response.text();
-            let data;
-            try { data = JSON.parse(text); } catch { note('api not json'); return []; }
-            const item = data?.items?.[0];
-            note('api items ' + (Array.isArray(data?.items) ? data.items.length : 'none'));
-            if (!item) return [];
-            const source = Array.isArray(item.carousel_media) && item.carousel_media.length ? item.carousel_media : [item];
-            for (const media of source.slice(0, 3)) {
-                note('api media type ' + media.media_type + ' videos ' + (Array.isArray(media.video_versions) ? media.video_versions.length : 'none') +
-                    ' images ' + (Array.isArray(media.image_versions2?.candidates) ? media.image_versions2.candidates.length : 'none') +
-                    (media.video_dash_manifest ? ' dash' : ''));
-            }
-            return source.slice(0, 20).map(mediaItem).filter(Boolean);
+            try { return JSON.parse(text); } catch { note(label + ' not json'); return null; }
         } catch (error) {
-            note('api error ' + (error?.name || 'unknown'));
-            return [];
+            note(label + ' error ' + (error?.name || 'unknown'));
+            return null;
         }
     }
 
-    async function importPost() {
-        const path = location.pathname;
-        const post = postPath.exec(path);
-        if (!post) return null;
-        const [, kind, code] = post;
+    function describe(label, media) {
+        note(label + ' media type ' + media.media_type + ' videos ' + (Array.isArray(media.video_versions) ? media.video_versions.length : 'none') +
+            ' images ' + (Array.isArray(media.image_versions2?.candidates) ? media.image_versions2.candidates.length : 'none') +
+            (media.video_dash_manifest ? ' dash' : ''));
+    }
+
+    async function fromApi(code) {
+        const id = mediaId(code);
+        if (!id) return [];
+        const data = await apiJson('/api/v1/media/' + id + '/info/', 'api');
+        const item = data?.items?.[0];
+        note('api items ' + (Array.isArray(data?.items) ? data.items.length : 'none'));
+        if (!item) return [];
+        const source = Array.isArray(item.carousel_media) && item.carousel_media.length ? item.carousel_media : [item];
+        source.slice(0, 3).forEach(media => describe('api', media));
+        return source.slice(0, 60).map(mediaItem).filter(Boolean);
+    }
+
+    async function profileUser(username) {
+        const data = await apiJson('/api/v1/users/web_profile_info/?username=' + encodeURIComponent(username), 'profile');
+        const user = data?.data?.user;
+        if (!user) note('profile user none');
+        return user && typeof user === 'object' ? user : null;
+    }
+
+    async function fromReel(reelId, label) {
+        const data = await apiJson('/api/v1/feed/reels_media/?reel_ids=' + encodeURIComponent(reelId), label);
+        const reel = data?.reels?.[reelId] || (Array.isArray(data?.reels_media) ? data.reels_media[0] : null);
+        const items = Array.isArray(reel?.items) ? reel.items : [];
+        note(label + ' items ' + items.length);
+        if (items[0]) describe(label, items[0]);
+        return items.slice(0, 60).map(mediaItem).filter(Boolean);
+    }
+
+    async function fromStories(username) {
+        const user = await profileUser(username);
+        const id = String(user?.id || '');
+        if (!/^\d{1,25}$/.test(id)) return [];
+        return fromReel(id, 'story');
+    }
+
+    async function fromProfile(username) {
+        const user = await profileUser(username);
+        if (!user) return [];
+        let hd = null;
+        const id = String(user.id || '');
+        if (/^\d{1,25}$/.test(id)) {
+            const info = await apiJson('/api/v1/users/' + id + '/info/', 'profile info');
+            hd = info?.user?.hd_profile_pic_url_info?.url || null;
+        }
+        const url = mediaUrl(hd, 'image') || mediaUrl(user.profile_pic_url_hd, 'image') || mediaUrl(user.profile_pic_url, 'image');
+        return url ? [{ type: 'image', url }] : [];
+    }
+
+    async function fromPost(code) {
         const pageBlocks = Array.from(document.querySelectorAll('script[type="application/json"]'), node => node.textContent);
         let items = readPost(pageBlocks, code);
         note('page items ' + items.length);
         if (!items.length) items = await fromApi(code);
-        if (pageBlocks.length && items.length) note('import items ' + items.length);
         if (!items.length) {
             try {
                 const response = await content.fetch(location.href, {
@@ -172,17 +230,29 @@ void (() => {
                 note('html error ' + (error?.name || 'unknown'));
             }
         }
-        if (location.pathname !== path) {
-            note('page changed');
-            return null;
-        }
         if (!items.length) {
             items = renderedMedia(code);
             note('rendered items ' + items.length);
         }
-        items = [...new Map(items.map(item => [item.url, item])).values()].slice(0, 20);
-        const payload = { version: 1, kind, code, items };
-        while (JSON.stringify(payload).length > 48000) items.pop();
+        return items;
+    }
+
+    async function importPost() {
+        const target = targetAt(location.pathname);
+        if (!target) return null;
+        let items;
+        if (target.kind === 'story') items = await fromStories(target.code);
+        else if (target.kind === 'highlight') items = await fromReel('highlight:' + target.code, 'highlight');
+        else if (target.kind === 'profile') items = await fromProfile(target.code);
+        else items = await fromPost(target.code);
+        const now = targetAt(location.pathname);
+        if (!now || now.kind !== target.kind || now.code !== target.code) {
+            note('page changed');
+            return null;
+        }
+        items = [...new Map(items.map(item => [item.url, item])).values()].slice(0, 60);
+        const payload = { version: 1, kind: target.kind, code: target.code, items };
+        while (JSON.stringify(payload).length > 190000) items.pop();
         return items.length ? payload : null;
     }
 

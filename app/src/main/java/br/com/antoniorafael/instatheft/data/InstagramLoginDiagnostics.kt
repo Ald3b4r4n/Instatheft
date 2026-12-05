@@ -46,8 +46,13 @@ internal fun instagramLoginRoute(raw: String?): String {
             path.contains("two_step_verification") -> "Instagram verification"
         path.startsWith("/accounts/login") -> "Instagram sign-in"
         path.startsWith("/accounts/edit") -> "Instagram account settings"
-        InstagramBrowserImport.postAt(raw) != null -> "Instagram post"
-        else -> "Instagram page"
+        else -> when (InstagramBrowserImport.targetAt(raw)?.kind) {
+            null -> "Instagram page"
+            "story" -> "Instagram story"
+            "highlight" -> "Instagram highlight"
+            "profile" -> "Instagram profile"
+            else -> "Instagram post"
+        }
     }
 }
 
@@ -59,7 +64,7 @@ internal fun instagramAuthHttpEvent(stage: String, method: String, status: Int, 
     return "$method $stage HTTP $status" + if (redirect) " redirect" else ""
 }
 
-private val importTrace = Regex("""(page|api|html|rendered|import|image|video)( ([a-z_-]{1,16}|[0-9]{1,4})){1,10}""")
+private val importTrace = Regex("""(page|api|html|rendered|import|image|video|story|highlight|profile)( ([a-z_-]{1,16}|[0-9]{1,4})){1,10}""")
 
 /** Etapas da importação vindas da extensão: só palavras e números fixos, nunca endereços ou ids longos. */
 internal fun instagramImportTrace(entry: String?): String? =

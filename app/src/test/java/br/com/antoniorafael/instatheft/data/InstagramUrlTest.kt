@@ -28,7 +28,15 @@ class InstagramUrlTest {
     }
 
     @Test fun `detecta stories`() {
-        assertEquals(InstagramUrl.Parsed.Story, InstagramUrl.parse("https://www.instagram.com/stories/nasa/3456789012345678901/"))
+        assertEquals(InstagramUrl.Parsed.Story(username = "nasa"), InstagramUrl.parse("https://www.instagram.com/stories/nasa/3456789012345678901/"))
+        assertEquals(InstagramUrl.Parsed.Story(username = "nasa"), InstagramUrl.parse("veja https://instagram.com/stories/NASA?igsh=x"))
+        assertEquals(
+            InstagramUrl.Parsed.Story(highlightId = "17912345678901234"),
+            InstagramUrl.parse("https://www.instagram.com/stories/highlights/17912345678901234/"),
+        )
+        val short = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString("highlight:17912345678901234".toByteArray())
+        assertEquals(InstagramUrl.Parsed.Story(highlightId = "17912345678901234"), InstagramUrl.parse("https://www.instagram.com/s/$short?story_media_id=1"))
+        assertEquals(InstagramUrl.Parsed.Story(), InstagramUrl.parse("https://www.instagram.com/s/aGVsbG8gd29ybGQ"))
     }
 
     @Test fun `rejeita links invalidos`() {

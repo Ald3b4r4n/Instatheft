@@ -33,6 +33,7 @@ class InstatheftApp : Application(), SingletonImageLoader.Factory {
     val tiktok by lazy { br.com.antoniorafael.instatheft.data.TikTokExtractor(httpClient) }
     val x by lazy { br.com.antoniorafael.instatheft.data.XExtractor(httpClient) }
     val downloader by lazy { MediaDownloader(this) }
+    val clipboard by lazy { br.com.antoniorafael.instatheft.data.MediaClipboard(this, httpClient) }
     val preferences by lazy { AppPreferences(this) }
     val updateChecker by lazy { UpdateChecker(httpClient, BuildConfig.GITHUB_REPO) }
     val updateInstaller by lazy { br.com.antoniorafael.instatheft.data.UpdateInstaller(this, httpClient) }
