@@ -3,6 +3,16 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.3] - 2026-12-05
+
+### Corrigido
+- **Baixar stories** ainda falhava na 1.11.2. O diagnóstico mostrou três coisas:
+  - não havia stories no HTML (`story page items 0`);
+  - o endereço não trazia o id do story (`story current none`);
+  - o vídeo na tela é um `blob:` (`video rejected scheme`).
+
+  O site busca os stories por GraphQL depois de abrir a página. Agora um script de fundo da extensão (`stories.js`) lê uma cópia das respostas de `graphql/query`, `api/graphql` e `api/v1/feed/*`, que chegam à página sem alteração. Ele guarda na memória, por até 1 hora, os itens de story de cada usuário e destaque. **Baixar stories** e **Baixar destaque** usam primeiro esses itens. O diagnóstico só mostra contagens (`story captured items N of N with N`).
+
 ## [1.11.2] - 2026-12-05
 
 ### Corrigido
@@ -274,6 +284,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.3
 [1.11.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.2
 [1.11.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.1
 [1.11.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.0

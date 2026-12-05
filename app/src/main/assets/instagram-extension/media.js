@@ -278,7 +278,10 @@ void (() => {
     // O story que está na tela: o endereço traz o id dele (/stories/usuario/ID/).
     async function currentStory() {
         const match = /^\/stories\/[A-Za-z0-9._]{1,30}\/(\d{1,25})\/?$/.exec(location.pathname);
-        if (!match) { note('story current none'); return []; }
+        if (!match) {
+            note('story current none parts ' + Math.min(location.pathname.split('/').filter(Boolean).length, 99));
+            return [];
+        }
         const data = await apiJson('/api/v1/media/' + match[1] + '/info/', 'story media');
         const item = data?.items?.[0];
         note('story media items ' + (Array.isArray(data?.items) ? data.items.length : 'none'));
@@ -303,11 +306,28 @@ void (() => {
         return url ? [{ type: 'image', url }] : [];
     }
 
-    // Stories: todos os da conta pelos dados da página ou pela API; se o Instagram recusar
-    // (a 1.11.1 recebeu 500 em reels_media), pelo menos o story aberto.
+    // Stories que o site já recebeu para a conta (o script de fundo stories.js guarda uma cópia
+    // das respostas). É a fonte principal: no app, a consulta direta de stories responde 500.
+    async function captured(key, label) {
+        try {
+            const reply = await browser.runtime.sendMessage({ action: 'captured', key });
+            const list = Array.isArray(reply?.items) ? reply.items : [];
+            note(label + ' captured items ' + list.length + ' of ' + Math.min(reply?.responses || 0, 9999) +
+                ' with ' + Math.min(reply?.withStories || 0, 9999));
+            if (list[0]) describe(label, list[0]);
+            return list.slice(0, 60).map(mediaItem).filter(Boolean);
+        } catch (error) {
+            note(label + ' captured error ' + (error?.name || 'unknown'));
+            return [];
+        }
+    }
+
+    // Stories: os que o site já carregou, os dados da página, a API e, por fim, o story aberto.
     async function fromStories(username) {
+        let items = await captured('user:' + username, 'story');
+        if (items.length) return items;
         const pageBlocks = Array.from(document.querySelectorAll('script[type="application/json"]'), node => node.textContent);
-        let items = storyItemsIn(pageBlocks, username);
+        items = storyItemsIn(pageBlocks, username);
         note('story page items ' + items.length);
         if (items.length) return items;
         const user = await profileUser(username);
@@ -321,7 +341,8 @@ void (() => {
     async function fromHighlight(code) {
         const pageBlocks = Array.from(document.querySelectorAll('script[type="application/json"]'), node => node.textContent)
             .filter(content => content.includes('highlight:' + code));
-        let items = await fromReel('highlight:' + code, 'highlight');
+        let items = await captured('highlight:' + code, 'highlight');
+        if (!items.length) items = await fromReel('highlight:' + code, 'highlight');
         if (!items.length) {
             items = storyItemsIn(pageBlocks, null);
             note('highlight page items ' + items.length);
