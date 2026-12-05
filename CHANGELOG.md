@@ -3,6 +3,16 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.2] - 2026-12-05
+
+### Corrigido
+- **Baixar stories** continuava em "nenhuma mídia". O diagnóstico da 1.11.1 mostrou que o id da conta já era encontrado, mas o Instagram respondia **500** em `feed/reels_media` e **404** em `feed/user/{id}/story` (esta saiu). Agora a ordem é:
+  1. os itens de story que a própria página já carregou (filtrados pelo usuário);
+  2. `feed/reels_media`;
+  3. o story aberto, pelo id no endereço (`/stories/usuario/ID/` → `media/{id}/info`);
+  4. a mídia que está tocando na tela.
+- Destaques usam o mesmo caminho quando `feed/reels_media` não traz itens.
+
 ## [1.11.1] - 2026-12-04
 
 ### Corrigido
@@ -264,6 +274,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.2
 [1.11.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.1
 [1.11.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.0
 [1.10.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.6

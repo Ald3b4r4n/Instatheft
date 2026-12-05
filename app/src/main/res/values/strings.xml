@@ -233,6 +233,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_11_2">
+        <item>Corrigido: Baixar stories não trazia nada porque o Instagram recusava a consulta de stories. Agora o app lê os stories que a própria página já carregou e, se não houver, baixa o story aberto na tela.</item>
+    </string-array>
     <string-array name="changelog_1_11_1">
         <item>Corrigido: Baixar stories e Baixar foto de perfil não achavam a conta. Agora o app procura a conta na própria página, no perfil e na busca do Instagram. Para a foto, usa a da tela como último recurso.</item>
     </string-array>

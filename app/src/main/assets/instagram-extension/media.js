@@ -248,19 +248,85 @@ void (() => {
         return items.slice(0, 60).map(mediaItem).filter(Boolean);
     }
 
+    // Itens de story nos dados da página (o site já os carrega para tocar os stories).
+    function storyItemsIn(blocks, username) {
+        const found = new Map();
+        for (const content of blocks) {
+            if (!content.includes('image_versions2') && !content.includes('video_versions')) continue;
+            let root;
+            try { root = JSON.parse(content); } catch { continue; }
+            const queue = [root];
+            for (let index = 0; index < queue.length && index < 50000; index++) {
+                const node = queue[index];
+                if (!node || typeof node !== 'object') continue;
+                const isStory = node.product_type === 'story' || node.expiring_at != null;
+                const owner = String(node.user?.username || node.owner?.username || '').toLowerCase();
+                if (isStory && (node.image_versions2 || node.video_versions) && (!username || owner === username)) {
+                    const item = mediaItem(node);
+                    if (item && found.size < 60) found.set(item.url, item);
+                    continue;
+                }
+                for (const child of Object.values(node)) {
+                    if (queue.length >= 50000) break;
+                    if (child && typeof child === 'object') queue.push(child);
+                }
+            }
+        }
+        return [...found.values()];
+    }
+
+    // O story que está na tela: o endereço traz o id dele (/stories/usuario/ID/).
+    async function currentStory() {
+        const match = /^\/stories\/[A-Za-z0-9._]{1,30}\/(\d{1,25})\/?$/.exec(location.pathname);
+        if (!match) { note('story current none'); return []; }
+        const data = await apiJson('/api/v1/media/' + match[1] + '/info/', 'story media');
+        const item = data?.items?.[0];
+        note('story media items ' + (Array.isArray(data?.items) ? data.items.length : 'none'));
+        if (item) describe('story', item);
+        const media = mediaItem(item);
+        return media ? [media] : [];
+    }
+
+    // Último recurso: a mídia que está tocando no visualizador de stories.
+    function renderedStory() {
+        const visible = element => element.clientWidth >= 180 && element.clientHeight >= 180;
+        const video = [...document.querySelectorAll('video')].find(visible);
+        if (video) {
+            const url = mediaUrl(String(video.currentSrc || video.src || ''), 'video');
+            note('story rendered video ' + (url ? 'yes' : 'no'));
+            return url ? [{ type: 'video', url, thumbnail: mediaUrl(String(video.poster || ''), 'image') }] : [];
+        }
+        const image = [...document.querySelectorAll('img')].filter(visible)
+            .sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+        const url = image ? mediaUrl(String(image.currentSrc || image.src || ''), 'image') : null;
+        note('story rendered image ' + (url ? 'yes' : 'no'));
+        return url ? [{ type: 'image', url }] : [];
+    }
+
+    // Stories: todos os da conta pelos dados da página ou pela API; se o Instagram recusar
+    // (a 1.11.1 recebeu 500 em reels_media), pelo menos o story aberto.
     async function fromStories(username) {
+        const pageBlocks = Array.from(document.querySelectorAll('script[type="application/json"]'), node => node.textContent);
+        let items = storyItemsIn(pageBlocks, username);
+        note('story page items ' + items.length);
+        if (items.length) return items;
         const user = await profileUser(username);
         const id = numeric(user?.id);
-        if (!id) return [];
-        let items = await fromReel(id, 'story');
+        if (id) items = await fromReel(id, 'story');
+        if (!items.length) items = await currentStory();
+        if (!items.length) items = renderedStory();
+        return items;
+    }
+
+    async function fromHighlight(code) {
+        const pageBlocks = Array.from(document.querySelectorAll('script[type="application/json"]'), node => node.textContent)
+            .filter(content => content.includes('highlight:' + code));
+        let items = await fromReel('highlight:' + code, 'highlight');
         if (!items.length) {
-            // Alternativa: a lista de stories do usuário.
-            const data = await apiJson('/api/v1/feed/user/' + id + '/story/', 'story feed');
-            const reel = data?.reel;
-            const list = Array.isArray(reel?.items) ? reel.items : [];
-            note('story feed items ' + list.length);
-            items = list.slice(0, 60).map(mediaItem).filter(Boolean);
+            items = storyItemsIn(pageBlocks, null);
+            note('highlight page items ' + items.length);
         }
+        if (!items.length) items = renderedStory();
         return items;
     }
 
@@ -323,7 +389,7 @@ void (() => {
         if (!target) return null;
         let items;
         if (target.kind === 'story') items = await fromStories(target.code);
-        else if (target.kind === 'highlight') items = await fromReel('highlight:' + target.code, 'highlight');
+        else if (target.kind === 'highlight') items = await fromHighlight(target.code);
         else if (target.kind === 'profile') items = await fromProfile(target.code);
         else items = await fromPost(target.code);
         const now = targetAt(location.pathname);
