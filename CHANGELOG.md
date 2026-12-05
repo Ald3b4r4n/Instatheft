@@ -3,6 +3,11 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.10.1] - 2026-12-04
+
+### Corrigido
+- Depois de entrar, a publicação aberta no navegador interno mostrava só **Recarregar publicação** e nenhum botão de download. O login termina com navegação interna do Instagram, sem carregar a página de novo, então a extensão que lê a publicação não estava na página. O botão agora é sempre **Baixar mídias**: se a extensão ainda não estiver conectada, o app recarrega a página e importa as mídias assim que ela conectar.
+
 ## [1.10.0] - 2026-12-04
 
 ### Adicionado
@@ -198,6 +203,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.10.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.1
 [1.10.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.0
 [1.9.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.9.1
 [1.9.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.9.0

@@ -71,7 +71,7 @@ O WhatsApp guarda no aparelho os status que você já viu, na pasta `Android/med
 
 #### Publicações privadas no navegador interno
 
-Abra **Instagram no Instatheft**, entre pelo site oficial e abra a publicação que sua conta consegue ver. Você também pode compartilhar o link com o Instatheft e usar o botão para abrir essa publicação no navegador interno. Toque em **Importar mídias**. O navegador usa o motor Gecko do Firefox e guarda a sessão localmente. Vídeos sem arquivo MP4 direto podem ficar indisponíveis. As mídias importadas por esse fluxo não entram no histórico.
+Abra **Instagram no Instatheft**, entre pelo site oficial e abra a publicação que sua conta consegue ver. Você também pode compartilhar o link com o Instatheft e usar o botão para abrir essa publicação no navegador interno. Toque em **Baixar mídias**. O navegador usa o motor Gecko do Firefox e guarda a sessão localmente. Vídeos sem arquivo MP4 direto podem ficar indisponíveis. As mídias importadas por esse fluxo não entram no histórico.
 
 Se o login ficar voltando para o começo (acontece com algumas contas até no Chrome do celular), peça ao Instagram um link de login por email. Depois, nas opções do navegador, use **Entrar com link do email**: no email, segure o botão "Entrar como…", copie o link e cole no Instatheft. O link abre no navegador interno, e o Instagram pode pedir um código.
 
@@ -219,7 +219,7 @@ WhatsApp keeps the statuses you have viewed on the device, in `Android/media/com
 
 #### Private posts in the built-in browser
 
-Open **Instagram in Instatheft**, sign in on the official website and open a post your account can see. You can also share a link with Instatheft and use the button to open that post in the built-in browser. Tap **Import media**. The browser uses the Firefox Gecko engine and stores the session locally. Videos without a direct MP4 file may be unavailable. Media imported this way stays out of the history.
+Open **Instagram in Instatheft**, sign in on the official website and open a post your account can see. You can also share a link with Instatheft and use the button to open that post in the built-in browser. Tap **Download media**. The browser uses the Firefox Gecko engine and stores the session locally. Videos without a direct MP4 file may be unavailable. Media imported this way stays out of the history.
 
 If signing in keeps going back to the start (it happens with some accounts even in mobile Chrome), ask Instagram for a login link by email. Then, in the browser options, use **Sign in with email link**: long-press the "Log in as…" button in the email, copy the link and paste it in Instatheft. The link opens in the built-in browser, and Instagram may ask for a code.
 

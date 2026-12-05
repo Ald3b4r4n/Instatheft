@@ -77,6 +77,10 @@ class InstagramLoginActivity : ComponentActivity() {
     private var pending by mutableStateOf<ImportRequest?>(null)
     private var sequence = 0
     private var importTimeout: Job? = null
+    /** Tocou em Baixar sem a extensão conectada: recarrega a página e importa assim que ela conectar. */
+    private var importWhenReady by mutableStateOf(false)
+    private var readyPost: InstagramUrl.Parsed.Post? = null
+    private var readyTimeout: Job? = null
     private var view: GeckoView? = null
     private val requestedPost by lazy { InstagramBrowserImport.postAt(intent.getStringExtra(EXTRA_POST)) }
 
@@ -154,6 +158,7 @@ class InstagramLoginActivity : ComponentActivity() {
                     page = url
                     diagnostics.note("page ${instagramLoginRoute(url)}")
                     clearImport()
+                    if (InstagramBrowserImport.postAt(url) != readyPost) cancelImportWhenReady()
                     if (extension != null) messageId = null
                 }
             }
@@ -214,6 +219,10 @@ class InstagramLoginActivity : ComponentActivity() {
                 return
             }
             port = connected
+            if (importWhenReady) {
+                cancelImportWhenReady()
+                importPost()
+            }
             connected.setDelegate(object : WebExtension.PortDelegate {
                 override fun onPortMessage(message: Any, source: WebExtension.Port) {
                     val request = pending ?: return
@@ -257,6 +266,35 @@ class InstagramLoginActivity : ComponentActivity() {
                 messageId = R.string.instagram_browser_no_media
             }
         }
+    }
+
+    /**
+     * Se a página foi aberta sem recarregar (navegação interna do Instagram, por exemplo logo após o login),
+     * a extensão ainda não está nela. Recarrega e baixa assim que ela conectar.
+     */
+    private fun downloadPost() {
+        if (port != null) return importPost()
+        val post = InstagramBrowserImport.postAt(page) ?: return
+        if (importWhenReady) return
+        diagnostics.note("reload before import")
+        importWhenReady = true
+        readyPost = post
+        messageId = null
+        readyTimeout = lifecycleScope.launch {
+            delay(20_000)
+            if (importWhenReady) {
+                importWhenReady = false
+                messageId = R.string.instagram_browser_no_media
+            }
+        }
+        session.reload()
+    }
+
+    private fun cancelImportWhenReady() {
+        readyTimeout?.cancel()
+        readyTimeout = null
+        importWhenReady = false
+        readyPost = null
     }
 
     private fun clearImport() {
@@ -325,7 +363,7 @@ class InstagramLoginActivity : ComponentActivity() {
                         )
                     }
                 }
-                if (loading || pending != null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (loading || pending != null || importWhenReady) LinearProgressIndicator(Modifier.fillMaxWidth())
                 AndroidView(
                     factory = { context ->
                         GeckoView(context).also {
@@ -341,10 +379,10 @@ class InstagramLoginActivity : ComponentActivity() {
                     messageId?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
                     when {
                         currentPost != null -> Button(
-                            onClick = { if (port == null) session.reload() else importPost() },
-                            enabled = extension != null && !loading && pending == null,
+                            onClick = ::downloadPost,
+                            enabled = extension != null && pending == null && !importWhenReady && (port != null || !loading),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text(stringResource(if (port == null && !loading) R.string.instagram_browser_reload else R.string.instagram_browser_import)) }
+                        ) { Text(stringResource(R.string.instagram_browser_import)) }
                         requestedPost != null -> Button(
                             onClick = { session.loadUri(InstagramBrowserImport.postUrl(requireNotNull(requestedPost))) },
                             enabled = session.isOpen && !loading,
@@ -416,6 +454,7 @@ class InstagramLoginActivity : ComponentActivity() {
 
     override fun onDestroy() {
         clearImport()
+        cancelImportWhenReady()
         extension?.let { session.webExtensionController.setMessageDelegate(it, null, NATIVE_APP) }
         extension?.setMessageDelegate(null, DIAGNOSTIC_APP)
         port?.disconnect()

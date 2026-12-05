@@ -93,15 +93,14 @@
     <string name="instagram_browser_diagnostic_start">Start diagnostics</string>
     <string name="instagram_browser_diagnostic_copied">Report copied</string>
     <string name="instagram_browser_open_post">Open post</string>
-    <string name="instagram_browser_reload">Reload post</string>
-    <string name="instagram_browser_import">Import media</string>
+    <string name="instagram_browser_import">Download media</string>
     <string name="instagram_browser_hint">Sign in on the Instagram website and open the post you want to download.</string>
     <string name="instagram_browser_load_failed">The Instagram page failed to load. Tap Sign in or try opening the post again.</string>
     <string name="instagram_browser_unavailable">Could not start importing media from Instagram.</string>
     <string name="instagram_browser_no_media">No downloadable files. Check that your account can open this post. Stream-only videos may be unavailable.</string>
     <string name="instagram_browser_imported">Instagram session</string>
     <string name="instagram_browser_invalid_title">Instagram files unavailable</string>
-    <string name="instagram_browser_invalid_body">Open the post in Instagram in Instatheft and tap Import media again.</string>
+    <string name="instagram_browser_invalid_body">Open the post in Instagram in Instatheft and tap Download media again.</string>
     <string name="err_ratelimit_title">Too many attempts</string>
     <string name="err_ratelimit_body">The social network is temporarily limiting requests. Wait a few minutes and try again.</string>
     <string name="err_network_title">No connection</string>
@@ -211,6 +210,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_10_1">
+        <item>Fixed: after signing in, a post showed only "Reload post". The button is now always "Download media": if needed, the app reloads the page and imports on its own.</item>
+    </string-array>
     <string-array name="changelog_1_10_0">
         <item>Instagram in Instatheft: new "Sign in with email link" in the browser options. When signing in keeps going back to the start, paste the "Log in as…" link Instagram sends by email and sign in through it.</item>
     </string-array>
