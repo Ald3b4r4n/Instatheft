@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.10.6] - 2026-12-04
+
+### Corrigido
+- **Baixar mídias** recusava toda mídia do Instagram com login. O diagnóstico da 1.10.5 mostrou a API respondendo com o vídeo (`media type 2 videos 3`), mas todos os endereços recusados como `invalid`. A conferência usava `URL` e `url.searchParams`, objetos do DOM que, no script de conteúdo do Firefox (GeckoView), passam por wrappers e lançavam erro. Agora a conferência é feita só com texto: HTTPS, host `cdninstagram.com`/`fbcdn.net`, extensão e ausência de trechos (`bytestart`/`byteend`). O app continua validando de novo antes de baixar.
+- O diagnóstico não perde mais etapas quando a mesma recusa se repete. A extensão agrupa repetições seguidas e envia até 40 etapas.
+
+### Alterado
+- **Novidades** em Sobre ficou retrátil: cada versão abre e fecha ao tocar, e só a atual começa aberta. A lista mostra as 5 versões mais recentes, e as anteriores ficam atrás de **Mostrar versões anteriores**.
+
 ## [1.10.5] - 2026-12-04
 
 ### Corrigido
@@ -236,6 +245,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.10.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.6
 [1.10.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.5
 [1.10.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.4
 [1.10.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.3

@@ -1,5 +1,12 @@
 package br.com.antoniorafael.instatheft.ui.screens
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -247,11 +254,24 @@ private fun AppearanceCard(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
 @Composable
 private fun ChangelogCard() {
     val uri = LocalUriHandler.current
+    val current = BuildConfig.VERSION_NAME.substringBefore('-')
+    // Cada versão abre e fecha ao tocar; só a atual começa aberta. As antigas ficam escondidas.
+    var expanded by rememberSaveable { mutableStateOf(setOf(current)) }
+    var showOlder by rememberSaveable { mutableStateOf(false) }
+    val visible = if (showOlder) CHANGELOG else CHANGELOG.take(RECENT_VERSIONS)
     SectionCard {
         CardTitle(Icons.Rounded.NewReleases, R.string.about_changelog)
-        CHANGELOG.forEach { entry ->
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Spacer(Modifier.height(8.dp))
+        visible.forEach { entry ->
+            val open = entry.version in expanded
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable { expanded = if (open) expanded - entry.version else expanded + entry.version }
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(
                     Modifier.clip(CircleShape).background(Brand.horizontalGradient).padding(horizontal = 10.dp, vertical = 3.dp),
                 ) {
@@ -259,25 +279,44 @@ private fun ChangelogCard() {
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(entry.date, style = MonoStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (entry.version == BuildConfig.VERSION_NAME.substringBefore('-')) {
+                if (entry.version == current) {
                     Spacer(Modifier.width(8.dp))
                     GradientText(stringResource(R.string.about_current), style = MaterialTheme.typography.labelLarge)
                 }
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    if (open) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = stringResource(if (open) R.string.about_collapse else R.string.about_expand),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Spacer(Modifier.height(8.dp))
-            stringArrayResource(entry.notes).forEach { note ->
-                Row(Modifier.padding(vertical = 2.dp)) {
-                    Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(16.dp))
-                    Text(note, style = MaterialTheme.typography.bodyMedium)
+            AnimatedVisibility(open) {
+                Column(Modifier.padding(bottom = 8.dp)) {
+                    stringArrayResource(entry.notes).forEach { note ->
+                        Row(Modifier.padding(vertical = 2.dp)) {
+                            Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(16.dp))
+                            Text(note, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+        if (CHANGELOG.size > RECENT_VERSIONS) {
+            TextButton(onClick = { showOlder = !showOlder }, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    if (showOlder) stringResource(R.string.about_hide_older)
+                    else stringResource(R.string.about_show_older, CHANGELOG.size - RECENT_VERSIONS),
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = { uri.openUri(RELEASES_URL) }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.about_all_releases))
         }
     }
 }
+
+private const val RECENT_VERSIONS = 5
 
 // ---------------------------------------------------------------------------- aviso legal
 

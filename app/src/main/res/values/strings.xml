@@ -215,12 +215,20 @@
 
     <string name="about_changelog">Novidades</string>
     <string name="about_current">atual</string>
+    <string name="about_expand">Mostrar novidades</string>
+    <string name="about_collapse">Ocultar novidades</string>
+    <string name="about_show_older">Mostrar versões anteriores (%d)</string>
+    <string name="about_hide_older">Ocultar versões anteriores</string>
     <string name="about_all_releases">Ver todas as versões</string>
 
     <string name="about_legal_title">Uso responsável</string>
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_10_6">
+        <item>Corrigido: "Baixar mídias" recusava todo vídeo e foto do Instagram com login. A conferência dos endereços falhava dentro do navegador do app.</item>
+        <item>Novidades mais curtas: cada versão abre e fecha ao tocar, só a atual começa aberta e as antigas ficam em "Mostrar versões anteriores".</item>
+    </string-array>
     <string-array name="changelog_1_10_5">
         <item>Corrigido: com login, a consulta do post respondia, mas "Baixar mídias" não aproveitava a resposta. O diagnóstico do login também passa a mostrar por que uma mídia foi recusada.</item>
     </string-array>

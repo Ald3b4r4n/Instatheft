@@ -232,7 +232,7 @@ class InstagramLoginActivity : ComponentActivity() {
                     clearImport()
                     val raw = reply.optJSONObject("payload")?.toString()
                     reply.optJSONArray("trace")?.let { trace ->
-                        for (i in 0 until minOf(trace.length(), 24)) instagramImportTrace(trace.optString(i))?.let(diagnostics::note)
+                        for (i in 0 until minOf(trace.length(), 40)) instagramImportTrace(trace.optString(i))?.let(diagnostics::note)
                     }
                     diagnostics.note(if (raw == null) "import found no media" else "import returned media")
                     val post = InstagramBrowserImport.parse(raw)

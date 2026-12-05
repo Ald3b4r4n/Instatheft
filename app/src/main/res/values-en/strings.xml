@@ -206,12 +206,20 @@
 
     <string name="about_changelog">What\'s new</string>
     <string name="about_current">current</string>
+    <string name="about_expand">Show changes</string>
+    <string name="about_collapse">Hide changes</string>
+    <string name="about_show_older">Show older versions (%d)</string>
+    <string name="about_hide_older">Hide older versions</string>
     <string name="about_all_releases">See all versions</string>
 
     <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_10_6">
+        <item>Fixed: "Download media" rejected every signed-in Instagram video and photo. The address check failed inside the app browser.</item>
+        <item>Shorter changelog: each version opens and closes with a tap, only the current one starts open, and older ones sit under "Show older versions".</item>
+    </string-array>
     <string-array name="changelog_1_10_5">
         <item>Fixed: when signed in, the post lookup answered but "Download media" did not use the answer. The login diagnostics also show why a media item was rejected.</item>
     </string-array>

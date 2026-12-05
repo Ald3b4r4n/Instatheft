@@ -6,7 +6,8 @@ void (() => {
     // Resumo para o diagnóstico: só contagens e motivos fixos, nunca endereços ou ids.
     let trace = [];
     function note(event) {
-        if (trace.length < 24) trace.push(String(event).toLowerCase());
+        const text = String(event).toLowerCase();
+        if (trace.length < 40 && trace[trace.length - 1] !== text) trace.push(text);
     }
 
     function rejected(type, reason) {
@@ -17,19 +18,17 @@ void (() => {
     function mediaUrl(value, type) {
         if (typeof value !== 'string') return null;
         if (value.length > 8192) return rejected(type, 'length');
-        try {
-            const url = new URL(value);
-            if (url.protocol !== 'https:' || url.port || url.username || url.password) return rejected(type, 'scheme');
-            if (!/(^|\.)(cdninstagram\.com|fbcdn\.net)$/.test(url.hostname)) return rejected(type, 'host');
-            // Vídeos: MP4 ou endereço assinado sem extensão; nunca segmentos de streaming (.m4s, .mpd).
-            const extension = type === 'video' ? /(\.mp4|\/[^./]+)$/i : /\.(jpe?g|png|webp|avif|heic)$/i;
-            if (!extension.test(url.pathname)) return rejected(type, 'extension');
-            if ([...url.searchParams.keys()].some(key => /^(bytestart|byteend|range)$/i.test(key))) return rejected(type, 'range');
-            url.hash = '';
-            return url.href;
-        } catch {
-            return rejected(type, 'invalid');
-        }
+        // Validação só com texto: no script de conteúdo do Firefox, objetos URL/URLSearchParams
+        // passam por wrappers e lançavam erro, o que recusava toda mídia ("rejected invalid").
+        const match = /^https:\/\/([a-z0-9.-]+)(\/[^?#\s]*)(\?[^#\s]*)?(#.*)?$/i.exec(value);
+        if (!match) return rejected(type, /^https:/i.test(value) ? 'invalid' : 'scheme');
+        const [, host, path, search = ''] = match;
+        if (!/(^|\.)(cdninstagram\.com|fbcdn\.net)$/i.test(host)) return rejected(type, 'host');
+        // Vídeos: MP4 ou endereço assinado sem extensão; nunca segmentos de streaming (.m4s, .mpd).
+        const extension = type === 'video' ? /(\.mp4|\/[^./]+)$/i : /\.(jpe?g|png|webp|avif|heic)$/i;
+        if (!extension.test(path)) return rejected(type, 'extension');
+        if (/[?&](bytestart|byteend|range)=/i.test(search)) return rejected(type, 'range');
+        return 'https://' + host.toLowerCase() + path + search;
     }
 
     function largest(candidates, field, type) {
