@@ -212,6 +212,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_10_5">
+        <item>Fixed: when signed in, the post lookup answered but "Download media" did not use the answer. The login diagnostics also show why a media item was rejected.</item>
+    </string-array>
     <string-array name="changelog_1_10_4">
         <item>Fixed: the update download stopped when scrolling the About screen or sending the app to the background. Android now handles the download, with progress in the notification bar, and it keeps going outside the app.</item>
     </string-array>

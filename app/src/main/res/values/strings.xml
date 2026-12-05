@@ -221,6 +221,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_10_5">
+        <item>Corrigido: com login, a consulta do post respondia, mas "Baixar mídias" não aproveitava a resposta. O diagnóstico do login também passa a mostrar por que uma mídia foi recusada.</item>
+    </string-array>
     <string-array name="changelog_1_10_4">
         <item>Corrigido: o download da atualização parava ao rolar a tela Sobre ou ao mandar o app para segundo plano. Agora quem baixa é o Android, com o progresso na barra de notificações, e o download continua mesmo fora do app.</item>
     </string-array>

@@ -49,6 +49,7 @@ import br.com.antoniorafael.instatheft.data.InstagramLoginDiagnostics
 import br.com.antoniorafael.instatheft.data.InstagramUrl
 import br.com.antoniorafael.instatheft.data.ThemeMode
 import br.com.antoniorafael.instatheft.data.instagramAuthHttpEvent
+import br.com.antoniorafael.instatheft.data.instagramImportTrace
 import br.com.antoniorafael.instatheft.data.instagramLoginRoute
 import br.com.antoniorafael.instatheft.ui.screens.InstagramLoginDiagnosticDialog
 import br.com.antoniorafael.instatheft.ui.theme.InstatheftTheme
@@ -230,6 +231,9 @@ class InstagramLoginActivity : ComponentActivity() {
                     if (port !== source || reply.optInt("id", -1) != request.id) return
                     clearImport()
                     val raw = reply.optJSONObject("payload")?.toString()
+                    reply.optJSONArray("trace")?.let { trace ->
+                        for (i in 0 until minOf(trace.length(), 24)) instagramImportTrace(trace.optString(i))?.let(diagnostics::note)
+                    }
                     diagnostics.note(if (raw == null) "import found no media" else "import returned media")
                     val post = InstagramBrowserImport.parse(raw)
                     if (post == null || InstagramBrowserImport.postAt(page) != request.post ||

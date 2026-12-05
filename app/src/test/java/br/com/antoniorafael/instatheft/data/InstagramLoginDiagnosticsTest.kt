@@ -23,4 +23,15 @@ class InstagramLoginDiagnosticsTest {
         assertNull(instagramAuthHttpEvent("sign-in", "untrusted", 200, false))
         assertNull(instagramAuthHttpEvent("sign-in", "POST", 999, false))
     }
+
+    @Test
+    fun `keeps only plain import trace entries`() {
+        assertEquals("import: api status 200", instagramImportTrace("api status 200"))
+        assertEquals("import: api media type 2 videos 3 images 8 dash", instagramImportTrace("api media type 2 videos 3 images 8 dash"))
+        assertEquals("import: video rejected extension", instagramImportTrace("video rejected extension"))
+        assertNull(instagramImportTrace("video https://scontent.cdninstagram.com/x.mp4"))
+        assertNull(instagramImportTrace("api id 4044804149916001780 status 200"))
+        assertNull(instagramImportTrace("cookie sessionid"))
+        assertNull(instagramImportTrace(null))
+    }
 }

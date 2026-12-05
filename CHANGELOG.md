@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.10.5] - 2026-12-04
+
+### Corrigido
+- Com login, a consulta do post na API web respondia **HTTP 200**, mas **Baixar mídias** terminava em "nenhuma mídia". A extensão lia a resposta com `response.json()`, que no Firefox cria objetos da página, acessados pela extensão através de wrappers (Xray). Agora ela lê o texto e faz `JSON.parse` no próprio contexto.
+- A extensão deixou de recusar endereços de mídia com fragmento (`#…`): o fragmento é removido.
+
+### Adicionado
+- O diagnóstico do login mostra as etapas da importação: quantos itens vieram da página, da API e do HTML, o tipo de mídia, quantas versões de vídeo e de imagem havia e o motivo de cada recusa (host, extensão, trecho). Ele registra só palavras fixas e números pequenos, nunca endereços, ids ou cookies.
+
 ## [1.10.4] - 2026-12-04
 
 ### Corrigido
@@ -227,6 +236,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.10.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.5
 [1.10.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.4
 [1.10.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.3
 [1.10.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.2

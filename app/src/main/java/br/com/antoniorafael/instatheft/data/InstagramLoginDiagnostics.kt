@@ -58,3 +58,9 @@ internal fun instagramAuthHttpEvent(stage: String, method: String, status: Int, 
     if (method !in setOf("GET", "POST") || status !in 100..599) return null
     return "$method $stage HTTP $status" + if (redirect) " redirect" else ""
 }
+
+private val importTrace = Regex("""(page|api|html|rendered|import|image|video)( ([a-z_-]{1,16}|[0-9]{1,4})){1,10}""")
+
+/** Etapas da importação vindas da extensão: só palavras e números fixos, nunca endereços ou ids longos. */
+internal fun instagramImportTrace(entry: String?): String? =
+    entry?.takeIf { it.length <= 120 && importTrace.matches(it) }?.let { "import: $it" }

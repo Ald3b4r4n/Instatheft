@@ -3,18 +3,32 @@ void (() => {
     const origin = /^https:\/\/((www|m)\.)?instagram\.com$/;
     if (!origin.test(location.origin)) return;
 
+    // Resumo para o diagnóstico: só contagens e motivos fixos, nunca endereços ou ids.
+    let trace = [];
+    function note(event) {
+        if (trace.length < 24) trace.push(String(event).toLowerCase());
+    }
+
+    function rejected(type, reason) {
+        note(type + ' rejected ' + reason);
+        return null;
+    }
+
     function mediaUrl(value, type) {
-        if (typeof value !== 'string' || value.length > 4096) return null;
+        if (typeof value !== 'string') return null;
+        if (value.length > 8192) return rejected(type, 'length');
         try {
             const url = new URL(value);
-            const allowedHost = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/.test(url.hostname);
+            if (url.protocol !== 'https:' || url.port || url.username || url.password) return rejected(type, 'scheme');
+            if (!/(^|\.)(cdninstagram\.com|fbcdn\.net)$/.test(url.hostname)) return rejected(type, 'host');
             // Vídeos: MP4 ou endereço assinado sem extensão; nunca segmentos de streaming (.m4s, .mpd).
             const extension = type === 'video' ? /(\.mp4|\/[^./]+)$/i : /\.(jpe?g|png|webp|avif|heic)$/i;
-            const range = [...url.searchParams.keys()].some(key => /^(bytestart|byteend|range)$/i.test(key));
-            return url.protocol === 'https:' && !url.port && !url.username && !url.password && !url.hash &&
-                allowedHost && extension.test(url.pathname) && !range ? url.href : null;
+            if (!extension.test(url.pathname)) return rejected(type, 'extension');
+            if ([...url.searchParams.keys()].some(key => /^(bytestart|byteend|range)$/i.test(key))) return rejected(type, 'range');
+            url.hash = '';
+            return url.href;
         } catch {
-            return null;
+            return rejected(type, 'invalid');
         }
     }
 
@@ -111,12 +125,25 @@ void (() => {
             const response = await content.fetch('/api/v1/media/' + id + '/info/', {
                 credentials: 'same-origin', redirect: 'error', headers, signal: AbortSignal.timeout(8000),
             });
+            note('api status ' + response.status);
             if (!response.ok) return [];
-            const item = (await response.json())?.items?.[0];
+            // JSON.parse aqui (e não response.json()) cria os objetos no contexto da extensão,
+            // sem os wrappers que o Firefox põe em objetos vindos da página.
+            const text = await response.text();
+            let data;
+            try { data = JSON.parse(text); } catch { note('api not json'); return []; }
+            const item = data?.items?.[0];
+            note('api items ' + (Array.isArray(data?.items) ? data.items.length : 'none'));
             if (!item) return [];
             const source = Array.isArray(item.carousel_media) && item.carousel_media.length ? item.carousel_media : [item];
+            for (const media of source.slice(0, 3)) {
+                note('api media type ' + media.media_type + ' videos ' + (Array.isArray(media.video_versions) ? media.video_versions.length : 'none') +
+                    ' images ' + (Array.isArray(media.image_versions2?.candidates) ? media.image_versions2.candidates.length : 'none') +
+                    (media.video_dash_manifest ? ' dash' : ''));
+            }
             return source.slice(0, 20).map(mediaItem).filter(Boolean);
-        } catch {
+        } catch (error) {
+            note('api error ' + (error?.name || 'unknown'));
             return [];
         }
     }
@@ -128,20 +155,32 @@ void (() => {
         const [, kind, code] = post;
         const pageBlocks = Array.from(document.querySelectorAll('script[type="application/json"]'), node => node.textContent);
         let items = readPost(pageBlocks, code);
+        note('page items ' + items.length);
         if (!items.length) items = await fromApi(code);
+        if (pageBlocks.length && items.length) note('import items ' + items.length);
         if (!items.length) {
             try {
                 const response = await content.fetch(location.href, {
                     credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(7000),
                 });
+                note('html status ' + response.status);
                 if (response.ok) {
                     const blocks = (await response.text()).matchAll(/<script\b[^>]*\btype=["']application\/json["'][^>]*>([\s\S]*?)<\/script\s*>/gi);
                     items = readPost(Array.from(blocks, block => block[1]), code);
+                    note('html items ' + items.length);
                 }
-            } catch {}
+            } catch (error) {
+                note('html error ' + (error?.name || 'unknown'));
+            }
         }
-        if (location.pathname !== path) return null;
-        if (!items.length) items = renderedMedia(code);
+        if (location.pathname !== path) {
+            note('page changed');
+            return null;
+        }
+        if (!items.length) {
+            items = renderedMedia(code);
+            note('rendered items ' + items.length);
+        }
         items = [...new Map(items.map(item => [item.url, item])).values()].slice(0, 20);
         const payload = { version: 1, kind, code, items };
         while (JSON.stringify(payload).length > 48000) items.pop();
@@ -151,7 +190,11 @@ void (() => {
     const port = browser.runtime.connectNative('instatheftInstagram');
     port.onMessage.addListener(async request => {
         if (request?.action !== 'import' || !Number.isSafeInteger(request.id)) return;
-        const payload = await importPost().catch(() => null);
-        port.postMessage({ id: request.id, payload });
+        trace = [];
+        const payload = await importPost().catch(error => {
+            note('import error ' + (error?.name || 'unknown'));
+            return null;
+        });
+        port.postMessage({ id: request.id, payload, trace: trace.slice() });
     });
 })();
