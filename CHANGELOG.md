@@ -3,6 +3,14 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.1] - 2026-12-04
+
+### Corrigido
+- **Baixar stories** e **Baixar foto de perfil** paravam em "nenhuma mídia". O diagnóstico mostrou `web_profile_info` respondendo **404** no navegador do app, e sem ela o app não tinha o id da conta. Agora o id vem, nesta ordem, dos dados da página aberta, do HTML do perfil (incluindo `profile_id`), da busca do site (`web/search/topsearch`) e, por último, de `web_profile_info`.
+- Stories: se `feed/reels_media` não trouxer itens, o app tenta a lista de stories do usuário (`feed/user/{id}/story`).
+- Foto de perfil: sem a versão em alta, usa a foto mostrada no cabeçalho do perfil.
+- O diagnóstico mostra de onde veio o id (`profile id page/html/search/api/none`) e o status de cada consulta.
+
 ## [1.11.0] - 2026-12-04
 
 ### Adicionado
@@ -256,6 +264,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.1
 [1.11.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.0
 [1.10.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.6
 [1.10.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.5

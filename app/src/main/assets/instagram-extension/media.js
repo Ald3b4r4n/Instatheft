@@ -174,11 +174,69 @@ void (() => {
         return source.slice(0, 60).map(mediaItem).filter(Boolean);
     }
 
+    const numeric = value => {
+        const text = typeof value === 'number' ? String(value) : value;
+        return typeof text === 'string' && /^\d{1,25}$/.test(text) ? text : null;
+    };
+
+    // Procura nos blocos JSON o objeto do usuário (username igual, com id/pk numérico).
+    function findUser(blocks, username) {
+        for (const content of blocks) {
+            if (!content.includes('"' + username + '"')) continue;
+            let root;
+            try { root = JSON.parse(content); } catch { continue; }
+            const queue = [root];
+            for (let index = 0; index < queue.length && index < 50000; index++) {
+                const node = queue[index];
+                if (!node || typeof node !== 'object') continue;
+                if (typeof node.username === 'string' && node.username.toLowerCase() === username) {
+                    const id = numeric(node.pk) || numeric(node.pk_id) || numeric(node.id);
+                    if (id) return Object.assign({}, node, { id });
+                }
+                for (const child of Object.values(node)) {
+                    if (queue.length >= 50000) break;
+                    if (child && typeof child === 'object') queue.push(child);
+                }
+            }
+        }
+        return null;
+    }
+
+    function jsonBlocks(html) {
+        return Array.from(html.matchAll(/<script\b[^>]*\btype=["']application\/json["'][^>]*>([\s\S]*?)<\/script\s*>/gi), block => block[1]);
+    }
+
+    // O id da conta: da página aberta, do HTML do perfil, da busca do site ou da consulta de perfil.
+    // (A 1.11.0 só usava web_profile_info, que respondeu 404 no navegador do app.)
     async function profileUser(username) {
+        const pageBlocks = Array.from(document.querySelectorAll('script[type="application/json"]'), node => node.textContent);
+        let user = findUser(pageBlocks, username);
+        if (user) { note('profile id page'); return user; }
+        try {
+            const response = await content.fetch('/' + encodeURIComponent(username) + '/', {
+                credentials: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(7000),
+            });
+            note('profile html status ' + response.status);
+            if (response.ok) {
+                const html = await response.text();
+                user = findUser(jsonBlocks(html), username);
+                if (user) { note('profile id html'); return user; }
+                const match = /"profile_id"\s*:\s*"(\d{1,25})"/.exec(html);
+                if (match) { note('profile id html'); return { id: match[1], username }; }
+            }
+        } catch (error) {
+            note('profile html error ' + (error?.name || 'unknown'));
+        }
+        const search = await apiJson('/web/search/topsearch/?context=blended&query=' + encodeURIComponent(username), 'profile search');
+        const found = Array.isArray(search?.users) ? search.users.map(entry => entry?.user)
+            .find(candidate => typeof candidate?.username === 'string' && candidate.username.toLowerCase() === username) : null;
+        const foundId = found && (numeric(found.pk) || numeric(found.pk_id) || numeric(found.id));
+        if (foundId) { note('profile id search'); return Object.assign({}, found, { id: foundId }); }
         const data = await apiJson('/api/v1/users/web_profile_info/?username=' + encodeURIComponent(username), 'profile');
-        const user = data?.data?.user;
-        if (!user) note('profile user none');
-        return user && typeof user === 'object' ? user : null;
+        const apiUser = data?.data?.user;
+        if (apiUser && numeric(apiUser.id)) { note('profile id api'); return apiUser; }
+        note('profile id none');
+        return null;
     }
 
     async function fromReel(reelId, label) {
@@ -192,21 +250,44 @@ void (() => {
 
     async function fromStories(username) {
         const user = await profileUser(username);
-        const id = String(user?.id || '');
-        if (!/^\d{1,25}$/.test(id)) return [];
-        return fromReel(id, 'story');
+        const id = numeric(user?.id);
+        if (!id) return [];
+        let items = await fromReel(id, 'story');
+        if (!items.length) {
+            // Alternativa: a lista de stories do usuário.
+            const data = await apiJson('/api/v1/feed/user/' + id + '/story/', 'story feed');
+            const reel = data?.reel;
+            const list = Array.isArray(reel?.items) ? reel.items : [];
+            note('story feed items ' + list.length);
+            items = list.slice(0, 60).map(mediaItem).filter(Boolean);
+        }
+        return items;
+    }
+
+    // Foto de perfil na tela (menor, mas é a mesma que a conta está vendo).
+    function renderedAvatar(username) {
+        const images = [...document.querySelectorAll('header img, img[alt]')];
+        const image = images.find(candidate => {
+            const alt = String(candidate.alt || '').toLowerCase();
+            return alt.includes(username) && candidate.clientWidth >= 56;
+        });
+        return image ? mediaUrl(String(image.currentSrc || image.src || ''), 'image') : null;
     }
 
     async function fromProfile(username) {
         const user = await profileUser(username);
-        if (!user) return [];
         let hd = null;
-        const id = String(user.id || '');
-        if (/^\d{1,25}$/.test(id)) {
+        const id = numeric(user?.id);
+        if (id) {
             const info = await apiJson('/api/v1/users/' + id + '/info/', 'profile info');
             hd = info?.user?.hd_profile_pic_url_info?.url || null;
         }
-        const url = mediaUrl(hd, 'image') || mediaUrl(user.profile_pic_url_hd, 'image') || mediaUrl(user.profile_pic_url, 'image');
+        let url = mediaUrl(hd, 'image') || mediaUrl(user?.hd_profile_pic_url_info?.url, 'image') ||
+            mediaUrl(user?.profile_pic_url_hd, 'image') || mediaUrl(user?.profile_pic_url, 'image');
+        if (!url) {
+            url = renderedAvatar(username);
+            note('profile rendered ' + (url ? 'yes' : 'no'));
+        }
         return url ? [{ type: 'image', url }] : [];
     }
 
