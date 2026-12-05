@@ -14,7 +14,9 @@
     function report(details, redirect) {
         if (details.tabId < 0 || !['GET', 'POST'].includes(details.method)) return;
         const url = new URL(details.url);
-        const category = stage(url) || (details.method === 'POST' && /\/graphql\/query\/?$/.test(url.pathname) ? 'GraphQL' : null);
+        const category = stage(url) ||
+            (details.method === 'POST' && /\/graphql\/query\/?$/.test(url.pathname) ? 'GraphQL' : null) ||
+            (details.method === 'GET' && /^\/api\/v1\/media\/\d+\/info\/?$/.test(url.pathname) ? 'media API' : null);
         if (!category) return;
         browser.runtime.sendNativeMessage('instatheftInstagramDiagnostics', {
             stage: category, method: details.method, status: details.statusCode, redirect,

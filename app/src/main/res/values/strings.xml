@@ -174,7 +174,7 @@
 
     <!-- Sobre -->
     <string name="about_version">versão %1$s · build %2$d</string>
-    <string name="about_app_description">Baixador de mídias do Instagram, do TikTok e do X, livre e de código aberto. Tudo acontece no seu aparelho: sem servidor intermediário, sem login e sem coleta de dados.</string>
+    <string name="about_app_description">Baixador de mídias do Instagram, do TikTok e do X, livre e de código aberto. Tudo acontece no seu aparelho: sem servidor intermediário e sem coleta de dados. O login no Instagram é opcional e fica só no navegador do app.</string>
     <string name="about_source_code">Código-fonte</string>
     <string name="update_check">Verificar atualizações</string>
     <string name="update_checking">Verificando…</string>
@@ -183,6 +183,7 @@
     <string name="update_install">Baixar e instalar</string>
     <string name="update_downloading">Baixando a atualização… %1$d%%</string>
     <string name="update_downloading_unknown">Baixando a atualização…</string>
+    <string name="update_background_hint">Pode sair desta tela ou usar outro app: o download continua, com o progresso na barra de notificações.</string>
     <string name="update_cancel">Cancelar</string>
     <string name="update_ready">Confirme a instalação na tela do Android. Seu histórico é mantido.</string>
     <string name="update_install_now">Instalar agora</string>
@@ -220,6 +221,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_10_4">
+        <item>Corrigido: o download da atualização parava ao rolar a tela Sobre ou ao mandar o app para segundo plano. Agora quem baixa é o Android, com o progresso na barra de notificações, e o download continua mesmo fora do app.</item>
+    </string-array>
     <string-array name="changelog_1_10_3">
         <item>Corrigido: com login, "Baixar mídias" não encontrava o vídeo, porque a página do post logado não traz mais os dados. Agora o app pede o post à API web do Instagram com a sua sessão, como o próprio site faz.</item>
         <item>Com um link do Instagram no campo, o botão vira "Abrir este post no Instagram no Instatheft".</item>

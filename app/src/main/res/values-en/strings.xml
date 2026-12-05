@@ -165,7 +165,7 @@
     <string name="history_empty_body">Posts you search for show up here so you can download them again later.</string>
 
     <string name="about_version">version %1$s · build %2$d</string>
-    <string name="about_app_description">A free and open-source media downloader for Instagram, TikTok and X. Everything runs on your device: no middleman server, no login and no data collection.</string>
+    <string name="about_app_description">A free and open-source media downloader for Instagram, TikTok and X. Everything runs on your device: no middleman server and no data collection. Signing in to Instagram is optional and stays in the app browser.</string>
     <string name="about_source_code">Source code</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking…</string>
@@ -174,6 +174,7 @@
     <string name="update_install">Download and install</string>
     <string name="update_downloading">Downloading the update… %1$d%%</string>
     <string name="update_downloading_unknown">Downloading the update…</string>
+    <string name="update_background_hint">You can leave this screen or switch apps: the download keeps going, with progress in the notification bar.</string>
     <string name="update_cancel">Cancel</string>
     <string name="update_ready">Confirm the installation on the Android screen. Your history is kept.</string>
     <string name="update_install_now">Install now</string>
@@ -211,6 +212,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_10_4">
+        <item>Fixed: the update download stopped when scrolling the About screen or sending the app to the background. Android now handles the download, with progress in the notification bar, and it keeps going outside the app.</item>
+    </string-array>
     <string-array name="changelog_1_10_3">
         <item>Fixed: when signed in, "Download media" did not find the video, because the signed-in post page no longer includes the data. The app now asks the Instagram web API for the post with your session, the same way the website does.</item>
         <item>With an Instagram link in the field, the button becomes "Open this post in Instagram in Instatheft".</item>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Instatheft Instagram",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "browser_specific_settings": { "gecko": { "id": "instagram@instatheft.local" } },
   "permissions": [
     "geckoViewAddons", "nativeMessaging", "nativeMessagingFromContent", "webRequest",

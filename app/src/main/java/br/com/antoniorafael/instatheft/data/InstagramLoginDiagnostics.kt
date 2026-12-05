@@ -54,7 +54,7 @@ internal fun instagramLoginRoute(raw: String?): String {
 private fun String.inDomain(domain: String) = this == domain || endsWith(".$domain")
 
 internal fun instagramAuthHttpEvent(stage: String, method: String, status: Int, redirect: Boolean): String? {
-    if (stage !in setOf("sign-in", "verification", "Meta authentication", "GraphQL")) return null
+    if (stage !in setOf("sign-in", "verification", "Meta authentication", "GraphQL", "media API")) return null
     if (method !in setOf("GET", "POST") || status !in 100..599) return null
     return "$method $stage HTTP $status" + if (redirect) " redirect" else ""
 }

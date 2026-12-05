@@ -23,10 +23,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,65 +36,51 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.antoniorafael.instatheft.InstatheftApp
 import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.data.ReleaseInfo
+import br.com.antoniorafael.instatheft.data.UpdateDownloads
 import br.com.antoniorafael.instatheft.data.UpdateInstaller
 import br.com.antoniorafael.instatheft.ui.theme.Brand
 import br.com.antoniorafael.instatheft.ui.theme.GradientButton
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import java.io.File
 import java.util.Locale
 
-private sealed interface DlState {
-    data object Idle : DlState
-    data class Downloading(val progress: Float?) : DlState
-    data class NeedPermission(val apk: File) : DlState
-    data class Ready(val apk: File) : DlState
-    data class Failed(val reason: UpdateInstaller.Reason) : DlState
-}
-
-/** Baixa, confere e instala a nova versão sem sair do app. */
+/** Baixa, confere e instala a nova versão sem sair do app. O download continua fora desta tela. */
 @Composable
 internal fun UpdatePanel(release: ReleaseInfo) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
-    val installer = remember(context) { (context.applicationContext as InstatheftApp).updateInstaller }
-    val scope = rememberCoroutineScope()
-    var state by remember(release.version) { mutableStateOf<DlState>(DlState.Idle) }
-    var job by remember { mutableStateOf<Job?>(null) }
-
-    fun installOrAsk(apk: File) {
-        if (installer.canInstall()) {
-            state = DlState.Ready(apk)
-            runCatching { installer.install(apk) }
-        } else {
-            state = DlState.NeedPermission(apk)
+    val app = remember(context) { context.applicationContext as InstatheftApp }
+    val installer = app.updateInstaller
+    val downloads = app.updateDownloads
+    val version = release.version.toString()
+    val current by downloads.state.collectAsStateWithLifecycle()
+    // Estado de outra versão (ex.: download antigo) não vale para esta release.
+    val state = current.takeIf {
+        when (it) {
+            UpdateDownloads.State.Idle -> true
+            is UpdateDownloads.State.Downloading -> it.version == version
+            is UpdateDownloads.State.Verifying -> it.version == version
+            is UpdateDownloads.State.Ready -> it.version == version
+            is UpdateDownloads.State.Failed -> it.version == version
         }
-    }
+    } ?: UpdateDownloads.State.Idle
+    var canInstall by remember { mutableStateOf(installer.canInstall()) }
 
-    fun start() {
-        job?.cancel()
-        state = DlState.Downloading(null)
-        job = scope.launch {
-            try {
-                val apk = installer.download(release) { p -> state = DlState.Downloading(p) }
-                installOrAsk(apk)
-            } catch (e: UpdateInstaller.UpdateException) {
-                state = DlState.Failed(e.reason)
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (_: Throwable) {
-                state = DlState.Failed(UpdateInstaller.Reason.NETWORK)
-            }
-        }
-    }
-
-    // Volta das configurações com a permissão concedida: segue direto para a instalação.
-    LifecycleResumeEffect(state) {
-        (state as? DlState.NeedPermission)?.let { if (installer.canInstall()) installOrAsk(it.apk) }
+    // Volta das configurações (ou do segundo plano): confere a permissão de novo.
+    LifecycleResumeEffect(Unit) {
+        canInstall = installer.canInstall()
         onPauseOrDispose { }
+    }
+
+    // Download concluído e conferido: abre o instalador uma vez, como antes.
+    LaunchedEffect(state, canInstall) {
+        val ready = state as? UpdateDownloads.State.Ready ?: return@LaunchedEffect
+        if (canInstall && downloads.autoInstalled != ready.version) {
+            downloads.autoInstalled = ready.version
+            runCatching { installer.install(ready.apk) }
+        }
     }
 
     val ink = Brand.Ink
@@ -118,28 +104,32 @@ internal fun UpdatePanel(release: ReleaseInfo) {
             }
 
             when (val s = state) {
-                DlState.Idle -> GradientButton(
+                UpdateDownloads.State.Idle -> GradientButton(
                     text = stringResource(R.string.update_install),
-                    onClick = ::start,
+                    onClick = { downloads.start(release) },
                     icon = Icons.Rounded.Download,
                     enabled = release.apkUrl != null,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                is DlState.Downloading -> {
+                is UpdateDownloads.State.Downloading, is UpdateDownloads.State.Verifying -> {
+                    val progress = (s as? UpdateDownloads.State.Downloading)?.progress
                     Text(
-                        s.progress?.let { stringResource(R.string.update_downloading, (it * 100).toInt()) }
+                        progress?.let { stringResource(R.string.update_downloading, (it * 100).toInt()) }
                             ?: stringResource(R.string.update_downloading_unknown),
                         style = MaterialTheme.typography.bodyMedium,
                         color = ink,
                     )
-                    if (s.progress != null) {
-                        LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth(), color = Brand.Pink)
+                    if (progress != null) {
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = Brand.Pink)
                     } else {
                         LinearProgressIndicator(Modifier.fillMaxWidth(), color = Brand.Pink)
                     }
-                    TextButton(onClick = { job?.cancel(); state = DlState.Idle }) { Text(stringResource(R.string.update_cancel)) }
+                    Text(stringResource(R.string.update_background_hint), style = MaterialTheme.typography.bodySmall, color = muted)
+                    if (s is UpdateDownloads.State.Downloading) {
+                        TextButton(onClick = downloads::cancel) { Text(stringResource(R.string.update_cancel)) }
+                    }
                 }
-                is DlState.NeedPermission -> {
+                is UpdateDownloads.State.Ready -> if (!canInstall) {
                     Row(verticalAlignment = Alignment.Top) {
                         Icon(Icons.Rounded.Security, contentDescription = null, Modifier.size(20.dp), tint = Brand.Pink)
                         Spacer(Modifier.width(10.dp))
@@ -151,8 +141,7 @@ internal fun UpdatePanel(release: ReleaseInfo) {
                         icon = Icons.Rounded.InstallMobile,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                }
-                is DlState.Ready -> {
+                } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Verified, contentDescription = null, Modifier.size(18.dp), tint = Color(0xFF16A34A))
                         Spacer(Modifier.width(8.dp))
@@ -166,7 +155,7 @@ internal fun UpdatePanel(release: ReleaseInfo) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                is DlState.Failed -> {
+                is UpdateDownloads.State.Failed -> {
                     Text(
                         stringResource(
                             when (s.reason) {
@@ -182,7 +171,7 @@ internal fun UpdatePanel(release: ReleaseInfo) {
                     )
                     GradientButton(
                         text = stringResource(R.string.update_retry),
-                        onClick = ::start,
+                        onClick = { downloads.start(release) },
                         icon = Icons.Rounded.Refresh,
                         modifier = Modifier.fillMaxWidth(),
                     )

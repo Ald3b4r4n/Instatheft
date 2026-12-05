@@ -230,6 +230,7 @@ class InstagramLoginActivity : ComponentActivity() {
                     if (port !== source || reply.optInt("id", -1) != request.id) return
                     clearImport()
                     val raw = reply.optJSONObject("payload")?.toString()
+                    diagnostics.note(if (raw == null) "import found no media" else "import returned media")
                     val post = InstagramBrowserImport.parse(raw)
                     if (post == null || InstagramBrowserImport.postAt(page) != request.post ||
                         !InstagramBrowserImport.matchesPost(post, request.post)

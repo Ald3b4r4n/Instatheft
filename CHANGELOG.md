@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.10.4] - 2026-12-04
+
+### Corrigido
+- O download da atualização parava ao rolar a tela **Sobre** ou ao mandar o app para segundo plano. Ele rodava preso ao card da tela, que a lista descarta quando sai de vista, e o Android congela apps em segundo plano. Agora o APK é baixado pelo **DownloadManager** do sistema, com progresso na barra de notificações. O estado fica no app e é retomado se o processo for encerrado. Ao terminar, o app confere o SHA-256, o pacote, a versão e a assinatura antes de abrir o instalador, como antes.
+
+### Alterado
+- O diagnóstico do login passa a registrar a resposta da consulta de mídia (`media API HTTP …`) e se **Baixar mídias** encontrou algo. Assim dá para ver por que um post não baixa, ainda sem guardar endereços, cookies ou ids.
+- A descrição em Sobre não diz mais "sem login": o login no Instagram é opcional e fica no navegador do app.
+
 ## [1.10.3] - 2026-12-04
 
 ### Corrigido
@@ -218,6 +227,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.10.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.4
 [1.10.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.3
 [1.10.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.2
 [1.10.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.1
