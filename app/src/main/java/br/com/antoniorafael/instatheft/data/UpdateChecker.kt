@@ -35,7 +35,12 @@ data class ReleaseInfo(
 )
 
 /** Consulta a última release pública no GitHub para avisar sobre novas versões. */
-class UpdateChecker(private val client: OkHttpClient, private val repo: String) {
+class UpdateChecker(
+    private val client: OkHttpClient,
+    private val repo: String,
+    /** Arquiteturas do aparelho, da preferida para a menos preferida (Build.SUPPORTED_ABIS). */
+    private val abis: List<String> = android.os.Build.SUPPORTED_ABIS.toList(),
+) {
 
     @Serializable
     private data class GhAsset(val name: String, @SerialName("browser_download_url") val url: String, val size: Long = 0)
@@ -62,7 +67,8 @@ class UpdateChecker(private val client: OkHttpClient, private val repo: String) 
             if (!res.isSuccessful) return@withContext null
             val release = json.decodeFromString<GhRelease>(res.body?.string().orEmpty())
             val version = SemVer.parse(release.tag) ?: return@withContext null
-            val apk = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) }
+            val apkName = pickApk(release.assets.map { it.name }, abis)
+            val apk = release.assets.firstOrNull { it.name == apkName }
             ReleaseInfo(
                 version = version,
                 tag = release.tag,
@@ -73,5 +79,20 @@ class UpdateChecker(private val client: OkHttpClient, private val repo: String) 
                 apkSize = apk?.size ?: 0,
             )
         }
+    }
+
+    companion object {
+        /**
+         * Escolhe o APK da release para este aparelho: primeiro o da arquitetura dele
+         * (`Instatheft-vX.Y.Z-arm64-v8a.apk`), depois o universal (`Instatheft-vX.Y.Z.apk`).
+         * APKs de outra arquitetura nunca são escolhidos, porque não instalariam.
+         */
+        internal fun pickApk(names: List<String>, abis: List<String>): String? {
+            val apks = names.filter { it.endsWith(".apk", ignoreCase = true) }
+            abis.forEach { abi -> apks.firstOrNull { it.endsWith("-$abi.apk", ignoreCase = true) }?.let { return it } }
+            return apks.firstOrNull { name -> KNOWN_ABIS.none { name.endsWith("-$it.apk", ignoreCase = true) } }
+        }
+
+        private val KNOWN_ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
     }
 }

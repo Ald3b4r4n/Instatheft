@@ -3,6 +3,12 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.10.2] - 2026-12-04
+
+### Alterado
+- **APK por arquitetura.** O navegador interno (GeckoView) traz cerca de 150 MB de bibliotecas nativas para cada tipo de processador, e o APK único levava as três. Agora cada release tem um APK para `arm64-v8a`, `armeabi-v7a` e `x86_64`, mais o universal como reserva.
+- A atualização pelo app escolhe o APK da arquitetura do aparelho e, se não houver, o universal. Nunca baixa o de outra arquitetura.
+
 ## [1.10.1] - 2026-12-04
 
 ### Corrigido
@@ -203,6 +209,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.10.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.2
 [1.10.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.1
 [1.10.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.10.0
 [1.9.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.9.1

@@ -34,7 +34,6 @@ android {
         versionCode = versionProps.getProperty("versionCode").toInt()
         versionName = versionProps.getProperty("versionName")
         buildConfigField("String", "GITHUB_REPO", "\"Ald3b4r4n/Instatheft\"")
-        providers.gradleProperty("instatheftAbi").orNull?.let { ndk.abiFilters.add(it) }
     }
 
     signingConfigs {
@@ -78,6 +77,17 @@ android {
     // Só os idiomas que o app traduz (remove traduções extras das bibliotecas).
     androidResources {
         localeFilters += setOf("pt", "pt-rBR", "en")
+    }
+
+    // O GeckoView (navegador do Instagram) traz ~150 MB de bibliotecas nativas por arquitetura.
+    // Um APK por arquitetura deixa cada um com ~1/3 do tamanho; o universal fica como reserva.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
     }
 
     packaging {

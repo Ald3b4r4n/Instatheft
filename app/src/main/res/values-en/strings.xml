@@ -210,6 +210,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_10_2">
+        <item>Much smaller APK: there is now one file per processor type, and the in-app update downloads only the one for your phone.</item>
+    </string-array>
     <string-array name="changelog_1_10_1">
         <item>Fixed: after signing in, a post showed only "Reload post". The button is now always "Download media": if needed, the app reloads the page and imports on its own.</item>
     </string-array>

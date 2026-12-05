@@ -219,6 +219,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_10_2">
+        <item>APK bem menor: agora há um arquivo para cada tipo de processador, e a atualização pelo app baixa só o do seu celular.</item>
+    </string-array>
     <string-array name="changelog_1_10_1">
         <item>Corrigido: depois do login, a publicação mostrava só "Recarregar publicação". Agora o botão é sempre "Baixar mídias": se precisar, o app recarrega a página e importa sozinho.</item>
     </string-array>

@@ -21,7 +21,7 @@
 
 ### ⬇️ Download
 
-Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft/releases/latest)** e instale (permita "instalar apps desconhecidos" se o Android pedir). Cada release traz o hash **SHA-256** para conferir o arquivo.
+Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft/releases/latest)** e instale (permita "instalar apps desconhecidos" se o Android pedir). Cada release traz o hash **SHA-256** para conferir o arquivo. Na maioria dos celulares, baixe o **`-arm64-v8a.apk`**. O `-armeabi-v7a` é para celulares antigos de 32 bits, e o APK sem sufixo é universal, mas bem maior. A atualização pelo próprio app escolhe o arquivo certo.
 
 > Requer Android 8.0 (API 26) ou superior.
 
@@ -169,7 +169,7 @@ O Instatheft é um projeto independente, **sem afiliação ao Instagram, à Meta
 
 ### ⬇️ Download
 
-Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/releases/latest)** and install it (allow "install unknown apps" if Android asks). Every release includes a **SHA-256** hash so you can verify the file.
+Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/releases/latest)** and install it (allow "install unknown apps" if Android asks). Every release includes a **SHA-256** hash so you can verify the file. On most phones, get the **`-arm64-v8a.apk`**. The `-armeabi-v7a` one is for older 32-bit phones, and the APK without a suffix is universal but much larger. The in-app update picks the right file.
 
 > Requires Android 8.0 (API 26) or newer.
 
