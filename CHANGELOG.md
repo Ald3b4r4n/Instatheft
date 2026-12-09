@@ -3,6 +3,13 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.5] - 2026-12-09
+
+### Corrigido
+- **WhatsApp Web** continuava branco na 1.11.4. O diagnóstico novo mostrou `wrapper new, height zero`. O layout novo usa `height: 100vh` dentro de `#app` (por exemplo `.x1dr59a3` e a variável `--x15uhk7k: 100vh`). No WebView, `vh` vale 0, então ajustar só os contêineres de cima não resolvia.
+- Agora o app mede 100vh com um elemento de teste invisível. Se o resultado for quase zero, ele troca `vh`, `dvh`, `svh` e `lvh` pela altura real em px nas regras de CSS da página, guardando os valores originais. Ele recalcula quando a tela muda de tamanho ou quando o WhatsApp acrescenta regras (verificação a cada 1 s). Se `vh` funciona, nada é alterado.
+- O diagnóstico mostra `vh fixed` ou `vh native` na linha `page layout`.
+
 ## [1.11.4] - 2026-12-09
 
 ### Corrigido
@@ -291,6 +298,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.5
 [1.11.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.4
 [1.11.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.3
 [1.11.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.2

@@ -188,6 +188,7 @@ internal class WhatsAppBrowserView(
                     'document ' + ratio(page),
                     'scrolled ' + (window.scrollY > 0 ? 'yes' : 'no'),
                     'repaired ' + (document.documentElement.hasAttribute('data-instatheft-viewport-repair') ? 'yes' : 'no'),
+                    'vh ' + (window.__instatheftVhFixed === true ? 'fixed' : 'native'),
                 ].join(', ');
             })();
             """.trimIndent(),
@@ -212,6 +213,63 @@ internal class WhatsAppBrowserView(
                     const findWrapper = () => app?.querySelector('.app-wrapper-web') ||
                         (app?.firstElementChild?.tagName === 'DIV' ? app.firstElementChild : null);
                     let wrapper = findWrapper();
+                    if (!root.hasAttribute('data-instatheft-vh')) {
+                        // O layout novo do WhatsApp usa height: 100vh. Em alguns WebViews o vh vale 0 e a página
+                        // fica branca. Se uma sonda de 100vh medir quase zero, troca vh pela altura real em px
+                        // nas regras de CSS da página (guardando o valor original para recalcular).
+                        root.setAttribute('data-instatheft-vh', '');
+                        const unit = /(-?\d*\.?\d+)(?:d|s|l)?vh\b/g;
+                        const originals = new WeakMap();
+                        const vhBroken = () => {
+                            const probe = document.createElement('div');
+                            probe.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none';
+                            root.appendChild(probe);
+                            const height = probe.getBoundingClientRect().height;
+                            probe.remove();
+                            return height < window.innerHeight * 0.5;
+                        };
+                        const rewrite = rules => {
+                            const px = window.innerHeight / 100;
+                            for (const rule of rules) {
+                                if (rule.cssRules) rewrite(rule.cssRules);
+                                const style = rule.style;
+                                if (!style) continue;
+                                let saved = originals.get(rule);
+                                for (let index = 0; index < style.length; index++) {
+                                    const name = style[index];
+                                    const value = saved?.[name] ?? style.getPropertyValue(name);
+                                    unit.lastIndex = 0;
+                                    if (!unit.test(value)) continue;
+                                    if (!saved) { saved = {}; originals.set(rule, saved); }
+                                    saved[name] = value;
+                                    unit.lastIndex = 0;
+                                    const fixed = value.replace(unit, (_, amount) => (parseFloat(amount) * px) + 'px');
+                                    style.setProperty(name, fixed, style.getPropertyPriority(name));
+                                }
+                            }
+                        };
+                        let signature = '';
+                        const sync = () => {
+                            if (window.innerHeight < 1) return;
+                            let count = 0;
+                            for (const sheet of document.styleSheets) {
+                                try { count += sheet.cssRules.length; } catch (_) {}
+                            }
+                            const next = count + ':' + window.innerHeight;
+                            if (next === signature) return;
+                            const fixedBefore = window.__instatheftVhFixed === true;
+                            if (!fixedBefore && !vhBroken()) { signature = next; return; }
+                            signature = next;
+                            window.__instatheftVhFixed = true;
+                            for (const sheet of document.styleSheets) {
+                                try { rewrite(sheet.cssRules); } catch (_) {}
+                            }
+                        };
+                        sync();
+                        // O WhatsApp acrescenta regras de CSS conforme abre telas (ex.: conversas).
+                        setInterval(sync, 1000);
+                        window.addEventListener('resize', sync, {passive: true});
+                    }
                     const viewport = document.querySelector('meta[name="viewport"]');
                     if (wrapper && viewport && window.innerWidth < 800 &&
                         viewport.content !== 'width=800, user-scalable=yes') {
