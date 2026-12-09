@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.7] - 2026-12-09
+
+### Corrigido
+- **Causa da tela branca do WhatsApp Web.** O diagnóstico da 1.11.6 mostrou que o conteúdo estava lá (`texts 12, media 10`, zoom 0.48), mas a raiz da página tinha altura zero (`center html 813x0`).
+  - O `AndroidView` do Compose cria a view com `LayoutParams` `WRAP_CONTENT`. Nesse caso o WebView força a altura do layout da página a 0 (*force zero layout height*): `100vh`, `height: 100%` e tudo que depende da altura da tela viram zero, e o conteúdo fica cortado.
+  - Até o WhatsApp mudar a página, a correção antiga escondia o problema, porque fixava em px a altura de `html`, `body`, `#app` e `.app-wrapper-web`.
+  - Agora o `WhatsAppBrowserView` usa `MATCH_PARENT` nas duas dimensões. As correções da 1.11.4 a 1.11.6 continuam como reserva e só agem se a altura ainda vier errada.
+- O diagnóstico mostra também a altura da raiz da página (`root …`).
+
 ## [1.11.6] - 2026-12-09
 
 ### Corrigido
@@ -307,6 +316,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.7]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.7
 [1.11.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.6
 [1.11.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.5
 [1.11.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.4

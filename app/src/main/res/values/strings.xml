@@ -233,6 +233,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_11_7">
+        <item>Corrigido: a causa da tela branca do WhatsApp Web. O navegador interno era criado com altura ajustada ao conteúdo, o que zerava a altura da página; agora ele ocupa a tela inteira.</item>
+    </string-array>
     <string-array name="changelog_1_11_6">
         <item>WhatsApp Web: a página agora abre já afastada para caber inteira na tela, e o diagnóstico mostra zoom, posição e quanto conteúdo está visível, para achar a causa da tela branca.</item>
     </string-array>

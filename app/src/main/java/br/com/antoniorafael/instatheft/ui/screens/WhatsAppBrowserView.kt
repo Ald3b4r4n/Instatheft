@@ -2,6 +2,7 @@ package br.com.antoniorafael.instatheft.ui.screens
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.view.ViewGroup
 import android.webkit.ConsoleMessage
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
@@ -44,6 +45,9 @@ internal class WhatsAppBrowserView(
     private var injectDiagnosticsOnFinish = false
 
     init {
+        // Sem isto o Compose cria a view com altura WRAP_CONTENT, e o WebView então força a altura do
+        // layout da página a zero: 100vh e height: 100% viram 0 e o WhatsApp Web fica branco (cortado).
+        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         // Instagram sign-out clears the default WebView profile. Keep this session independent.
         WebViewCompat.setProfile(this, "WhatsAppWeb")
         // Mantém o renderizador com a prioridade do app mesmo fora da tela (vinculação por código).
@@ -216,6 +220,7 @@ internal class WhatsAppBrowserView(
                     'repaired ' + (document.documentElement.hasAttribute('data-instatheft-viewport-repair') ? 'yes' : 'no'),
                     'vh ' + (window.__instatheftVhFixed === true ? 'fixed' : 'native'),
                     'size ' + Math.round(window.innerWidth) + 'x' + Math.round(window.innerHeight),
+                    'root ' + ratio(document.documentElement.clientHeight),
                     'zoom ' + (vv ? vv.scale.toFixed(2) : 'none'),
                     'offset ' + Math.round(left) + 'x' + Math.round(top),
                     'texts ' + Math.min(text, 99),
