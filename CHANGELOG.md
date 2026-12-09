@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.6] - 2026-12-09
+
+### Corrigido
+- **WhatsApp Web** continuava branco na 1.11.5, mesmo com a altura certa (`height screen, vh fixed`). Ao forçar a largura de 800 px, o app agora também define a escala inicial (`initial-scale` = largura da tela ÷ 800). Sem isso, o WebView pode manter o zoom em 1 e mostrar só um pedaço ampliado da página.
+
+### Diagnóstico
+- A linha `page layout` ganhou: tamanho da janela, zoom (`visualViewport.scale`), deslocamento da área visível, quantos textos e imagens estão visíveis, e o elemento no centro da tela (tag e tamanho). São só números e rótulos, sem conteúdo da página.
+- O layout é registrado de novo 4 s e 14 s depois de a página ficar pronta (`page layout later …`).
+
 ## [1.11.5] - 2026-12-09
 
 ### Corrigido
@@ -298,6 +307,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.6
 [1.11.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.5
 [1.11.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.4
 [1.11.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.3

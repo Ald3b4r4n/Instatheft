@@ -169,7 +169,16 @@ internal class WhatsAppBrowserView(
         diagnostics?.let { log -> describeLayout()?.let { log.record("page layout $it") } }
     }
 
-    /** Resumo do layout para o diagnóstico: só rótulos fixos e faixas, nunca conteúdo da página. */
+    /** Registra o layout de novo alguns segundos depois (ex.: quando o QR dá lugar às conversas). */
+    suspend fun reportLayoutLater() {
+        val log = diagnostics ?: return
+        for (wait in listOf(4_000L, 10_000L)) {
+            delay(wait)
+            describeLayout()?.let { log.record("page layout later $it") }
+        }
+    }
+
+    /** Resumo do layout para o diagnóstico: só rótulos fixos e números, nunca conteúdo da página. */
     private suspend fun describeLayout(): String? = suspendCancellableCoroutine { continuation ->
         evaluateJavascript(
             """
@@ -182,6 +191,23 @@ internal class WhatsAppBrowserView(
                     return r < 0.1 ? 'zero' : r < 1.5 ? 'screen' : r < 4 ? 'tall' : 'very tall';
                 };
                 const page = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0);
+                const vv = window.visualViewport;
+                // Quantos elementos com texto ou imagem estão de fato na área visível (só a contagem).
+                let text = 0, media = 0;
+                const left = vv ? vv.offsetLeft : 0, top = vv ? vv.offsetTop : 0;
+                const right = left + (vv ? vv.width : window.innerWidth), bottom = top + (vv ? vv.height : window.innerHeight);
+                for (const node of document.querySelectorAll('#app span, #app div, #app img, #app canvas, #app svg')) {
+                    if (text > 99 && media > 99) break;
+                    const rect = node.getBoundingClientRect();
+                    if (rect.width < 2 || rect.height < 2 || rect.right <= left || rect.bottom <= top ||
+                        rect.left >= right || rect.top >= bottom) continue;
+                    const style = window.getComputedStyle(node);
+                    if (style.visibility !== 'visible' || style.opacity === '0') continue;
+                    if (/^(IMG|CANVAS|svg)$/.test(node.tagName)) media++;
+                    else if (node.childElementCount === 0 && node.textContent.trim()) text++;
+                }
+                const center = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+                const centerRect = center?.getBoundingClientRect();
                 return [
                     'wrapper ' + (old ? 'old' : wrapper ? 'new' : 'none'),
                     'height ' + (wrapper ? ratio(wrapper.getBoundingClientRect().height) : 'none'),
@@ -189,11 +215,17 @@ internal class WhatsAppBrowserView(
                     'scrolled ' + (window.scrollY > 0 ? 'yes' : 'no'),
                     'repaired ' + (document.documentElement.hasAttribute('data-instatheft-viewport-repair') ? 'yes' : 'no'),
                     'vh ' + (window.__instatheftVhFixed === true ? 'fixed' : 'native'),
+                    'size ' + Math.round(window.innerWidth) + 'x' + Math.round(window.innerHeight),
+                    'zoom ' + (vv ? vv.scale.toFixed(2) : 'none'),
+                    'offset ' + Math.round(left) + 'x' + Math.round(top),
+                    'texts ' + Math.min(text, 99),
+                    'media ' + Math.min(media, 99),
+                    'center ' + (center ? center.tagName.toLowerCase() + ' ' + Math.round(centerRect.width) + 'x' + Math.round(centerRect.height) : 'none'),
                 ].join(', ');
             })();
             """.trimIndent(),
         ) { result ->
-            val text = result?.removeSurrounding("\"")?.takeIf { Regex("[a-z ,]{1,160}").matches(it) }
+            val text = result?.removeSurrounding("\"")?.takeIf { Regex("[a-z0-9 ,.]{1,300}").matches(it) }
             if (continuation.isActive) continuation.resume(text)
         }
     }
@@ -271,9 +303,11 @@ internal class WhatsAppBrowserView(
                         window.addEventListener('resize', sync, {passive: true});
                     }
                     const viewport = document.querySelector('meta[name="viewport"]');
-                    if (wrapper && viewport && window.innerWidth < 800 &&
-                        viewport.content !== 'width=800, user-scalable=yes') {
-                        viewport.content = 'width=800, user-scalable=yes';
+                    if (wrapper && viewport && window.innerWidth < 800 && !viewport.content.startsWith('width=800')) {
+                        // Escala inicial explícita: sem ela, o WebView pode manter o zoom 1 e mostrar só um
+                        // pedaço ampliado (e vazio) da página de 800 px.
+                        const scale = Math.max(0.25, Math.min(1, Math.floor(window.innerWidth / 8) / 100));
+                        viewport.content = 'width=800, initial-scale=' + scale + ', user-scalable=yes';
                         return false;
                     }
                     // Layout recolhido (altura 0) ou esticado muito além da tela: os dois deixam a página branca.

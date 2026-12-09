@@ -224,6 +224,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_11_6">
+        <item>WhatsApp Web: the page now opens zoomed out to fit the screen, and diagnostics show zoom, position and how much content is visible, to track down the blank screen.</item>
+    </string-array>
     <string-array name="changelog_1_11_5">
         <item>Fixed: WhatsApp Web was still blank. The new WhatsApp layout sizes itself by the screen height (100vh), which came out as zero in this browser; the app now swaps in the real screen height.</item>
     </string-array>

@@ -185,6 +185,7 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
         if (webView === view) {
             if (ready) pageReady = true else fail(view)
         }
+        if (ready) view.reportLayoutLater()
     }
 
     BackHandler {
