@@ -224,6 +224,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_11_4">
+        <item>Fixed: WhatsApp Web inside the app opened as a blank white screen. WhatsApp changed its page structure and the app screen fix stopped applying; it now recognizes the new page.</item>
+    </string-array>
     <string-array name="changelog_1_11_3">
         <item>Fixed: Download stories and Download highlight now use the stories Instagram already sent to the open page instead of asking again (a request Instagram refused).</item>
     </string-array>

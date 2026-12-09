@@ -3,6 +3,13 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.11.4] - 2026-12-09
+
+### Corrigido
+- **WhatsApp Web** interno abria com a **tela branca**. O app encontrava a página pronta, mas o conteúdo não aparecia. O WhatsApp Web trocou a estrutura: o contêiner `.app-wrapper-web` não existe mais, e o layout usa classes geradas dentro de `#app`. Com isso, o app deixou de aplicar a largura de 800 px e o ajuste de altura que evitam a página em branco no WebView.
+- O app agora usa o primeiro `<div>` de `#app` quando a classe antiga não existe. O ajuste também corrige o layout esticado muito além da tela, não só o recolhido. Ele passa a observar a página o tempo todo, porque o layout pode quebrar depois, ao trocar o QR pelas conversas.
+- O diagnóstico do WhatsApp Web ganhou a linha `page layout …`, que mostra se a estrutura é a antiga ou a nova, a altura em faixas, a rolagem e se o ajuste foi aplicado.
+
 ## [1.11.3] - 2026-12-05
 
 ### Corrigido
@@ -284,6 +291,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.11.4]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.4
 [1.11.3]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.3
 [1.11.2]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.2
 [1.11.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.1

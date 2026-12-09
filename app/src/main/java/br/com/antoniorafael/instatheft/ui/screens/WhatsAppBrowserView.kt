@@ -166,6 +166,35 @@ internal class WhatsAppBrowserView(
         }
         settings.cacheMode = WebSettings.LOAD_DEFAULT
         diagnostics?.record("page interactive and rendered")
+        diagnostics?.let { log -> describeLayout()?.let { log.record("page layout $it") } }
+    }
+
+    /** Resumo do layout para o diagnóstico: só rótulos fixos e faixas, nunca conteúdo da página. */
+    private suspend fun describeLayout(): String? = suspendCancellableCoroutine { continuation ->
+        evaluateJavascript(
+            """
+            (() => {
+                const app = document.getElementById('app');
+                const old = app?.querySelector('.app-wrapper-web');
+                const wrapper = old || (app?.firstElementChild?.tagName === 'DIV' ? app.firstElementChild : null);
+                const ratio = value => {
+                    const r = value / Math.max(window.innerHeight, 1);
+                    return r < 0.1 ? 'zero' : r < 1.5 ? 'screen' : r < 4 ? 'tall' : 'very tall';
+                };
+                const page = Math.max(document.documentElement.scrollHeight, document.body?.scrollHeight || 0);
+                return [
+                    'wrapper ' + (old ? 'old' : wrapper ? 'new' : 'none'),
+                    'height ' + (wrapper ? ratio(wrapper.getBoundingClientRect().height) : 'none'),
+                    'document ' + ratio(page),
+                    'scrolled ' + (window.scrollY > 0 ? 'yes' : 'no'),
+                    'repaired ' + (document.documentElement.hasAttribute('data-instatheft-viewport-repair') ? 'yes' : 'no'),
+                ].join(', ');
+            })();
+            """.trimIndent(),
+        ) { result ->
+            val text = result?.removeSurrounding("\"")?.takeIf { Regex("[a-z ,]{1,160}").matches(it) }
+            if (continuation.isActive) continuation.resume(text)
+        }
     }
 
     private suspend fun hasInteractivePage(): Boolean {
@@ -178,21 +207,51 @@ internal class WhatsAppBrowserView(
                     if (document.readyState === 'loading') return false;
                     const root = document.documentElement;
                     const app = document.getElementById('app');
-                    let wrapper = app?.querySelector('.app-wrapper-web');
+                    // Até 2026 o conteúdo ficava em .app-wrapper-web; o layout novo (classes geradas) usa
+                    // o primeiro <div> dentro de #app.
+                    const findWrapper = () => app?.querySelector('.app-wrapper-web') ||
+                        (app?.firstElementChild?.tagName === 'DIV' ? app.firstElementChild : null);
+                    let wrapper = findWrapper();
                     const viewport = document.querySelector('meta[name="viewport"]');
                     if (wrapper && viewport && window.innerWidth < 800 &&
                         viewport.content !== 'width=800, user-scalable=yes') {
                         viewport.content = 'width=800, user-scalable=yes';
                         return false;
                     }
-                    if (wrapper && window.innerHeight > 0 && wrapper.getBoundingClientRect().height < 1 &&
-                        !root.hasAttribute('data-instatheft-viewport-repair')) {
+                    // Layout recolhido (altura 0) ou esticado muito além da tela: os dois deixam a página branca.
+                    const isBroken = () => {
+                        const current = findWrapper();
+                        if (!current || window.innerHeight < 1) return false;
+                        const height = current.getBoundingClientRect().height;
+                        return height < 1 || height > window.innerHeight * 1.5;
+                    };
+                    if (app && !root.hasAttribute('data-instatheft-layout-watch')) {
+                        // O layout também pode quebrar depois (ex.: ao trocar o QR pelas conversas).
+                        root.setAttribute('data-instatheft-layout-watch', '');
+                        let pending = false;
+                        const check = () => {
+                            if (pending || root.hasAttribute('data-instatheft-viewport-repair')) return;
+                            pending = true;
+                            requestAnimationFrame(() => {
+                                pending = false;
+                                if (isBroken()) window.__instatheftRepairLayout?.();
+                            });
+                        };
+                        new MutationObserver(check).observe(app, {childList: true, subtree: true});
+                        window.addEventListener('resize', check, {passive: true});
+                    }
+                    window.__instatheftRepairLayout = () => {
+                        if (root.hasAttribute('data-instatheft-viewport-repair')) return;
+                        wrapper = findWrapper();
+                        repair();
+                    };
+                    const repair = () => {
                         // On affected WebViews, WhatsApp's layout collapses despite a nonzero window viewport.
                         root.setAttribute('data-instatheft-viewport-repair', '');
                         const fitViewport = () => {
                             if (window.innerHeight < 1) return;
                             const height = window.innerHeight + 'px';
-                            wrapper = app.querySelector('.app-wrapper-web');
+                            wrapper = findWrapper();
                             for (const node of [root, document.body, app, wrapper]) {
                                 node?.style.setProperty('height', height, 'important');
                             }
@@ -205,13 +264,15 @@ internal class WhatsAppBrowserView(
                             }
                         };
                         fitViewport();
+                        window.scrollTo(0, 0);
                         window.addEventListener('resize', fitViewport, {passive: true});
                         new MutationObserver(changes => {
                             if (!wrapper?.isConnected || changes.some(change => change.target === wrapper)) {
                                 fitViewport();
                             }
                         }).observe(app, {childList: true, subtree: true});
-                    }
+                    };
+                    if (isBroken()) window.__instatheftRepairLayout();
                     if (wrapper && wrapper.getBoundingClientRect().height < 1) return false;
                     const controls = document.querySelectorAll(
                         'button, a[href], input, [role="button"], [contenteditable="true"], canvas'

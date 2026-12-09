@@ -233,6 +233,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_11_4">
+        <item>Corrigido: o WhatsApp Web dentro do app abria com a tela branca. O WhatsApp mudou a estrutura da página e o ajuste de tela do app deixou de ser aplicado; agora ele reconhece a página nova.</item>
+    </string-array>
     <string-array name="changelog_1_11_3">
         <item>Corrigido: Baixar stories e Baixar destaque agora usam os stories que o Instagram já mandou para a página aberta, em vez de pedir de novo (pedido que o Instagram recusava).</item>
     </string-array>
