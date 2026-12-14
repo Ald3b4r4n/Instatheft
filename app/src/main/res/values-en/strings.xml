@@ -8,16 +8,20 @@
     <string name="status_section">Status</string>
     <string name="voice_section">Audio</string>
     <string name="voice_title">WhatsApp audio</string>
-    <string name="voice_subtitle">Listen to and save the voice messages WhatsApp has already downloaded on this device.</string>
+    <string name="voice_subtitle">Listen to and save the audio WhatsApp has already downloaded on this device.</string>
     <string name="voice_grant_title">Allow access to audio</string>
     <string name="voice_grant_body">Tap the button below. The WhatsApp voice message folder will open: tap “Use this folder” and then “Allow”. You only do this once.</string>
+    <string name="voice_folder_voice">Voice messages</string>
+    <string name="voice_folder_files">Forwarded</string>
+    <string name="voice_grant_title_files">Allow access to forwarded audio</string>
+    <string name="voice_grant_body_files">WhatsApp keeps forwarded audio and audio files in another folder. Tap the button below, then “Use this folder” and “Allow”. You only do this once.</string>
     <string name="voice_grant_privacy">Instatheft only reads that folder and nothing leaves your device. Save audio from other people for personal use only and respect the privacy of whoever sent it.</string>
     <string name="voice_note">Newest first. WhatsApp does not store the contact name in the file: use the date and length to find the audio, or tap to listen. Saved to Music/Instatheft/WhatsApp.</string>
-    <string name="voice_empty">No audio here. Open the chat in WhatsApp, download or play the voice message and come back.</string>
+    <string name="voice_empty">No audio here. Open the chat in WhatsApp, download or play the audio and come back.</string>
     <string name="voice_older">Show older</string>
     <string name="voice_play">Play</string>
     <string name="voice_stop">Stop</string>
-    <string name="voice_err_wrong_folder">That is not the audio folder. Tap “Allow access” and use the folder that opens (WhatsApp Voice Notes).</string>
+    <string name="voice_err_wrong_folder">That is not the audio folder. Tap “Allow access” and use the folder that opens, without entering another one.</string>
     <string name="voice_err_read">Could not read the audio files. Try allowing access again.</string>
     <string name="voice_err_play">Could not play this audio.</string>
 
@@ -247,6 +251,9 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made in Brazil by Antônio Rafael</string>
 
+    <string-array name="changelog_1_13_1">
+        <item>Forwarded WhatsApp audio: in WhatsApp → Audio, tap Forwarded and allow access to the folder once. Audio files sent in chats show up there too.</item>
+    </string-array>
     <string-array name="changelog_1_13_0">
         <item>New: WhatsApp audio list. In the WhatsApp tab, tap Audio, allow access to the folder once, then listen and save.</item>
         <item>Works even when WhatsApp does not show the Share option for the voice message.</item>

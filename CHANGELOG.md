@@ -3,6 +3,11 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.13.1] - 2026-12-14
+
+### Adicionado
+- **Encaminhados** em WhatsApp → Áudios: lista a pasta `WhatsApp Audio` e suas subpastas, com os áudios que chegam como arquivo. A 1.13.0 lia só `WhatsApp Voice Notes`, e os encaminhados não apareciam. A permissão é separada e pedida uma vez.
+
 ## [1.13.0] - 2026-12-14
 
 ### Adicionado
@@ -340,6 +345,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.13.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.13.1
 [1.13.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.13.0
 [1.12.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.12.1
 [1.12.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.12.0

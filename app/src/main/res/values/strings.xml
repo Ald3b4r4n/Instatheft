@@ -9,16 +9,20 @@
     <string name="status_section">Status</string>
     <string name="voice_section">Áudios</string>
     <string name="voice_title">Áudios do WhatsApp</string>
-    <string name="voice_subtitle">Ouça e salve as mensagens de voz que o WhatsApp já baixou neste aparelho.</string>
+    <string name="voice_subtitle">Ouça e salve os áudios que o WhatsApp já baixou neste aparelho.</string>
     <string name="voice_grant_title">Permitir acesso aos áudios</string>
     <string name="voice_grant_body">Toque no botão abaixo. Vai abrir a pasta de mensagens de voz do WhatsApp: toque em “Usar esta pasta” e depois em “Permitir”. É só uma vez.</string>
+    <string name="voice_folder_voice">Mensagens de voz</string>
+    <string name="voice_folder_files">Encaminhados</string>
+    <string name="voice_grant_title_files">Permitir acesso aos encaminhados</string>
+    <string name="voice_grant_body_files">O WhatsApp guarda os áudios encaminhados e os arquivos de áudio em outra pasta. Toque no botão abaixo, depois em “Usar esta pasta” e “Permitir”. É só uma vez.</string>
     <string name="voice_grant_privacy">O Instatheft só lê essa pasta, nada sai do aparelho. Salve áudios de outras pessoas só para uso pessoal e respeite a privacidade de quem enviou.</string>
     <string name="voice_note">Do mais novo para o mais antigo. O WhatsApp não guarda o nome do contato no arquivo: use a data e a duração para achar o áudio, ou toque para ouvir. Salvos em Música/Instatheft/WhatsApp.</string>
-    <string name="voice_empty">Nenhum áudio por aqui. Abra a conversa no WhatsApp, baixe ou ouça a mensagem de voz e volte.</string>
+    <string name="voice_empty">Nenhum áudio por aqui. Abra a conversa no WhatsApp, baixe ou ouça o áudio e volte.</string>
     <string name="voice_older">Mostrar mais antigos</string>
     <string name="voice_play">Ouvir</string>
     <string name="voice_stop">Parar</string>
-    <string name="voice_err_wrong_folder">Essa não é a pasta de áudios. Toque em “Permitir acesso” e use a pasta que abrir (WhatsApp Voice Notes).</string>
+    <string name="voice_err_wrong_folder">Essa não é a pasta de áudios. Toque em “Permitir acesso” e use a pasta que abrir, sem entrar em outra.</string>
     <string name="voice_err_read">Não foi possível ler os áudios. Tente permitir o acesso de novo.</string>
     <string name="voice_err_play">Não foi possível tocar este áudio.</string>
 
@@ -256,6 +260,9 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito no Brasil por Antônio Rafael</string>
 
+    <string-array name="changelog_1_13_1">
+        <item>Áudios encaminhados do WhatsApp: em WhatsApp → Áudios, toque em Encaminhados e permita o acesso à pasta uma vez. Arquivos de áudio enviados nas conversas também aparecem.</item>
+    </string-array>
     <string-array name="changelog_1_13_0">
         <item>Novo: lista de áudios do WhatsApp. Na aba WhatsApp, toque em Áudios, permita o acesso à pasta uma vez e depois é só ouvir e salvar.</item>
         <item>Funciona mesmo quando o WhatsApp não mostra a opção Compartilhar na mensagem de voz.</item>

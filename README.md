@@ -72,7 +72,7 @@ O WhatsApp guarda no aparelho os status que você já viu, na pasta `Android/med
 
 #### Áudios do WhatsApp
 
-Funciona como os status: na primeira vez, o seletor do Android abre na pasta `WhatsApp Voice Notes` e você toca em **Usar esta pasta → Permitir**. O app lista as mensagens de voz já baixadas, das mais novas para as mais antigas. O arquivo não traz o nome do contato, então use a data, a duração ou o botão de ouvir para achar o áudio.
+Funciona como os status: na primeira vez, o seletor do Android abre na pasta `WhatsApp Voice Notes` e você toca em **Usar esta pasta → Permitir**. Os **Encaminhados** e os arquivos de áudio ficam em outra pasta (`WhatsApp Audio`), com a própria permissão. O app lista os áudios já baixados, dos mais novos para os mais antigos. O arquivo não traz o nome do contato, então use a data, a duração ou o botão de ouvir para achar o áudio.
 
 #### Publicações privadas no navegador interno
 
@@ -227,7 +227,7 @@ WhatsApp keeps the statuses you have viewed on the device, in `Android/media/com
 
 #### WhatsApp audio
 
-Works like statuses: the first time, the Android picker opens in the `WhatsApp Voice Notes` folder and you tap **Use this folder → Allow**. The app lists the voice messages already downloaded, newest first. The file does not include the contact name, so use the date, the length or the play button to find the audio.
+Works like statuses: the first time, the Android picker opens in the `WhatsApp Voice Notes` folder and you tap **Use this folder → Allow**. **Forwarded** audio and audio files live in another folder (`WhatsApp Audio`), with its own permission. The app lists the audio already downloaded, newest first. The file does not include the contact name, so use the date, the length or the play button to find the audio.
 
 #### Private posts in the built-in browser
 

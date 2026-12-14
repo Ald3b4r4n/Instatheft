@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.antoniorafael.instatheft.InstatheftApp
 import br.com.antoniorafael.instatheft.R
+import br.com.antoniorafael.instatheft.data.AudioFolder
 import br.com.antoniorafael.instatheft.data.VoiceNote
 import br.com.antoniorafael.instatheft.data.VoiceNotePage
 import br.com.antoniorafael.instatheft.data.WhatsAppApp
@@ -23,6 +24,7 @@ import kotlinx.coroutines.launch
 
 data class VoiceNotesUiState(
     val app: WhatsAppApp = WhatsAppApp.WHATSAPP,
+    val folder: AudioFolder = AudioFolder.VOICE,
     val granted: Boolean = false,
     val loading: Boolean = false,
     val items: List<VoiceNote> = emptyList(),
@@ -32,7 +34,7 @@ data class VoiceNotesUiState(
     val saved: Set<Uri> = emptySet(),
 )
 
-/** Seção "Áudios" da aba WhatsApp: ouve e salva mensagens de voz já baixadas pelo WhatsApp. */
+/** Seção "Áudios" da aba WhatsApp: ouve e salva os áudios já baixados pelo WhatsApp. */
 class VoiceNotesViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = application as InstatheftApp
@@ -44,26 +46,26 @@ class VoiceNotesViewModel(application: Application) : AndroidViewModel(applicati
     private val _messages = MutableSharedFlow<UiMessage>(extraBufferCapacity = 4)
     val messages = _messages.asSharedFlow()
 
-    private var weeks = PAGE_WEEKS
+    private var pages = 1
     private var listing: Job? = null
     private var player: MediaPlayer? = null
     private val durations = mutableMapOf<Uri, Long?>()
 
-    fun initialUri(target: WhatsAppApp): Uri = notes.initialUri(target)
+    fun initialUri(target: WhatsAppApp, folder: AudioFolder): Uri = notes.initialUri(target, folder)
 
-    fun refresh(target: WhatsAppApp) {
-        if (target != _state.value.app) {
+    fun refresh(target: WhatsAppApp, folder: AudioFolder) {
+        if (target != _state.value.app || folder != _state.value.folder) {
             stop()
-            weeks = PAGE_WEEKS
-            _state.value = VoiceNotesUiState(app = target)
+            pages = 1
+            _state.update { VoiceNotesUiState(app = target, folder = folder, saved = it.saved, saving = it.saving) }
         }
         listing?.cancel()
-        val tree = notes.grantedTree(target)
+        val tree = notes.grantedTree(target, folder)
         _state.update { it.copy(granted = tree != null, loading = tree != null) }
         if (tree == null) return
         listing = viewModelScope.launch {
             val page = try {
-                notes.list(tree, weeks)
+                notes.list(tree, folder, pages)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -75,18 +77,18 @@ class VoiceNotesViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun loadOlder() {
-        weeks += PAGE_WEEKS
-        refresh(_state.value.app)
+        pages++
+        refresh(_state.value.app, _state.value.folder)
     }
 
     /** Resultado do seletor de pastas do sistema. */
-    fun onFolderPicked(uri: Uri?, target: WhatsAppApp) {
+    fun onFolderPicked(uri: Uri?, target: WhatsAppApp, folder: AudioFolder) {
         if (uri == null) return
-        if (!runCatching { notes.accept(uri, target) }.getOrDefault(false)) {
+        if (!runCatching { notes.accept(uri, target, folder) }.getOrDefault(false)) {
             _messages.tryEmit(UiMessage(R.string.voice_err_wrong_folder))
             return
         }
-        refresh(target)
+        refresh(target, folder)
     }
 
     suspend fun duration(note: VoiceNote): Long? =
@@ -147,8 +149,4 @@ class VoiceNotesViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     override fun onCleared() = stop()
-
-    private companion object {
-        const val PAGE_WEEKS = 8
-    }
 }

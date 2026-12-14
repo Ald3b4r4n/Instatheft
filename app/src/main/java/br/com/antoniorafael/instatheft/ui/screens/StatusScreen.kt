@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +66,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.antoniorafael.instatheft.R
+import br.com.antoniorafael.instatheft.data.AudioFolder
 import br.com.antoniorafael.instatheft.data.StatusItem
 import br.com.antoniorafael.instatheft.data.WhatsAppApp
 import br.com.antoniorafael.instatheft.ui.StatusViewModel
@@ -80,13 +82,14 @@ fun StatusScreen(viewModel: StatusViewModel, voice: VoiceNotesViewModel, onOpenW
     val state by viewModel.state.collectAsStateWithLifecycle()
     val voiceState by voice.state.collectAsStateWithLifecycle()
     var showVoice by rememberSaveable { mutableStateOf(false) }
+    var audioFolder by rememberSaveable { mutableStateOf(AudioFolder.VOICE) }
     val context = LocalContext.current
 
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         viewModel.onFolderPicked(uri)
     }
     val pickVoiceFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        voice.onFolderPicked(uri, state.app)
+        voice.onFolderPicked(uri, state.app, audioFolder)
     }
     // Android 8/9: gravar na galeria exige a permissão de armazenamento.
     var pendingSave by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -106,8 +109,8 @@ fun StatusScreen(viewModel: StatusViewModel, voice: VoiceNotesViewModel, onOpenW
     }
 
     // Status novos aparecem quando você os vê no WhatsApp: recarrega ao voltar para o app.
-    LifecycleResumeEffect(state.app, showVoice) {
-        if (showVoice) voice.refresh(state.app) else viewModel.refresh()
+    LifecycleResumeEffect(state.app, showVoice, audioFolder) {
+        if (showVoice) voice.refresh(state.app, audioFolder) else viewModel.refresh()
         onPauseOrDispose { voice.stop() }
     }
 
@@ -159,10 +162,12 @@ fun StatusScreen(viewModel: StatusViewModel, voice: VoiceNotesViewModel, onOpenW
                 InfoCard(stringResource(R.string.status_not_installed))
             }
             showVoice -> voiceSection(
-                // Durante a troca de app, o estado ainda pode ser o do outro WhatsApp.
-                state = voiceState.takeIf { it.app == state.app } ?: VoiceNotesUiState(state.app, granted = true, loading = true),
+                // Durante a troca de app ou de pasta, o estado ainda pode ser o anterior.
+                state = voiceState.takeIf { it.app == state.app && it.folder == audioFolder }
+                    ?: VoiceNotesUiState(state.app, audioFolder, granted = true, loading = true),
                 voice = voice,
-                onGrant = { pickVoiceFolder.launch(voice.initialUri(state.app)) },
+                onFolder = { audioFolder = it },
+                onGrant = { pickVoiceFolder.launch(voice.initialUri(state.app, audioFolder)) },
                 withStorage = ::withStorage,
             )
             !state.granted -> fullSpan("grant") {
@@ -221,16 +226,29 @@ fun StatusScreen(viewModel: StatusViewModel, voice: VoiceNotesViewModel, onOpenW
     }
 }
 
-/** Mensagens de voz já baixadas pelo WhatsApp. */
+/** Áudios já baixados pelo WhatsApp: mensagens de voz ou encaminhados e arquivos. */
 private fun LazyGridScope.voiceSection(
     state: VoiceNotesUiState,
     voice: VoiceNotesViewModel,
+    onFolder: (AudioFolder) -> Unit,
     onGrant: () -> Unit,
     withStorage: (() -> Unit) -> Unit,
 ) {
+    val files = state.folder == AudioFolder.FILES
+    fullSpan("voice-folders") {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = !files, onClick = { onFolder(AudioFolder.VOICE) }, label = { Text(stringResource(R.string.voice_folder_voice)) })
+            FilterChip(selected = files, onClick = { onFolder(AudioFolder.FILES) }, label = { Text(stringResource(R.string.voice_folder_files)) })
+        }
+    }
     when {
         !state.granted -> fullSpan("voice-grant") {
-            GrantCard(R.string.voice_grant_title, R.string.voice_grant_body, R.string.voice_grant_privacy, onGrant)
+            GrantCard(
+                if (files) R.string.voice_grant_title_files else R.string.voice_grant_title,
+                if (files) R.string.voice_grant_body_files else R.string.voice_grant_body,
+                R.string.voice_grant_privacy,
+                onGrant,
+            )
         }
         state.loading && state.items.isEmpty() -> fullSpan("voice-loading") {
             Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -238,7 +256,7 @@ private fun LazyGridScope.voiceSection(
         else -> {
             if (state.items.isEmpty()) {
                 fullSpan("voice-empty") {
-                    InfoCard(stringResource(R.string.voice_empty), onRefresh = { voice.refresh(state.app) })
+                    InfoCard(stringResource(R.string.voice_empty), onRefresh = { voice.refresh(state.app, state.folder) })
                 }
             } else {
                 fullSpan("voice-note") {
