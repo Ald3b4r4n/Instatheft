@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="share_target_label">Download with Instatheft</string>
+    <string name="share_audio_label">Save audio with Instatheft</string>
+    <string name="msg_audio_saved">Audio saved to Music/Instatheft/WhatsApp.</string>
+    <string name="msg_audios_saved">Audio files saved to Music/Instatheft/WhatsApp: %1$s.</string>
+    <string name="msg_audio_failed">Could not save the audio.</string>
+    <string name="whatsapp_audio_hint">Audio: in WhatsApp, press and hold the voice message, tap Share and choose Instatheft.</string>
 
     <string name="tab_download">Download</string>
     <string name="tab_status">Status</string>
@@ -23,7 +28,7 @@
     <string name="status_note">Saved to Pictures/Instatheft/Status and Movies/Instatheft/Status. Tap a status to view it full screen. WhatsApp deletes viewed statuses after 24 hours.</string>
     <string name="status_err_wrong_folder">That is not the status folder. Tap "Allow access" and use the folder that opens (.Statuses).</string>
     <string name="status_err_read">Could not read the statuses. Try allowing access again.</string>
-    <string name="whatsapp_web_open">Copy profile photo</string>
+    <string name="whatsapp_web_open">Profile photo and audio (WhatsApp Web)</string>
     <string name="whatsapp_web_title">WhatsApp Web</string>
     <string name="whatsapp_web_pair_help">Link without QR</string>
     <string name="whatsapp_web_pair_steps">1. In WhatsApp Web, choose “Link with phone number”. Enter your number and leave the eight-character code on screen.\n\n2. In WhatsApp, go to “Linked devices” → “Link a device” → “Link with phone number”. Enter the code shown in Instatheft.</string>
@@ -36,7 +41,7 @@
     <string name="whatsapp_link_channel">WhatsApp Web linking</string>
     <string name="whatsapp_link_title">WhatsApp Web waiting for the code</string>
     <string name="whatsapp_link_text">Enter the code in WhatsApp and come back to Instatheft.</string>
-    <string name="whatsapp_web_photo_hint">Open the contact’s profile photo and press and hold the image to save or copy it.</string>
+    <string name="whatsapp_web_photo_hint">Open the contact’s profile photo and press and hold the image to save or copy it. For audio, open the message menu and tap Download.</string>
     <string name="whatsapp_web_photo">WhatsApp photo</string>
     <string name="whatsapp_web_copy_photo">Copy</string>
     <string name="whatsapp_web_save_photo">Save</string>
@@ -224,6 +229,10 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made with ♥ in Brazil</string>
 
+    <string-array name="changelog_1_12_0">
+        <item>New: save WhatsApp audio and voice messages. In WhatsApp, press and hold the audio, tap Share and choose Instatheft. It goes to Music/Instatheft/WhatsApp.</item>
+        <item>In the in-app WhatsApp Web, open the audio message menu and tap Download.</item>
+    </string-array>
     <string-array name="changelog_1_11_7">
         <item>Fixed: the cause of the blank WhatsApp Web screen. The built-in browser was created with a wrap-content height, which set the page height to zero; it now fills the screen.</item>
     </string-array>

@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.12.0] - 2026-12-14
+
+### Adicionado
+- **Áudios e mensagens de voz do WhatsApp**, salvos em `Música/Instatheft/WhatsApp`, por dois caminhos:
+  - **Compartilhar**: no WhatsApp, segure o áudio, toque em **Compartilhar** e escolha o Instatheft. Aceita um ou vários áudios e não precisa do WhatsApp Web.
+  - **WhatsApp Web do app**: o **Baixar** do menu da mensagem agora salva áudios. O site revoga o link `blob:` 100 ms depois do clique, então a leitura começa no próprio clique. O áudio chega ao app em partes, com limite de 64 MB.
+- O formato é reconhecido pelo conteúdo do arquivo (OGG/Opus, MP3, M4A, AAC, AMR, WAV, FLAC). Mensagens de voz `.opus` são salvas como `.ogg`, sem conversão.
+- Áudios de visualização única continuam de fora: o WhatsApp não oferece **Baixar** neles.
+
 ## [1.11.7] - 2026-12-09
 
 ### Corrigido
@@ -316,6 +325,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.12.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.12.0
 [1.11.7]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.7
 [1.11.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.6
 [1.11.5]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.5

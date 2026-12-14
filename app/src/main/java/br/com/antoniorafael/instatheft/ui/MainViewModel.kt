@@ -1,6 +1,7 @@
 package br.com.antoniorafael.instatheft.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -112,6 +114,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _tab.value = AppTab.HOME
         _home.update { it.copy(input = link, error = null) }
         fetch()
+    }
+
+    /** Áudios recebidos via "Compartilhar" (ex.: mensagem de voz do WhatsApp): salva direto em Música. */
+    fun onSharedAudio(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            var saved = 0
+            for (uri in uris) {
+                try {
+                    app.whatsAppAudios.saveShared(uri)
+                    saved++
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // Sem acesso, sem espaço ou não é áudio: conta como falha no aviso.
+                }
+            }
+            // Ao abrir pelo "Compartilhar", o salvamento pode terminar antes de a tela existir.
+            _messages.subscriptionCount.first { it > 0 }
+            _messages.emit(
+                when {
+                    saved == 0 -> UiMessage(R.string.msg_audio_failed)
+                    uris.size == 1 -> UiMessage(R.string.msg_audio_saved)
+                    else -> UiMessage(R.string.msg_audios_saved, "$saved/${uris.size}")
+                },
+            )
+        }
     }
 
     fun onInstagramBrowserMedia(payload: String?) {

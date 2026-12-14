@@ -91,6 +91,14 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- Áudios e mensagens de voz compartilhados pelo WhatsApp -->
+            <intent-filter android:label="@string/share_audio_label">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="audio/*" />
+            </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

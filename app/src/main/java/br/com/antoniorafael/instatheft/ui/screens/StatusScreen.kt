@@ -122,6 +122,12 @@ fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.whatsapp_web_open))
                 }
+                Text(
+                    stringResource(R.string.whatsapp_audio_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 12.dp),
+                )
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     WhatsAppApp.entries.forEachIndexed { i, app ->
                         SegmentedButton(

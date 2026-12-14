@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name" translatable="false">Instatheft</string>
     <string name="share_target_label">Baixar com Instatheft</string>
+    <string name="share_audio_label">Salvar áudio com Instatheft</string>
+    <string name="msg_audio_saved">Áudio salvo em Música/Instatheft/WhatsApp.</string>
+    <string name="msg_audios_saved">Áudios salvos em Música/Instatheft/WhatsApp: %1$s.</string>
+    <string name="msg_audio_failed">Não foi possível salvar o áudio.</string>
+    <string name="whatsapp_audio_hint">Áudios: no WhatsApp, segure a mensagem de voz, toque em Compartilhar e escolha o Instatheft.</string>
 
     <!-- Abas -->
     <string name="tab_download">Baixar</string>
@@ -25,7 +30,7 @@
     <string name="status_note">Salvos em Imagens/Instatheft/Status e Filmes/Instatheft/Status. Toque num status para ver em tela cheia. O WhatsApp apaga os status vistos depois de 24 horas.</string>
     <string name="status_err_wrong_folder">Essa não é a pasta de status. Toque em "Permitir acesso" e use a pasta que abrir (.Statuses).</string>
     <string name="status_err_read">Não foi possível ler os status. Tente permitir o acesso de novo.</string>
-    <string name="whatsapp_web_open">Copiar foto de perfil</string>
+    <string name="whatsapp_web_open">Foto de perfil e áudios (WhatsApp Web)</string>
     <string name="whatsapp_web_title">WhatsApp Web</string>
     <string name="whatsapp_web_pair_help">Conectar sem QR</string>
     <string name="whatsapp_web_pair_steps">1. No WhatsApp Web, escolha “Conectar com número de telefone”. Informe seu número e deixe o código de oito caracteres na tela.\n\n2. No WhatsApp, vá a “Dispositivos conectados” → “Conectar dispositivo” → “Conectar com número de telefone”. Digite o código exibido no Instatheft.</string>
@@ -38,7 +43,7 @@
     <string name="whatsapp_link_channel">Vinculação do WhatsApp Web</string>
     <string name="whatsapp_link_title">WhatsApp Web aguardando o código</string>
     <string name="whatsapp_link_text">Digite o código no WhatsApp e volte ao Instatheft.</string>
-    <string name="whatsapp_web_photo_hint">Abra a foto de perfil do contato e pressione a imagem para salvar ou copiar.</string>
+    <string name="whatsapp_web_photo_hint">Abra a foto de perfil do contato e pressione a imagem para salvar ou copiar. Para áudios, abra o menu da mensagem e toque em Baixar.</string>
     <string name="whatsapp_web_photo">Foto do WhatsApp</string>
     <string name="whatsapp_web_copy_photo">Copiar</string>
     <string name="whatsapp_web_save_photo">Salvar</string>
@@ -233,6 +238,10 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito com ♥ no Brasil</string>
 
+    <string-array name="changelog_1_12_0">
+        <item>Novo: salve áudios e mensagens de voz do WhatsApp. No WhatsApp, segure o áudio, toque em Compartilhar e escolha o Instatheft. Ele vai para Música/Instatheft/WhatsApp.</item>
+        <item>No WhatsApp Web do app, abra o menu da mensagem de áudio e toque em Baixar.</item>
+    </string-array>
     <string-array name="changelog_1_11_7">
         <item>Corrigido: a causa da tela branca do WhatsApp Web. O navegador interno era criado com altura ajustada ao conteúdo, o que zerava a altura da página; agora ele ocupa a tela inteira.</item>
     </string-array>

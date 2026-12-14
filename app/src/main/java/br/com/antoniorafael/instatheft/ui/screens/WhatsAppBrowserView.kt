@@ -17,6 +17,8 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import br.com.antoniorafael.instatheft.data.WHATSAPP_AUDIO_BRIDGE
+import br.com.antoniorafael.instatheft.data.WHATSAPP_AUDIO_SCRIPT
 import br.com.antoniorafael.instatheft.data.WHATSAPP_PHOTO_MAX_BYTES
 import br.com.antoniorafael.instatheft.data.WHATSAPP_WEB_ORIGIN
 import br.com.antoniorafael.instatheft.data.isWhatsAppBrowserPhoto
@@ -38,11 +40,13 @@ internal class WhatsAppBrowserView(
     context: Context,
     freshLoad: Boolean,
     private val diagnostics: WhatsAppWebDiagnostics?,
+    private val onAudioMessage: (String) -> Unit,
     private val onLoadFailure: (WhatsAppBrowserView) -> Unit,
 ) : WebView(context) {
     private val canReadBrowserPhoto = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     private var photoResponse: ((String) -> Unit)? = null
     private var injectDiagnosticsOnFinish = false
+    private var injectAudioOnFinish = false
 
     init {
         // Sem isto o Compose cria a view com altura WRAP_CONTENT, e o WebView então força a altura do
@@ -82,6 +86,17 @@ internal class WhatsAppBrowserView(
                 if (isMainFrame) message.data?.let { photoResponse?.invoke(it) }
             }
         }
+        if (canReadBrowserPhoto) {
+            val origins = setOf(WHATSAPP_WEB_ORIGIN)
+            WebViewCompat.addWebMessageListener(this, WHATSAPP_AUDIO_BRIDGE, origins) { _, message, _, isMainFrame, _ ->
+                if (isMainFrame && message.type == WebMessageCompat.TYPE_STRING) message.data?.let(onAudioMessage)
+            }
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                WebViewCompat.addDocumentStartJavaScript(this, WHATSAPP_AUDIO_SCRIPT, origins)
+            } else {
+                injectAudioOnFinish = true
+            }
+        }
         if (diagnostics != null) enableDiagnostics(diagnostics, freshLoad)
 
         webViewClient = object : WebViewClient() {
@@ -103,6 +118,7 @@ internal class WhatsAppBrowserView(
             override fun onPageFinished(view: WebView, url: String?) {
                 if (!isWhatsAppWebPage(url.orEmpty())) return
                 diagnostics?.record("main-page document loaded")
+                if (injectAudioOnFinish) view.evaluateJavascript(WHATSAPP_AUDIO_SCRIPT, null)
                 if (injectDiagnosticsOnFinish) view.evaluateJavascript(WHATSAPP_DIAGNOSTIC_SCRIPT, null)
             }
 

@@ -1,13 +1,17 @@
 package br.com.antoniorafael.instatheft.ui.screens
 
+import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +58,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -64,12 +69,17 @@ import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.WhatsAppLinkService
 import br.com.antoniorafael.instatheft.data.WHATSAPP_WEB_ORIGIN
 import br.com.antoniorafael.instatheft.data.WhatsAppApp
+import br.com.antoniorafael.instatheft.data.WhatsAppAudioReceiver
 import br.com.antoniorafael.instatheft.data.WhatsAppWebPhotos
 import br.com.antoniorafael.instatheft.data.isWhatsAppBrowserPhoto
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
 
 private const val WHATSAPP_STARTUP_TIMEOUT_MILLIS = 30_000L
 
@@ -100,6 +110,30 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
     var pageReady by remember { mutableStateOf(false) }
     var loadFailed by remember { mutableStateOf(false) }
     var copying by remember { mutableStateOf(false) }
+    val audios = remember(context) { (context.applicationContext as InstatheftApp).whatsAppAudios }
+    val audioMessages = remember { Channel<String>(Channel.UNLIMITED) }
+    var pendingAudio by remember { mutableStateOf<WhatsAppAudioReceiver.Event.Finished?>(null) }
+
+    fun saveAudio(audio: WhatsAppAudioReceiver.Event.Finished) {
+        scope.launch {
+            val message = try {
+                audios.saveDownloaded(audio.file, audio.name)
+                diagnostics.record("audio save done")
+                R.string.msg_audio_saved
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                diagnostics.record("audio save failed ${e.javaClass.simpleName}")
+                R.string.msg_audio_failed
+            }
+            snackbar.showSnackbar(context.getString(message))
+        }
+    }
+    // Android 8/9: gravar em Música exige a permissão de armazenamento.
+    val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        pendingAudio?.let(::saveAudio)
+        pendingAudio = null
+    }
 
     fun openCompanion(intent: Intent) {
         showHelp = false
@@ -176,6 +210,33 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
         }
     }
 
+    LaunchedEffect(attempt) {
+        // Um receptor por carregamento: partes de uma página antiga não servem mais.
+        val receiver = WhatsAppAudioReceiver(File(context.cacheDir, "whatsapp-audio"))
+        withContext(Dispatchers.IO) { receiver.clear() }
+        for (message in audioMessages) {
+            when (val event = withContext(Dispatchers.IO) { receiver.accept(message) }) {
+                WhatsAppAudioReceiver.Event.Started -> diagnostics.record("audio download started")
+                WhatsAppAudioReceiver.Event.Failed -> {
+                    diagnostics.record("audio download failed")
+                    scope.launch { snackbar.showSnackbar(context.getString(R.string.msg_audio_failed)) }
+                }
+                is WhatsAppAudioReceiver.Event.Finished -> {
+                    val needsPermission = Build.VERSION.SDK_INT < 29 && ContextCompat.checkSelfPermission(
+                        context, Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    ) != PackageManager.PERMISSION_GRANTED
+                    if (needsPermission) {
+                        pendingAudio = event
+                        storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    } else {
+                        saveAudio(event)
+                    }
+                }
+                null -> Unit
+            }
+        }
+    }
+
     LaunchedEffect(webView) {
         val view = webView ?: return@LaunchedEffect
         val ready = withTimeoutOrNull(WHATSAPP_STARTUP_TIMEOUT_MILLIS) {
@@ -248,6 +309,7 @@ internal fun WhatsAppWebScreen(onClose: () -> Unit) {
                                         viewContext,
                                         freshLoad = attempt > 0,
                                         diagnostics = diagnostics,
+                                        onAudioMessage = { audioMessages.trySend(it) },
                                         onLoadFailure = ::fail,
                                     )
                                         .apply {

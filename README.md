@@ -33,6 +33,7 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft
 - 𝕏 **X (antigo Twitter)**: vídeos, GIFs e fotos de posts públicos, na melhor qualidade disponível. Cole o link (`x.com` ou `twitter.com`) ou use *Compartilhar → Instatheft* no X
 - 👤 **Foto de perfil** em alta resolução: cole o link do perfil ou o `@usuario` (funciona até com perfis privados)
 - 🟢 **Status do WhatsApp e WhatsApp Business**: salve na galeria as fotos e vídeos de status que você já viu (aba Status)
+- 🎙️ **Áudios e mensagens de voz do WhatsApp**: no WhatsApp, **Compartilhar → Instatheft**, ou **Baixar** no WhatsApp Web do app. Salvos em `Música/Instatheft/WhatsApp`
 - 📤 Integração com o botão **Compartilhar** do Instagram: *Compartilhar → Instatheft*
 - 📋 Botão **Colar** que já busca o link da área de transferência
 - 📈 Progresso de cada download e notificação do sistema
@@ -183,6 +184,7 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/re
 - 𝕏 **X (formerly Twitter)**: videos, GIFs and photos from public posts, in the best available quality. Paste the link (`x.com` or `twitter.com`) or use *Share → Instatheft* in X
 - 👤 **Profile pictures** in high resolution: paste the profile link or the `@username` (works even with private profiles)
 - 🟢 **WhatsApp and WhatsApp Business statuses**: save photos and videos from statuses you have already viewed to your gallery (Status tab)
+- 🎙️ **WhatsApp audio and voice messages**: in WhatsApp, **Share → Instatheft**, or **Download** in the in-app WhatsApp Web. Saved to `Music/Instatheft/WhatsApp`
 - 📤 Works with Instagram's **Share** button: *Share → Instatheft*
 - 📋 **Paste** button that searches the copied link right away
 - 📈 Per-item download progress and system notification

@@ -45,6 +45,7 @@ class InstatheftApp : Application(), SingletonImageLoader.Factory {
         updateInstaller.cleanup()
         updateDownloads.restore()
     }
+    internal val whatsAppAudios by lazy { br.com.antoniorafael.instatheft.data.WhatsAppAudios(this) }
     val statuses by lazy { WhatsAppStatuses(this) }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
