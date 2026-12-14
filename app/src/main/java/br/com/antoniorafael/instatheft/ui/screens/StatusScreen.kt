@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Person
@@ -50,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,18 +68,25 @@ import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.data.StatusItem
 import br.com.antoniorafael.instatheft.data.WhatsAppApp
 import br.com.antoniorafael.instatheft.ui.StatusViewModel
+import br.com.antoniorafael.instatheft.ui.VoiceNotesUiState
+import br.com.antoniorafael.instatheft.ui.VoiceNotesViewModel
 import br.com.antoniorafael.instatheft.ui.theme.GradientButton
 import br.com.antoniorafael.instatheft.ui.theme.GradientText
 import br.com.antoniorafael.instatheft.ui.theme.SectionCard
 import coil3.compose.AsyncImage
 
 @Composable
-fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
+fun StatusScreen(viewModel: StatusViewModel, voice: VoiceNotesViewModel, onOpenWhatsAppWeb: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val voiceState by voice.state.collectAsStateWithLifecycle()
+    var showVoice by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
 
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         viewModel.onFolderPicked(uri)
+    }
+    val pickVoiceFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        voice.onFolderPicked(uri, state.app)
     }
     // Android 8/9: gravar na galeria exige a permissão de armazenamento.
     var pendingSave by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -97,9 +106,9 @@ fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
     }
 
     // Status novos aparecem quando você os vê no WhatsApp: recarrega ao voltar para o app.
-    LifecycleResumeEffect(state.app) {
-        viewModel.refresh()
-        onPauseOrDispose { }
+    LifecycleResumeEffect(state.app, showVoice) {
+        if (showVoice) voice.refresh(state.app) else viewModel.refresh()
+        onPauseOrDispose { voice.stop() }
     }
 
     LazyVerticalGrid(
@@ -111,9 +120,9 @@ fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
     ) {
         fullSpan("title") {
             androidx.compose.foundation.layout.Column {
-                GradientText(stringResource(R.string.status_title), style = MaterialTheme.typography.headlineMedium)
+                GradientText(stringResource(if (showVoice) R.string.voice_title else R.string.status_title), style = MaterialTheme.typography.headlineMedium)
                 Text(
-                    stringResource(R.string.status_subtitle),
+                    stringResource(if (showVoice) R.string.voice_subtitle else R.string.status_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -122,12 +131,15 @@ fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.whatsapp_web_open))
                 }
-                Text(
-                    stringResource(R.string.whatsapp_audio_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 12.dp),
-                )
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(R.string.status_section, R.string.voice_section).forEachIndexed { i, label ->
+                        SegmentedButton(
+                            selected = showVoice == (i == 1),
+                            onClick = { showVoice = i == 1 },
+                            shape = SegmentedButtonDefaults.itemShape(i, 2),
+                        ) { Text(stringResource(label)) }
+                    }
+                }
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     WhatsAppApp.entries.forEachIndexed { i, app ->
                         SegmentedButton(
@@ -146,8 +158,17 @@ fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
             !state.installed && !state.granted -> fullSpan("not-installed") {
                 InfoCard(stringResource(R.string.status_not_installed))
             }
+            showVoice -> voiceSection(
+                // Durante a troca de app, o estado ainda pode ser o do outro WhatsApp.
+                state = voiceState.takeIf { it.app == state.app } ?: VoiceNotesUiState(state.app, granted = true, loading = true),
+                voice = voice,
+                onGrant = { pickVoiceFolder.launch(voice.initialUri(state.app)) },
+                withStorage = ::withStorage,
+            )
             !state.granted -> fullSpan("grant") {
-                GrantCard(onGrant = { pickFolder.launch(viewModel.initialUri()) })
+                GrantCard(R.string.status_grant_title, R.string.status_grant_body, R.string.status_grant_privacy) {
+                    pickFolder.launch(viewModel.initialUri())
+                }
             }
             state.loading && state.items.isEmpty() -> fullSpan("loading") {
                 Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -200,26 +221,79 @@ fun StatusScreen(viewModel: StatusViewModel, onOpenWhatsAppWeb: () -> Unit) {
     }
 }
 
+/** Mensagens de voz já baixadas pelo WhatsApp. */
+private fun LazyGridScope.voiceSection(
+    state: VoiceNotesUiState,
+    voice: VoiceNotesViewModel,
+    onGrant: () -> Unit,
+    withStorage: (() -> Unit) -> Unit,
+) {
+    when {
+        !state.granted -> fullSpan("voice-grant") {
+            GrantCard(R.string.voice_grant_title, R.string.voice_grant_body, R.string.voice_grant_privacy, onGrant)
+        }
+        state.loading && state.items.isEmpty() -> fullSpan("voice-loading") {
+            Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        }
+        else -> {
+            if (state.items.isEmpty()) {
+                fullSpan("voice-empty") {
+                    InfoCard(stringResource(R.string.voice_empty), onRefresh = { voice.refresh(state.app) })
+                }
+            } else {
+                fullSpan("voice-note") {
+                    Text(
+                        stringResource(R.string.voice_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
+            }
+            items(state.items, key = { it.uri.toString() }, span = { GridItemSpan(maxLineSpan) }) { note ->
+                VoiceNoteRow(
+                    note = note,
+                    playing = state.playing == note.uri,
+                    saving = note.uri in state.saving,
+                    saved = note.uri in state.saved,
+                    loadDuration = voice::duration,
+                    onToggle = { voice.toggle(note) },
+                    onSave = { withStorage { voice.save(note) } },
+                )
+            }
+            if (state.hasOlder) {
+                fullSpan("voice-older") {
+                    TextButton(onClick = voice::loadOlder, enabled = !state.loading) {
+                        Icon(Icons.Rounded.ExpandMore, contentDescription = null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.voice_older))
+                    }
+                }
+            }
+        }
+    }
+}
+
 private fun LazyGridScope.fullSpan(key: String, content: @Composable () -> Unit) {
     item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
 }
 
 @Composable
-private fun GrantCard(onGrant: () -> Unit) {
+private fun GrantCard(title: Int, body: Int, privacy: Int, onGrant: () -> Unit) {
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.FolderOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.status_grant_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
         }
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.status_grant_body), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.Top) {
             Icon(Icons.Rounded.Shield, contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.width(8.dp))
             Text(
-                stringResource(R.string.status_grant_privacy),
+                stringResource(privacy),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

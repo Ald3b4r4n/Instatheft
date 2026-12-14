@@ -32,8 +32,8 @@ Baixe o APK mais recente em **[Releases](https://github.com/Ald3b4r4n/Instatheft
 - 🎵 **TikTok**: vídeos públicos, postagens de fotos e o áudio (MP3). Cole o link ou use *Compartilhar → Instatheft* no TikTok, inclusive links curtos `vm.tiktok.com`
 - 𝕏 **X (antigo Twitter)**: vídeos, GIFs e fotos de posts públicos, na melhor qualidade disponível. Cole o link (`x.com` ou `twitter.com`) ou use *Compartilhar → Instatheft* no X
 - 👤 **Foto de perfil** em alta resolução: cole o link do perfil ou o `@usuario` (funciona até com perfis privados)
-- 🟢 **Status do WhatsApp e WhatsApp Business**: salve na galeria as fotos e vídeos de status que você já viu (aba Status)
-- 🎙️ **Áudios e mensagens de voz do WhatsApp**: no WhatsApp, **Compartilhar → Instatheft**, ou **Baixar** no WhatsApp Web do app. Salvos em `Música/Instatheft/WhatsApp`
+- 🟢 **Status do WhatsApp e WhatsApp Business**: salve na galeria as fotos e vídeos de status que você já viu (aba WhatsApp)
+- 🎙️ **Áudios e mensagens de voz do WhatsApp**: ouça e salve os que já estão no aparelho (aba WhatsApp → Áudios). Também funciona por **Compartilhar → Instatheft**, quando o WhatsApp oferece, e por **Baixar** no WhatsApp Web do app. Salvos em `Música/Instatheft/WhatsApp`
 - 📤 Integração com o botão **Compartilhar** do Instagram: *Compartilhar → Instatheft*
 - 📋 Botão **Colar** que já busca o link da área de transferência
 - 📈 Progresso de cada download e notificação do sistema
@@ -69,6 +69,10 @@ A foto de perfil é pública no Instagram, mesmo em perfis privados. O app tenta
 #### Status do WhatsApp
 
 O WhatsApp guarda no aparelho os status que você já viu, na pasta `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. O Android não deixa um app ler a pasta de outro, então na primeira vez o Instatheft abre o seletor de pastas do sistema já nessa pasta: você toca em **Usar esta pasta → Permitir**. O app só lê essa pasta e copia para `Imagens/Instatheft/Status` ou `Filmes/Instatheft/Status` o que você escolher salvar.
+
+#### Áudios do WhatsApp
+
+Funciona como os status: na primeira vez, o seletor do Android abre na pasta `WhatsApp Voice Notes` e você toca em **Usar esta pasta → Permitir**. O app lista as mensagens de voz já baixadas, das mais novas para as mais antigas. O arquivo não traz o nome do contato, então use a data, a duração ou o botão de ouvir para achar o áudio.
 
 #### Publicações privadas no navegador interno
 
@@ -183,8 +187,8 @@ Grab the latest APK from **[Releases](https://github.com/Ald3b4r4n/Instatheft/re
 - 🎵 **TikTok**: public videos, photo posts and the audio (MP3). Paste the link or use *Share → Instatheft* in TikTok, short `vm.tiktok.com` links included
 - 𝕏 **X (formerly Twitter)**: videos, GIFs and photos from public posts, in the best available quality. Paste the link (`x.com` or `twitter.com`) or use *Share → Instatheft* in X
 - 👤 **Profile pictures** in high resolution: paste the profile link or the `@username` (works even with private profiles)
-- 🟢 **WhatsApp and WhatsApp Business statuses**: save photos and videos from statuses you have already viewed to your gallery (Status tab)
-- 🎙️ **WhatsApp audio and voice messages**: in WhatsApp, **Share → Instatheft**, or **Download** in the in-app WhatsApp Web. Saved to `Music/Instatheft/WhatsApp`
+- 🟢 **WhatsApp and WhatsApp Business statuses**: save photos and videos from statuses you have already viewed to your gallery (WhatsApp tab)
+- 🎙️ **WhatsApp audio and voice messages**: listen to and save the ones already on your device (WhatsApp tab → Audio). Also works through **Share → Instatheft**, when WhatsApp offers it, and **Download** in the in-app WhatsApp Web. Saved to `Music/Instatheft/WhatsApp`
 - 📤 Works with Instagram's **Share** button: *Share → Instatheft*
 - 📋 **Paste** button that searches the copied link right away
 - 📈 Per-item download progress and system notification
@@ -220,6 +224,10 @@ Profile pictures are public on Instagram, even for private profiles. The app tri
 #### WhatsApp statuses
 
 WhatsApp keeps the statuses you have viewed on the device, in `Android/media/com.whatsapp/WhatsApp/Media/.Statuses`. Android does not let one app read another app's folder, so the first time Instatheft opens the system folder picker already in that folder: tap **Use this folder → Allow**. The app only reads that folder and copies whatever you choose to save to `Pictures/Instatheft/Status` or `Movies/Instatheft/Status`.
+
+#### WhatsApp audio
+
+Works like statuses: the first time, the Android picker opens in the `WhatsApp Voice Notes` folder and you tap **Use this folder → Allow**. The app lists the voice messages already downloaded, newest first. The file does not include the contact name, so use the date, the length or the play button to find the audio.
 
 #### Private posts in the built-in browser
 

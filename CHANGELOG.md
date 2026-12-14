@@ -3,6 +3,15 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.13.0] - 2026-12-14
+
+### Adicionado
+- **Lista de áudios do WhatsApp e do WhatsApp Business** (aba WhatsApp → Áudios): mensagens de voz já baixadas no aparelho, com data, duração, ouvir e salvar em `Música/Instatheft/WhatsApp`. Algumas versões do WhatsApp não oferecem **Compartilhar** em mensagens de voz, então o caminho da 1.12.0 não bastava.
+- O acesso é concedido uma vez, só à pasta `WhatsApp Voice Notes`, pelo seletor do Android. O app apenas lê as subpastas semanais, oito semanas por vez.
+
+### Alterado
+- A aba **Status** agora se chama **WhatsApp**.
+
 ## [1.12.1] - 2026-12-14
 
 ### Alterado
@@ -331,6 +340,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.13.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.13.0
 [1.12.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.12.1
 [1.12.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.12.0
 [1.11.7]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.7

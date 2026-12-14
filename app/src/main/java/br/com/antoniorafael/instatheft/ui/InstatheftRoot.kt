@@ -74,6 +74,10 @@ fun InstatheftRoot(viewModel: MainViewModel) {
     val context = LocalContext.current
 
     val statusViewModel: StatusViewModel = viewModel()
+    val voiceViewModel: VoiceNotesViewModel = viewModel()
+    LaunchedEffect(Unit) {
+        voiceViewModel.messages.collect { msg -> snackbar.showSnackbar(context.getString(msg.text)) }
+    }
     LaunchedEffect(Unit) {
         statusViewModel.messages.collect { msg ->
             val text = if (msg.arg != null) context.getString(msg.text, msg.arg) else context.getString(msg.text)
@@ -148,6 +152,7 @@ fun InstatheftRoot(viewModel: MainViewModel) {
                             AppTab.HOME -> HomeScreen(viewModel)
                             AppTab.STATUS -> StatusScreen(
                                 statusViewModel,
+                                voiceViewModel,
                                 onOpenWhatsAppWeb = { context.startActivity(Intent(context, WhatsAppWebActivity::class.java)) },
                             )
                             AppTab.HISTORY -> HistoryScreen(viewModel)

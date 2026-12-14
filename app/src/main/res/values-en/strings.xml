@@ -5,16 +5,30 @@
     <string name="msg_audio_saved">Audio saved to Music/Instatheft/WhatsApp.</string>
     <string name="msg_audios_saved">Audio files saved to Music/Instatheft/WhatsApp: %1$s.</string>
     <string name="msg_audio_failed">Could not save the audio.</string>
-    <string name="whatsapp_audio_hint">Audio: in WhatsApp, press and hold the voice message, tap Share and choose Instatheft.</string>
+    <string name="status_section">Status</string>
+    <string name="voice_section">Audio</string>
+    <string name="voice_title">WhatsApp audio</string>
+    <string name="voice_subtitle">Listen to and save the voice messages WhatsApp has already downloaded on this device.</string>
+    <string name="voice_grant_title">Allow access to audio</string>
+    <string name="voice_grant_body">Tap the button below. The WhatsApp voice message folder will open: tap “Use this folder” and then “Allow”. You only do this once.</string>
+    <string name="voice_grant_privacy">Instatheft only reads that folder and nothing leaves your device. Save audio from other people for personal use only and respect the privacy of whoever sent it.</string>
+    <string name="voice_note">Newest first. WhatsApp does not store the contact name in the file: use the date and length to find the audio, or tap to listen. Saved to Music/Instatheft/WhatsApp.</string>
+    <string name="voice_empty">No audio here. Open the chat in WhatsApp, download or play the voice message and come back.</string>
+    <string name="voice_older">Show older</string>
+    <string name="voice_play">Play</string>
+    <string name="voice_stop">Stop</string>
+    <string name="voice_err_wrong_folder">That is not the audio folder. Tap “Allow access” and use the folder that opens (WhatsApp Voice Notes).</string>
+    <string name="voice_err_read">Could not read the audio files. Try allowing access again.</string>
+    <string name="voice_err_play">Could not play this audio.</string>
 
     <string name="tab_download">Download</string>
-    <string name="tab_status">Status</string>
+    <string name="tab_status">WhatsApp</string>
     <string name="status_title">WhatsApp Status</string>
     <string name="status_subtitle">Save photos and videos from statuses you have already viewed to your gallery.</string>
     <string name="status_whatsapp">WhatsApp</string>
     <string name="status_business">WhatsApp Business</string>
     <string name="status_grant_title">Allow access to statuses</string>
-    <string name="status_grant_body">Tap the button below. WhatsApp\'s status folder will open: tap "Use this folder" and then "Allow". You only do this once.</string>
+    <string name="status_grant_body">Tap the button below. WhatsApp\'s status folder will open: tap “Use this folder” and then “Allow”. You only do this once.</string>
     <string name="status_grant_privacy">Instatheft only reads that folder and nothing leaves your device. Save other people\'s statuses for personal use only and respect the privacy of whoever posted them.</string>
     <string name="status_grant_button">Allow access</string>
     <string name="status_not_installed">This WhatsApp is not installed on this device.</string>
@@ -26,9 +40,9 @@
     <string name="status_save_all">Save all</string>
     <string name="status_saved_count">%d statuses saved to the gallery</string>
     <string name="status_note">Saved to Pictures/Instatheft/Status and Movies/Instatheft/Status. Tap a status to view it full screen. WhatsApp deletes viewed statuses after 24 hours.</string>
-    <string name="status_err_wrong_folder">That is not the status folder. Tap "Allow access" and use the folder that opens (.Statuses).</string>
+    <string name="status_err_wrong_folder">That is not the status folder. Tap “Allow access” and use the folder that opens (.Statuses).</string>
     <string name="status_err_read">Could not read the statuses. Try allowing access again.</string>
-    <string name="whatsapp_web_open">Profile photo and audio (WhatsApp Web)</string>
+    <string name="whatsapp_web_open">Profile photo (WhatsApp Web)</string>
     <string name="whatsapp_web_title">WhatsApp Web</string>
     <string name="whatsapp_web_pair_help">Link without QR</string>
     <string name="whatsapp_web_pair_steps">1. In WhatsApp Web, choose “Link with phone number”. Enter your number and leave the eight-character code on screen.\n\n2. In WhatsApp, go to “Linked devices” → “Link a device” → “Link with phone number”. Enter the code shown in Instatheft.</string>
@@ -233,6 +247,11 @@
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
     <string name="about_footer">Made in Brazil by Antônio Rafael</string>
 
+    <string-array name="changelog_1_13_0">
+        <item>New: WhatsApp audio list. In the WhatsApp tab, tap Audio, allow access to the folder once, then listen and save.</item>
+        <item>Works even when WhatsApp does not show the Share option for the voice message.</item>
+        <item>The Status tab is now called WhatsApp.</item>
+    </string-array>
     <string-array name="changelog_1_12_1">
         <item>The About screen now follows the same layout as Nephalem, Vortex and Zipt: photo, introduction, technologies and links.</item>
     </string-array>

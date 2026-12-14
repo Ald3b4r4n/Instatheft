@@ -6,17 +6,31 @@
     <string name="msg_audio_saved">Áudio salvo em Música/Instatheft/WhatsApp.</string>
     <string name="msg_audios_saved">Áudios salvos em Música/Instatheft/WhatsApp: %1$s.</string>
     <string name="msg_audio_failed">Não foi possível salvar o áudio.</string>
-    <string name="whatsapp_audio_hint">Áudios: no WhatsApp, segure a mensagem de voz, toque em Compartilhar e escolha o Instatheft.</string>
+    <string name="status_section">Status</string>
+    <string name="voice_section">Áudios</string>
+    <string name="voice_title">Áudios do WhatsApp</string>
+    <string name="voice_subtitle">Ouça e salve as mensagens de voz que o WhatsApp já baixou neste aparelho.</string>
+    <string name="voice_grant_title">Permitir acesso aos áudios</string>
+    <string name="voice_grant_body">Toque no botão abaixo. Vai abrir a pasta de mensagens de voz do WhatsApp: toque em “Usar esta pasta” e depois em “Permitir”. É só uma vez.</string>
+    <string name="voice_grant_privacy">O Instatheft só lê essa pasta, nada sai do aparelho. Salve áudios de outras pessoas só para uso pessoal e respeite a privacidade de quem enviou.</string>
+    <string name="voice_note">Do mais novo para o mais antigo. O WhatsApp não guarda o nome do contato no arquivo: use a data e a duração para achar o áudio, ou toque para ouvir. Salvos em Música/Instatheft/WhatsApp.</string>
+    <string name="voice_empty">Nenhum áudio por aqui. Abra a conversa no WhatsApp, baixe ou ouça a mensagem de voz e volte.</string>
+    <string name="voice_older">Mostrar mais antigos</string>
+    <string name="voice_play">Ouvir</string>
+    <string name="voice_stop">Parar</string>
+    <string name="voice_err_wrong_folder">Essa não é a pasta de áudios. Toque em “Permitir acesso” e use a pasta que abrir (WhatsApp Voice Notes).</string>
+    <string name="voice_err_read">Não foi possível ler os áudios. Tente permitir o acesso de novo.</string>
+    <string name="voice_err_play">Não foi possível tocar este áudio.</string>
 
     <!-- Abas -->
     <string name="tab_download">Baixar</string>
-    <string name="tab_status">Status</string>
+    <string name="tab_status">WhatsApp</string>
     <string name="status_title">Status do WhatsApp</string>
     <string name="status_subtitle">Salve na galeria fotos e vídeos de status que você já viu.</string>
     <string name="status_whatsapp">WhatsApp</string>
     <string name="status_business">WhatsApp Business</string>
     <string name="status_grant_title">Permitir acesso aos status</string>
-    <string name="status_grant_body">Toque no botão abaixo. Vai abrir a pasta de status do WhatsApp: toque em "Usar esta pasta" e depois em "Permitir". É só uma vez.</string>
+    <string name="status_grant_body">Toque no botão abaixo. Vai abrir a pasta de status do WhatsApp: toque em “Usar esta pasta” e depois em “Permitir”. É só uma vez.</string>
     <string name="status_grant_privacy">O Instatheft só lê essa pasta, nada sai do aparelho. Salve status de outras pessoas só para uso pessoal e respeite a privacidade de quem publicou.</string>
     <string name="status_grant_button">Permitir acesso</string>
     <string name="status_not_installed">Este WhatsApp não está instalado neste aparelho.</string>
@@ -28,9 +42,9 @@
     <string name="status_save_all">Salvar todos</string>
     <string name="status_saved_count">%d status salvos na galeria</string>
     <string name="status_note">Salvos em Imagens/Instatheft/Status e Filmes/Instatheft/Status. Toque num status para ver em tela cheia. O WhatsApp apaga os status vistos depois de 24 horas.</string>
-    <string name="status_err_wrong_folder">Essa não é a pasta de status. Toque em "Permitir acesso" e use a pasta que abrir (.Statuses).</string>
+    <string name="status_err_wrong_folder">Essa não é a pasta de status. Toque em “Permitir acesso” e use a pasta que abrir (.Statuses).</string>
     <string name="status_err_read">Não foi possível ler os status. Tente permitir o acesso de novo.</string>
-    <string name="whatsapp_web_open">Foto de perfil e áudios (WhatsApp Web)</string>
+    <string name="whatsapp_web_open">Foto de perfil (WhatsApp Web)</string>
     <string name="whatsapp_web_title">WhatsApp Web</string>
     <string name="whatsapp_web_pair_help">Conectar sem QR</string>
     <string name="whatsapp_web_pair_steps">1. No WhatsApp Web, escolha “Conectar com número de telefone”. Informe seu número e deixe o código de oito caracteres na tela.\n\n2. No WhatsApp, vá a “Dispositivos conectados” → “Conectar dispositivo” → “Conectar com número de telefone”. Digite o código exibido no Instatheft.</string>
@@ -242,6 +256,11 @@
     <string name="about_legal_body">O Instatheft é um projeto independente, sem afiliação ao Instagram, à Meta, ao TikTok ou ao X. Baixe apenas para uso pessoal e respeite os direitos autorais e a privacidade de quem publicou: não republique sem autorização.</string>
     <string name="about_footer">Feito no Brasil por Antônio Rafael</string>
 
+    <string-array name="changelog_1_13_0">
+        <item>Novo: lista de áudios do WhatsApp. Na aba WhatsApp, toque em Áudios, permita o acesso à pasta uma vez e depois é só ouvir e salvar.</item>
+        <item>Funciona mesmo quando o WhatsApp não mostra a opção Compartilhar na mensagem de voz.</item>
+        <item>A aba Status agora se chama WhatsApp.</item>
+    </string-array>
     <string-array name="changelog_1_12_1">
         <item>A tela Sobre agora segue o mesmo modelo do Nephalem, do Vortex e do Zipt: foto, apresentação, tecnologias e links.</item>
     </string-array>
