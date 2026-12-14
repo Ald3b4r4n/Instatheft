@@ -3,6 +3,12 @@
 Todas as mudanças relevantes do Instatheft ficam registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.12.1] - 2026-12-14
+
+### Alterado
+- **Sobre** no mesmo modelo do Nephalem, do Vortex e do Zipt: cabeçalho com foto, cartão de atualização, apresentação, tecnologias e links (site, repositório, GitHub e LinkedIn). Aparência, Novidades e o aviso de uso responsável continuam na tela.
+- O painel de nova versão acompanha o tema claro ou escuro.
+
 ## [1.12.0] - 2026-12-14
 
 ### Adicionado
@@ -325,6 +331,7 @@ O formulário de login abriu no emulador e a importação foi testada com dados 
 - Tela Sobre com dados do desenvolvedor, novidades da versão e verificação de atualizações pelo GitHub.
 - Interface em português (Brasil) e inglês.
 
+[1.12.1]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.12.1
 [1.12.0]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.12.0
 [1.11.7]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.7
 [1.11.6]: https://github.com/Ald3b4r4n/Instatheft/releases/tag/v1.11.6

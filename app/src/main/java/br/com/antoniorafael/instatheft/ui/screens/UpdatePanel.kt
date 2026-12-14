@@ -1,5 +1,6 @@
 package br.com.antoniorafael.instatheft.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -42,7 +42,6 @@ import br.com.antoniorafael.instatheft.R
 import br.com.antoniorafael.instatheft.data.ReleaseInfo
 import br.com.antoniorafael.instatheft.data.UpdateDownloads
 import br.com.antoniorafael.instatheft.data.UpdateInstaller
-import br.com.antoniorafael.instatheft.ui.theme.Brand
 import br.com.antoniorafael.instatheft.ui.theme.GradientButton
 import java.util.Locale
 
@@ -83,12 +82,17 @@ internal fun UpdatePanel(release: ReleaseInfo) {
         }
     }
 
-    val ink = Brand.Ink
-    val muted = Brand.Ink.copy(alpha = 0.7f)
-    Surface(shape = MaterialTheme.shapes.large, color = Color.White, modifier = Modifier.fillMaxWidth()) {
+    val ink = MaterialTheme.colorScheme.onPrimaryContainer
+    val muted = ink.copy(alpha = 0.8f)
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.NewReleases, contentDescription = null, tint = Brand.Pink)
+                Icon(Icons.Rounded.NewReleases, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -120,9 +124,9 @@ internal fun UpdatePanel(release: ReleaseInfo) {
                         color = ink,
                     )
                     if (progress != null) {
-                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = Brand.Pink)
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                     } else {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = Brand.Pink)
+                        LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
                     }
                     Text(stringResource(R.string.update_background_hint), style = MaterialTheme.typography.bodySmall, color = muted)
                     if (s is UpdateDownloads.State.Downloading) {
@@ -131,7 +135,7 @@ internal fun UpdatePanel(release: ReleaseInfo) {
                 }
                 is UpdateDownloads.State.Ready -> if (!canInstall) {
                     Row(verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Rounded.Security, contentDescription = null, Modifier.size(20.dp), tint = Brand.Pink)
+                        Icon(Icons.Rounded.Security, contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(10.dp))
                         Text(stringResource(R.string.update_permission_text), style = MaterialTheme.typography.bodyMedium, color = ink)
                     }
@@ -143,7 +147,7 @@ internal fun UpdatePanel(release: ReleaseInfo) {
                     )
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Verified, contentDescription = null, Modifier.size(18.dp), tint = Color(0xFF16A34A))
+                        Icon(Icons.Rounded.Verified, contentDescription = null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.update_verified), style = MaterialTheme.typography.labelLarge, color = ink)
                     }

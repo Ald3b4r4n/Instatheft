@@ -177,13 +177,12 @@
     <string name="history_empty_title">Nothing here yet</string>
     <string name="history_empty_body">Posts you search for show up here so you can download them again later.</string>
 
-    <string name="about_version">version %1$s · build %2$d</string>
+    <string name="about_version">Version %1$s</string>
     <string name="about_app_description">A free and open-source media downloader for Instagram, TikTok and X. Everything runs on your device: no middleman server and no data collection. Signing in to Instagram is optional and stays in the app browser.</string>
-    <string name="about_source_code">Source code</string>
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking…</string>
     <string name="update_up_to_date">You\'re on the latest version</string>
-    <string name="update_failed">Check failed. Try again</string>
+    <string name="update_failed">Could not check for updates</string>
     <string name="update_install">Download and install</string>
     <string name="update_downloading">Downloading the update… %1$d%%</string>
     <string name="update_downloading_unknown">Downloading the update…</string>
@@ -205,12 +204,18 @@
     <string name="update_available">Version %s available</string>
     <string name="update_available_body">Download and install without leaving the app</string>
 
-    <string name="about_dev_title">Developer</string>
-    <string name="about_dev_role">Full Stack Developer</string>
-    <string name="about_dev_bio">Full Stack developer focused on React, Node, Kotlin and SQL/NoSQL databases. Founder of AR Software Development, a software house that builds polished web systems, mobile apps, automations and MVPs.</string>
-    <string name="about_dev_portfolio">Portfolio</string>
-    <string name="about_dev_company">AR Software Development</string>
-    <string name="about_dev_hire">I want an app like this</string>
+    <string name="about_dev_bio_more">Software engineer, military police officer, husband and father. I founded A&amp;R Software Development to build digital products that solve real everyday problems.</string>
+    <string name="about_stack_android">Native and cross-platform apps, offline-first.</string>
+    <string name="about_stack_desktop">Windows software, from utilities to native runtimes.</string>
+    <string name="about_links">Links</string>
+    <string name="about_link_site">Website and portfolio</string>
+    <string name="about_link_repo">Instatheft repository</string>
+    <string name="about_app_title">About Instatheft</string>
+    <string name="update_source">Updates via GitHub Releases</string>
+    <string name="update_installed">Installed: %1$s</string>
+    <string name="update_check_again">Check again</string>
+    <string name="about_dev_role">Android and Desktop Developer</string>
+    <string name="about_dev_bio">I design and build Android apps, native in Kotlin and cross-platform in Flutter, and desktop software in C++, C# and Python. Solid architecture, performance and quality, from prototype to delivery.</string>
 
     <string name="about_appearance">Appearance</string>
     <string name="theme_system">System</string>
@@ -225,10 +230,12 @@
     <string name="about_hide_older">Hide older versions</string>
     <string name="about_all_releases">See all versions</string>
 
-    <string name="about_legal_title">Responsible use</string>
     <string name="about_legal_body">Instatheft is an independent project, not affiliated with Instagram, Meta, TikTok or X. Only download for personal use and respect the copyright and privacy of whoever posted it: do not repost without permission.</string>
-    <string name="about_footer">Made with ♥ in Brazil</string>
+    <string name="about_footer">Made in Brazil by Antônio Rafael</string>
 
+    <string-array name="changelog_1_12_1">
+        <item>The About screen now follows the same layout as Nephalem, Vortex and Zipt: photo, introduction, technologies and links.</item>
+    </string-array>
     <string-array name="changelog_1_12_0">
         <item>New: save WhatsApp audio and voice messages. In WhatsApp, press and hold the audio, tap Share and choose Instatheft. It goes to Music/Instatheft/WhatsApp.</item>
         <item>In the in-app WhatsApp Web, open the audio message menu and tap Download.</item>

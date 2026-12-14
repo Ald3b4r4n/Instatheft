@@ -12,6 +12,7 @@ import br.com.antoniorafael.instatheft.R
 data class ChangelogEntry(val version: String, val date: String, @param:ArrayRes val notes: Int)
 
 val CHANGELOG = listOf(
+    ChangelogEntry("1.12.1", "2026-12-14", R.array.changelog_1_12_1),
     ChangelogEntry("1.12.0", "2026-12-14", R.array.changelog_1_12_0),
     ChangelogEntry("1.11.7", "2026-12-09", R.array.changelog_1_11_7),
     ChangelogEntry("1.11.6", "2026-12-09", R.array.changelog_1_11_6),

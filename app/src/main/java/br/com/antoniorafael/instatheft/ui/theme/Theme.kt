@@ -28,6 +28,9 @@ object Brand {
     val Orange = Color(0xFFF59E0B)
     val Ink = Color(0xFF0F0B1A)
 
+    /** Cabeçalho do Sobre: tons escuros da marca para o texto branco e dourado ter contraste. */
+    val heroGradient = Brush.verticalGradient(listOf(Color(0xFF5B21B6), Color(0xFF9D174D), Color(0xFF4A1030)))
+
     val gradient: Brush
         get() = Brush.linearGradient(listOf(Violet, Pink, Orange), start = Offset.Zero, end = Offset.Infinite)
 
